@@ -1,0 +1,230 @@
+{% extends 'utils/base.html' %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/login_page.css' %}">
+{% endblock %}
+
+
+{% block content %}
+    <div class="bg-animated">
+        <div class="bg-blur-1"></div>
+        <div class="bg-blur-2"></div>
+    </div>
+    <div class="bg-grid"></div>
+    
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="container">
+            <div class="row align-items-center">
+                <!-- Left Side - Image and Branding -->
+                <div class="col-lg-6 d-none d-lg-flex flex-column align-items-center justify-content-center animate-slide-in-left">
+                    <!-- Logo and Name -->
+                    <div class="logo-container mb-5">
+                        <div class="logo-icon mb-4">
+                            <div class="logo-icon-inner">
+                                <i class="bi bi-robot text-white" style="font-size: 2.5rem;"></i>
+                            </div>
+                        </div>
+                        <h1 class="logo-text">PurpleAssistant</h1>
+                        <p class="text-gray-300 fs-5 fw-light tracking-wide">Assistente de voz baseado no ChatGPT</p>
+                        <div class="d-flex align-items-center gap-2 text-purple-400">
+                            <i class="bi bi-stars animate-pulse"></i>
+                            <span class="fw-medium">Powered by AI</span>
+                            <i class="bi bi-stars animate-pulse"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Robot Image -->
+                    <div class="robot-container mb-5">
+                        <div class="robot-image">
+                            <!-- Replace with your actual robot image -->
+                            <img src="{% static "images/head.jpg" %}" alt="PurpleAssistant AI Robot">
+                        </div>
+                        <div class="robot-glow"></div>
+                    </div>
+                    
+                    <!-- Features -->
+                    <div class="row g-3 w-100" style="max-width: 28rem;">
+                        <div class="col-4">
+                            <div class="feature-card">
+                                <div class="feature-value">24/7</div>
+                                <div class="feature-label">Disponível</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="feature-card">
+                                <div class="feature-value">IA</div>
+                                <div class="feature-label">Avançada</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="feature-card">
+                                <div class="feature-value">IoT</div>
+                                <div class="feature-label">Integrado</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Side - Login Form -->
+                <div class="col-lg-6 animate-slide-in-right">
+                    <!-- Mobile Logo -->
+                    <div class="d-lg-none text-center mb-5">
+                        <div class="logo-icon d-inline-flex align-items-center justify-content-center gap-3 mb-4">
+                            <div class="logo-icon-inner">
+                                <i class="bi bi-robot text-white" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                        <h1 class="logo-text" style="font-size: 2.5rem;">PurpleAssistant</h1>
+                        <p class="text-gray-300 mt-2">Assistente de voz baseado no ChatGPT</p>
+                    </div>
+                    
+                    <!-- Login Card -->
+                    <div class="login-card-wrapper">
+                        <div class="login-card">
+                            <!-- Header -->
+                            <div class="text-center mb-5">
+                                <h2 class="text-white fw-bold mb-2">Bem-vindo de volta</h2>
+                                <p class="text-gray-400">Entre para acessar seu assistente de IA</p>
+                            </div>
+                            
+                            <!-- Form -->
+                            <form id="loginForm">
+                                <!-- Email Field -->
+                                <div class="mb-4">
+                                    <label for="email" class="form-label">E-mail</label>
+                                    <div class="input-wrapper">
+                                        <i class="bi bi-envelope input-icon"></i>
+                                        <input 
+                                            type="email" 
+                                            class="form-control form-control-custom" 
+                                            id="email" 
+                                            placeholder="seu@email.com" 
+                                            required
+                                        >
+                                    </div>
+                                </div>
+                                
+                                <!-- Password Field -->
+                                <div class="mb-4">
+                                    <label for="password" class="form-label">Senha</label>
+                                    <div class="input-wrapper">
+                                        <i class="bi bi-lock input-icon"></i>
+                                        <input 
+                                            type="password" 
+                                            class="form-control form-control-custom" 
+                                            id="password" 
+                                            placeholder="••••••••" 
+                                            required
+                                        >
+                                    </div>
+                                </div>
+                                
+                                <!-- Forgot Password Link -->
+                                <div class="d-flex justify-content-end mb-4">
+                                    <a href="#" class="text-purple-400 text-decoration-none" id="forgotPassword">
+                                        Esqueceu sua senha?
+                                    </a>
+                                </div>
+                                
+                                <!-- Login Button -->
+                                <button type="submit" class="btn btn-login mb-4" id="loginButton">
+                                    <span class="d-flex align-items-center justify-content-center gap-2">
+                                        <span>Entrar no PurpleAssistant</span>
+                                        <i class="bi bi-arrow-right btn-arrow"></i>
+                                    </span>
+                                </button>
+                            </form>
+                            
+                            <!-- Divider -->
+                            <div class="divider">
+                                <div class="divider-text">Primeiro acesso?</div>
+                            </div>
+                            
+                            <!-- Register Link -->
+                            <div class="text-center">
+                                <a href="#" class="text-gray-400 text-decoration-none" id="registerLink">
+                                    Criar uma nova conta
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer Info - Mobile -->
+                    <div class="d-lg-none mt-5 text-center">
+                        <div class="d-flex align-items-center justify-content-center gap-2 text-purple-400">
+                            <i class="bi bi-stars animate-pulse"></i>
+                            <span class="fw-medium">Powered by AI</span>
+                            <i class="bi bi-stars animate-pulse"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Particles -->
+    <div class="particles" id="particlesContainer"></div>
+{% endblock %}
+
+
+{% block script %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create particles
+            const particlesContainer = document.getElementById('particlesContainer');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 3}s`;
+                particle.style.animationDuration = `${2 + Math.random() * 3}s`;
+                particlesContainer.appendChild(particle);
+            }
+            
+            // Form submission
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                if (email && password) {
+                    // Simulate login - in a real system, authentication would happen here
+                    alert('Login realizado com sucesso! Redirecionando...');
+                    // In a real app, you would call the onLogin function here
+                }
+            });
+            
+            // Forgot password link
+            document.getElementById('forgotPassword').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Funcionalidade de recuperação de senha seria implementada aqui');
+            });
+            
+            // Register link
+            document.getElementById('registerLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Funcionalidade de registro seria implementada aqui');
+            });
+            
+            // Button hover effect
+            const loginButton = document.getElementById('loginButton');
+            const arrowIcon = loginButton.querySelector('.btn-arrow');
+            
+            loginButton.addEventListener('mouseenter', function() {
+                arrowIcon.style.transform = 'translateX(0.25rem)';
+            });
+            
+            loginButton.addEventListener('mouseleave', function() {
+                arrowIcon.style.transform = 'translateX(0)';
+            });
+        });
+    </script>
+{% endblock %}
+    
+  

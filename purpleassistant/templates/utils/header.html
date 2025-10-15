@@ -1,0 +1,128 @@
+{% extends "utils/base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/header.css' %}">
+{% endblock %}
+
+{% block content %}
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Logo e Título -->
+                <div class="logo-container">
+                    <button class="menu-button" id="menuButton" aria-label="Abrir menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="logo-wrapper">
+                        <div class="logo-icon">
+                            <div class="logo-icon-inner">
+                                <i class="bi bi-mic text-white"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h1 class="logo-text">PurpleAssistant</h1>
+                                <i class="bi bi-stars text-primary animate-pulse d-none d-sm-block"></i>
+                            </div>
+                            <p class="logo-subtitle">Assistente de voz com IA</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações -->
+                <div class="actions-container">
+                    <!-- Toggle de Tema -->
+                    <button 
+                        class="theme-toggle" 
+                        id="themeToggle"
+                        aria-label="Alternar para tema escuro"
+                    >
+                        <i class="bi bi-moon theme-icon"></i>
+                    </button>
+                    
+                    <!-- Botão de Logout -->
+                    <button 
+                        class="logout-button" 
+                        id="logoutButton"
+                    >
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="logout-text">Sair</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+{% endblock %}
+
+{% block script %}<!-- Custom JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const menuButton = document.getElementById('menuButton');
+            const themeToggle = document.getElementById('themeToggle');
+            const logoutButton = document.getElementById('logoutButton');
+            const body = document.body;
+            const themeIcon = themeToggle.querySelector('i');
+            
+            // Estado do tema
+            let isDarkMode = false;
+            
+            // Função para alternar o tema
+            function toggleTheme() {
+                isDarkMode = !isDarkMode;
+                
+                if (isDarkMode) {
+                    body.setAttribute('data-theme', 'dark');
+                    themeIcon.className = 'bi bi-sun theme-icon';
+                    themeToggle.setAttribute('aria-label', 'Alternar para tema claro');
+                } else {
+                    body.setAttribute('data-theme', 'light');
+                    themeIcon.className = 'bi bi-moon theme-icon';
+                    themeToggle.setAttribute('aria-label', 'Alternar para tema escuro');
+                }
+                
+                // Adicionar animação no ícone
+                themeIcon.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    themeIcon.style.transform = '';
+                }, 200);
+            }
+            
+            // Função para simular logout
+            function handleLogout() {
+                if (confirm('Tem certeza que deseja sair?')) {
+                    alert('Logout realizado com sucesso!');
+                    // Em uma aplicação real, aqui você redirecionaria para a página de login
+                }
+            }
+            
+            // Função para simular clique no menu
+            function handleMenuClick() {
+                alert('Menu lateral seria aberto/fechado aqui');
+            }
+            
+            // Event Listeners
+            menuButton.addEventListener('click', handleMenuClick);
+            themeToggle.addEventListener('click', toggleTheme);
+            logoutButton.addEventListener('click', handleLogout);
+            
+            // Botões de exemplo
+            document.getElementById('simulateMenuClick').addEventListener('click', handleMenuClick);
+            document.getElementById('simulateLogout').addEventListener('click', handleLogout);
+            
+            // Efeito de hover nos ícones de tema
+            themeToggle.addEventListener('mouseenter', function() {
+                if (isDarkMode) {
+                    themeIcon.style.transform = 'rotate(180deg)';
+                } else {
+                    themeIcon.style.transform = 'rotate(-12deg)';
+                }
+            });
+            
+            themeToggle.addEventListener('mouseleave', function() {
+                themeIcon.style.transform = '';
+            });
+        });
+    </script>
+{% endblock %}

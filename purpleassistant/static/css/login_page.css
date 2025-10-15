@@ -1,0 +1,423 @@
+/* Background Effects */
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #000, var(--gray-900), #581c87);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: white;
+}
+
+.bg-animated {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.bg-blur-1 {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.2) 0%, transparent 70%);
+    filter: blur(48px);
+    animation: pulse 4s infinite;
+}
+
+.bg-blur-2 {
+    position: absolute;
+    bottom: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.2) 0%, transparent 70%);
+    filter: blur(48px);
+    animation: pulse 4s infinite 1s;
+}
+
+.bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(to right, rgba(79, 79, 79, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(79, 79, 79, 0.18) 1px, transparent 1px);
+    background-size: 14px 24px;
+    mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, #000 70%, transparent 110%);
+    z-index: 0;
+}
+
+/* Main Container */
+.main-container {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+/* Logo and Branding */
+.logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.logo-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--purple-600), var(--pink-600));
+    border-radius: 1rem;
+    filter: blur(24px);
+    opacity: 0.5;
+    animation: pulse 2s infinite;
+}
+
+.logo-icon-inner {
+    position: relative;
+    background: linear-gradient(to bottom right, var(--purple-600), var(--purple-500), var(--pink-600));
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.logo-text {
+    font-size: 3.75rem;
+    font-weight: 700;
+    background: linear-gradient(to right, var(--purple-400), var(--pink-400), var(--purple-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 200% auto;
+    animation: gradient-x 3s ease infinite;
+}
+
+.robot-container {
+    position: relative;
+}
+
+.robot-container::before {
+    content: '';
+    position: absolute;
+    inset: -1rem;
+    background: linear-gradient(to right, var(--purple-600), var(--pink-600));
+    border-radius: 1.5rem;
+    filter: blur(32px);
+    opacity: 0.3;
+    transition: opacity 0.5s;
+}
+
+.robot-container:hover::before {
+    opacity: 0.5;
+}
+
+.robot-image {
+    position: relative;
+    background: linear-gradient(to bottom right, var(--gray-900), var(--gray-800), var(--gray-900));
+    border-radius: 1.5rem;
+    padding: 2rem;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+.robot-image img {
+    width: 100%;
+    height: auto;
+    max-width: 28rem;
+    margin: 0 auto;
+    display: block;
+    filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.5));
+    transition: transform 0.5s;
+}
+
+.robot-container:hover .robot-image img {
+    transform: scale(1.05);
+}
+
+.robot-glow {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16rem;
+    height: 16rem;
+    background-color: rgba(168, 85, 247, 0.2);
+    border-radius: 50%;
+    filter: blur(48px);
+    animation: pulse 2s infinite;
+}
+
+/* Login Card */
+.login-card-wrapper {
+    position: relative;
+}
+
+.login-card-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -0.125rem;
+    background: linear-gradient(to right, var(--purple-600), var(--pink-600), var(--purple-600));
+    border-radius: 1.5rem;
+    filter: blur(4px);
+    opacity: 0.3;
+    transition: opacity 0.5s;
+    animation: gradient-x 3s ease infinite;
+}
+
+.login-card-wrapper:hover::before {
+    opacity: 0.5;
+}
+
+.login-card {
+    position: relative;
+    background: linear-gradient(to bottom right, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.95));
+    backdrop-filter: blur(20px);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Form Elements */
+.form-label {
+    color: var(--gray-300);
+    font-weight: 500;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(147, 51, 234, 0.2), rgba(219, 39, 119, 0.2));
+    border-radius: 0.75rem;
+    filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.input-wrapper:hover::before {
+    opacity: 1;
+}
+
+.form-control-custom {
+    position: relative;
+    padding-left: 3rem;
+    height: 3.5rem;
+    background-color: rgba(31, 41, 55, 0.5);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: white;
+    border-radius: 0.75rem;
+    backdrop-filter: blur(4px);
+    transition: all 0.3s;
+}
+
+.form-control-custom::placeholder {
+    color: var(--gray-500);
+}
+
+.form-control-custom:hover,
+.form-control-custom:focus {
+    background-color: rgba(31, 41, 55, 0.7);
+    border-color: var(--purple-500);
+    box-shadow: 0 0 0 0.2rem rgba(168, 85, 247, 0.25);
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    color: var(--purple-400);
+}
+
+.btn-login {
+    width: 100%;
+    height: 3.5rem;
+    background: linear-gradient(to right, var(--purple-600), var(--purple-500), var(--pink-600));
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(168, 85, 247, 0.5);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-login:hover {
+    background: linear-gradient(to right, var(--purple-500), var(--purple-400), var(--pink-500));
+    box-shadow: 0 20px 25px -5px rgba(168, 85, 247, 0.7);
+    transform: scale(1.02);
+}
+
+.btn-login:active {
+    transform: scale(0.98);
+}
+
+.btn-arrow {
+    transition: transform 0.3s;
+}
+
+.btn-login:hover .btn-arrow {
+    transform: translateX(0.25rem);
+}
+
+/* Features Cards */
+.feature-card {
+    text-align: center;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background-color: rgba(168, 85, 247, 0.1);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    backdrop-filter: blur(4px);
+}
+
+.feature-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--purple-400);
+}
+
+.feature-label {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+}
+
+/* Divider */
+.divider {
+    position: relative;
+    margin: 2rem 0;
+}
+
+.divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: var(--gray-700);
+}
+
+.divider-text {
+    position: relative;
+    display: inline-block;
+    padding: 0 1rem;
+    background-color: rgba(17, 24, 39, 0.5);
+    backdrop-filter: blur(4px);
+    border-radius: 9999px;
+    color: var(--gray-500);
+}
+
+/* Particles */
+.particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 0.25rem;
+    height: 0.25rem;
+    background-color: var(--purple-500);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+/* Animations */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes gradient-x {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slide-in-bottom {
+    from {
+        transform: translateY(1rem);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slide-in-left {
+    from {
+        transform: translateX(-1rem);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slide-in-right {
+    from {
+        transform: translateX(1rem);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Animation Classes */
+.animate-fade-in {
+    animation: fade-in 1s ease-out;
+}
+
+.animate-slide-in-bottom {
+    animation: slide-in-bottom 1s ease-out;
+}
+
+.animate-slide-in-left {
+    animation: slide-in-left 1s ease-out 0.3s both;
+}
+
+.animate-slide-in-right {
+    animation: slide-in-right 1s ease-out 0.5s both;
+}

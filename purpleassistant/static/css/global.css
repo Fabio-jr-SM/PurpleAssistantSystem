@@ -1,0 +1,22 @@
+:root {
+    --purple-400: #c084fc;
+    --purple-500: #a855f7;
+    --purple-600: #9333ea;
+    --pink-400: #f472b6;
+    --pink-500: #ec4899;
+    --pink-600: #db2777;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --primary: #3b82f6;
+    --success: #10b981;
+    --danger: #ef4444;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --background: #ffffff;
+    --purple: #8b5cf6;
+    --pink: #ec4899;
+}
