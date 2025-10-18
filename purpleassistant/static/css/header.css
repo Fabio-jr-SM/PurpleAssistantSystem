@@ -1,39 +1,4 @@
-:root {
-    --primary: #3b82f6;
-    --purple: #8b5cf6;
-    --pink: #ec4899;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --muted: #6b7280;
-    --border: #e5e7eb;
-    --card-bg: rgba(255, 255, 255, 0.8);
-    --text-color: #1f2937;
-}
-
-[data-theme="dark"] {
-    --primary: #60a5fa;
-    --purple: #a78bfa;
-    --pink: #f472b6;
-    --warning: #fbbf24;
-    --danger: #f87171;
-    --muted: #9ca3af;
-    --border: #374151;
-    --card-bg: rgba(17, 24, 39, 0.8);
-    --text-color: #f9fafb;
-}
-
-body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background-color: #f8fafc;
-    color: var(--text-color);
-    margin: 0;
-    padding: 0;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-[data-theme="dark"] body {
-    background-color: #111827;
-}
+/* header.css - AJUSTADO COM VARIÁVEIS GLOBAIS */
 
 /* Header Styles */
 .header {
@@ -183,20 +148,6 @@ body {
 
 .logout-text {
     display: none;
-}
-
-/* Animations */
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.5;
-    }
-}
-
-.animate-pulse {
-    animation: pulse 2s infinite;
 }
 
 /* Responsive */

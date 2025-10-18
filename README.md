@@ -1,70 +1,49 @@
-# PurpleAssistant
+# 🎙️ PurpleAssistant - Visão de Produto
 
-**Assistente de voz inteligente baseado em ChatGPT**
+## 📋 Visão Geral
 
-O **PurpleAssistant** é um sistema modular de inteligência artificial projetado para oferecer **interação por voz natural** com o usuário, permitindo desde respostas conversacionais até controle de dispositivos IoT e execução de tarefas personalizadas.
+**PurpleAssistant** é uma plataforma inteligente de assistente de voz que combina a potência do ChatGPT com dispositivos IoT, oferecendo uma experiência de interação por voz natural e acessível através de um dashboard web moderno e intuitivo.
 
-Inspirado em assistentes como Alexa e Google Assistant, o PurpleAssistant tem como diferencial a **integração aberta e personalizável**, permitindo que desenvolvedores e educadores o utilizem em projetos de robótica, automação residencial e ensino de IA.
+## 🎯 Propósito e Missão
 
----
+**Missão**: Democratizar o acesso à inteligência artificial por voz, criando uma ponte acessível entre usuários e tecnologia avançada de IA através de interfaces intuitivas e dispositivos IoT de baixo custo.
 
-## Visão Geral da Arquitetura
+**Visão**: Ser a plataforma líder em soluções de assistente de voz personalizável para ambientes domésticos, educacionais e empresariais.
 
-O projeto é dividido em **módulos independentes**, organizados em **apps** e um **core** central responsável pela orquestração dos serviços:
+## 🚀 Proposta de Valor
 
-```
-PurpleAssistant/
-├── core/                    # Núcleo do sistema: lógica principal, autenticação, logs e APIs
-├── apps/
-│   ├── voice/               # Reconhecimento e síntese de voz (STT/TTS)
-│   ├── chat/                # Processamento de linguagem natural e integração com ChatGPT
-│   ├── iot/                 # Controle e monitoramento de dispositivos IoT
-│   ├── user/                # Gerenciamento de usuários e perfis
-│   ├── settings/            # Configurações do assistente (voz, idioma, modos)
-│   └── skills/              # Extensões personalizadas (módulos adicionais)
-├── frontend/                # Interface web/app (React)
-├── backend/                 # API REST (Django ou FastAPI)
-├── docs/                    # Documentação técnica e guias
-└── README.md
-```
+### Para Usuários Finais
+- **🎤 Interação Natural**: Conversas por voz sem barreiras técnicas
+- **♿ Acessibilidade**: Interface inclusiva para diferentes níveis de habilidade digital
+- **🔒 Privacidade**: Controle total sobre dados e gravações
+- **📱 Multiplataforma**: Acesso via web em qualquer dispositivo
 
----
+### Para Desenvolvedores/Integradores
+- **🔧 API Flexível**: Integração simples com sistemas existentes
+- **📚 Documentação Clara**: Implementação rápida e sem complicações
+- **🐙 Código Aberto**: Customização e extensibilidade total
+- **👥 Comunidade Ativa**: Suporte e compartilhamento de soluções
 
-## Tecnologias Principais
+## 👥 Público-Alvo
 
-* **Backend:** Django REST Framework / FastAPI
-* **Frontend:** Bootstrap + TailwindCSS
-* **IA:** API OpenAI (GPT)
-* **Voz:** Whisper (Speech-to-Text) + TTS (gTTS / ElevenLabs / Coqui)
-* **Banco de Dados:** PostgreSQL / SQLite (modo local)
-* **IoT:** MQTT / ESP32 / Raspberry Pi
-* **Autenticação:** JWT + OAuth2
-* **Infraestrutura:** Docker / Nginx / Gunicorn
+### Segmentos Principais
 
----
+#### 🏠 Usuários Domésticos
+- Pessoas buscando automação residencial acessível
+- Famílias com interesse em tecnologia
+- Idosos buscando interfaces mais naturais
 
-## Principais Recursos
+#### 🎓 Instituições Educacionais
+- Escolas com projetos de IoT
+- Universidades para pesquisa em IA
+- Laboratórios de tecnologia
 
-* **Conversas naturais por voz**
-* **Arquitetura modular baseada em “skills”**
-* **Integração com dispositivos IoT (ESP32, sensores, relés)**
-* **Interface web intuitiva com painel de controle**
-* **Resposta em áudio com vozes naturais**
-* **Perfis de usuários e personalização de comportamento**
-* **Modo de aprendizado contínuo e histórico de interações**
+#### 🏢 Pequenas Empresas
+- Automação de ambientes comerciais
+- Sistemas de atendimento básico por voz
+- Controle de dispositivos IoT
 
----
-
-## Extensibilidade
-
-Cada módulo (“skill”) pode ser adicionado de forma independente, permitindo que o assistente aprenda novas funções — como previsão do tempo, agenda pessoal, controle de robôs, ou respostas sobre temas específicos.
-
----
-
-## Objetivo
-
-O PurpleAssistant foi criado para ser **educacional e extensível**, servindo como base para projetos de:
-
-* Ensino de **Inteligência Artificial e Robótica**
-* **Assistentes personalizados** em laboratórios, escolas ou residências
-* **Interfaces acessíveis** para pessoas com deficiência visual
+#### 🔌 Desenvolvedores IoT
+- Prototipagem rápida de soluções com voz
+- Projetos maker e hobbyists
+- Startups de tecnologia

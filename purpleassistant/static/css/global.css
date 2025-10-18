@@ -1,22 +1,139 @@
+/* global.css - VARIÁVEIS CSS UNIFICADAS */
+
 :root {
+    /* Cores principais */
+    --primary: #3b82f6;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --muted: #6b7280;
+    
+    /* Cores gradientes */
+    --purple: #8b5cf6;
+    --pink: #ec4899;
+    
+    /* Tons de roxo para gradientes */
     --purple-400: #c084fc;
     --purple-500: #a855f7;
     --purple-600: #9333ea;
+    
+    /* Tons de rosa para gradientes */
     --pink-400: #f472b6;
     --pink-500: #ec4899;
     --pink-600: #db2777;
+    
+    /* Escala de cinza */
     --gray-300: #d1d5db;
     --gray-400: #9ca3af;
     --gray-500: #6b7280;
     --gray-700: #374151;
     --gray-800: #1f2937;
     --gray-900: #111827;
-    --primary: #3b82f6;
-    --success: #10b981;
-    --danger: #ef4444;
-    --muted: #6b7280;
-    --border: #e5e7eb;
+    
+    /* Cores de fundo e borda */
     --background: #ffffff;
-    --purple: #8b5cf6;
-    --pink: #ec4899;
+    --border: #e5e7eb;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --text-color: #1f2937;
+    
+    /* Sidebar */
+    --sidebar-bg: #f8fafc;
+    --sidebar-foreground: #1f2937;
+    --sidebar-accent: #e5e7eb;
+    --sidebar-accent-foreground: #111827;
+    --sidebar-border: #e5e7eb;
+}
+
+/* Tema escuro */
+[data-theme="dark"] {
+    --primary: #60a5fa;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --muted: #9ca3af;
+    --border: #374151;
+    --card-bg: rgba(17, 24, 39, 0.8);
+    --text-color: #f9fafb;
+    --sidebar-bg: #111827;
+    --sidebar-foreground: #f9fafb;
+    --sidebar-accent: #374151;
+    --sidebar-accent-foreground: #f9fafb;
+    --sidebar-border: #374151;
+}
+
+/* Estilos globais base */
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background-color: #f8fafc;
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+[data-theme="dark"] body {
+    background-color: #111827;
+}
+
+/* Utilitários comuns */
+.gradient-text {
+    background: linear-gradient(to right, var(--primary), var(--purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    display: inline-block;
+}
+
+.animate-pulse {
+    animation: pulse 2s infinite;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Animações globais */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes gradient-x {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
 }
