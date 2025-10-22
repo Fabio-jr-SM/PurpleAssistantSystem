@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'apps.dashboard',
     'apps.history',
     'apps.networkconfig',
+    'apps.reportscontent',
 ]
 
 MIDDLEWARE = [

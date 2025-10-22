@@ -23,4 +23,5 @@ urlpatterns = [
     path('dashboard/',include('apps.dashboard.urls',namespace='dashboard')),
     path('history/',include('apps.history.urls',namespace='history')),
     path('networkconfig/',include('apps.networkconfig.urls',namespace='networkconfig')),
+    path('reportscontent/',include('apps.reportscontent.urls',namespace='reportscontent')),
 ]
