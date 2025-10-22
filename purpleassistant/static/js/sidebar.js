@@ -1,6 +1,12 @@
 // sidebar.js - VERSÃO CORRIGIDA
 
 document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.pathname.includes('history') || 
+        document.querySelector('.history-page')) {
+        console.log('Página de histórico detectada - desativando sistema de tabs do sidebar');
+        return; // Sai da função sem inicializar o sistema de tabs
+    }
+
     // Elementos do sidebar - com verificações de existência
     const navButtons = document.querySelectorAll('.nav-button');
     const tabContents = document.querySelectorAll('.tab-content');

@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     #apps
     'apps.users',
     'apps.dashboard',
+    'apps.history',
 ]
 
 MIDDLEWARE = [

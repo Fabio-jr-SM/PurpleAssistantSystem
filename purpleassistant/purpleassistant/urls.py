@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('',include('apps.users.urls',namespace='users')),
     path('dashboard/',include('apps.dashboard.urls',namespace='dashboard')),
+    path('history/',include('apps.history.urls',namespace='history')),
 ]

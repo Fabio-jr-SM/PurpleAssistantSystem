@@ -1,0 +1,584 @@
+{% extends 'utils/base.html' %}
+{% load static %}
+
+{% block title %}Histórico{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/history.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Cabeçalho da Tab (necessário para o sidebar.js) -->
+    <div class="d-none">
+        <h1 id="tabTitle">Histórico de Processamento</h1>
+        <span id="currentTab">Histórico</span>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-sm-6 col-lg">
+            <div class="card-custom card-border-primary card-primary position-relative">
+                <div class="card-gradient-bg"></div>
+                <div class="card-body position-relative">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-muted small mb-1">Total de Interações</p>
+                            <p class="h3 mb-1">15</p>
+                            <p class="text-success small d-flex align-items-center">
+                                <i class="bi bi-graph-up-arrow me-1"></i>
+                                +18% esta semana
+                            </p>
+                        </div>
+                        <div class="icon-container icon-primary">
+                            <i class="bi bi-chat-dots text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-sm-6 col-lg">
+            <div class="card-custom card-border-success card-success position-relative">
+                <div class="card-gradient-bg"></div>
+                <div class="card-body position-relative">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-muted small mb-1">Taxa de Sucesso</p>
+                            <p class="h3 mb-1">87%</p>
+                            <p class="text-muted small">
+                                13 de 15
+                            </p>
+                        </div>
+                        <div class="icon-container icon-success">
+                            <i class="bi bi-check-circle text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-sm-6 col-lg">
+            <div class="card-custom card-border-blue card-blue position-relative">
+                <div class="card-gradient-bg"></div>
+                <div class="card-body position-relative">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-muted small mb-1">Entradas por Áudio</p>
+                            <p class="h3 mb-1">7</p>
+                            <p class="text-muted small">
+                                Média 2.4s
+                            </p>
+                        </div>
+                        <div class="icon-container icon-blue">
+                            <i class="bi bi-mic text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-sm-6 col-lg">
+            <div class="card-custom card-border-purple card-purple position-relative">
+                <div class="card-gradient-bg"></div>
+                <div class="card-body position-relative">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-muted small mb-1">Entradas por Texto</p>
+                            <p class="h3 mb-1">8</p>
+                            <p class="text-muted small">
+                                53% do total
+                            </p>
+                        </div>
+                        <div class="icon-container icon-purple">
+                            <i class="bi bi-type text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg">
+            <div class="card-custom card-border-orange card-orange position-relative">
+                <div class="card-gradient-bg"></div>
+                <div class="card-body position-relative">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-muted small mb-1">Tempo Médio</p>
+                            <p class="h3 mb-1">2.4s</p>
+                            <p class="text-muted small">
+                                Por interação de áudio
+                            </p>
+                        </div>
+                        <div class="icon-container icon-orange">
+                            <i class="bi bi-clock text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main History Card -->
+    <div class="card-custom border-primary border-opacity-20 shadow-lg mb-4">
+        <div class="card-header bg-transparent border-bottom-0 pb-0">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="icon-container icon-primary">
+                            <i class="bi bi-clock text-white"></i>
+                        </div>
+                        <h2 class="h4 mb-0">Histórico de Interações</h2>
+                    </div>
+                    <p class="text-muted mb-0">
+                        Acompanhe todas as conversas, comandos e respostas do sistema
+                    </p>
+                </div>
+                <div class="tabs-container">
+                    <button class="tab-trigger active" data-view="list">Lista</button>
+                    <button class="tab-trigger" data-view="timeline">Timeline</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <!-- Filters -->
+            <div class="bg-muted rounded p-4 mb-4 border border-border">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2 small fw-medium">
+                        <i class="bi bi-funnel text-primary"></i>
+                        Filtros de Busca
+                    </div>
+                    <button class="btn-ghost btn-custom small" id="clearFilters">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Limpar Filtros
+                    </button>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="position-relative">
+                            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                            <input 
+                                type="text" 
+                                class="input-custom w-100 ps-5" 
+                                placeholder="Buscar pergunta ou resposta..."
+                                id="searchInput"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-2">
+                        <div class="position-relative">
+                            <i class="bi bi-calendar position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                            <input 
+                                type="date" 
+                                class="input-custom w-100 ps-5" 
+                                id="dateFilter"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-2">
+                        <select class="select-custom" id="statusFilter">
+                            <option value="all">Todos Status</option>
+                            <option value="success">Sucesso</option>
+                            <option value="error">Erro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 col-lg-2">
+                        <select class="select-custom" id="typeFilter">
+                            <option value="all">Todos Tipos</option>
+                            <option value="audio">Áudio</option>
+                            <option value="text">Texto</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-2">
+                        <select class="select-custom" id="categoryFilter">
+                            <option value="all">Todas Categorias</option>
+                            <option value="Monitoramento">Monitoramento</option>
+                            <option value="Controle">Controle</option>
+                            <option value="Configuração">Configuração</option>
+                            <option value="Automação">Automação</option>
+                            <option value="Manutenção">Manutenção</option>
+                            <option value="Relatório">Relatório</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mt-3">
+                    <p class="text-muted small mb-0">
+                        Mostrando <span class="fw-medium">15</span> de <span class="fw-medium">15</span> interações
+                    </p>
+                    <button class="btn-outline btn-custom small w-100 w-sm-auto">
+                        <i class="bi bi-download me-2"></i>
+                        Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Interactions List -->
+            <div class="scroll-area" id="interactionsContainer">
+                <div class="space-y-4">
+                    <!-- Interaction items will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-4 mt-4 border-top">
+                <div class="text-muted small">
+                    Exibindo todas as <span class="fw-medium">15</span> interações encontradas
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn-outline btn-custom small" disabled>Anterior</button>
+                    <button class="btn-primary btn-custom small px-3">1</button>
+                    <button class="btn-outline btn-custom small" disabled>Próxima</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    // Mock data
+    const mockHistory = [
+        {
+            id: 15,
+            timestamp: "2025-10-14 16:45:32",
+            question: "Qual a temperatura atual do sensor da sala?",
+            response: "A temperatura atual é de 23.5°C, dentro da faixa normal de operação. A umidade está em 62%.",
+            status: "success",
+            inputType: "audio",
+            duration: 3.2,
+            device: "ESP32-SALA-01",
+            category: "Monitoramento"
+        },
+        {
+            id: 14,
+            timestamp: "2025-10-14 16:42:15",
+            question: "Acender a luz da cozinha",
+            response: "Luz da cozinha acionada com sucesso. Intensidade: 100%",
+            status: "success",
+            inputType: "audio",
+            duration: 1.8,
+            device: "ESP32-COZINHA-01",
+            category: "Controle"
+        },
+        {
+            id: 13,
+            timestamp: "2025-10-14 16:38:22",
+            question: "Como configurar o novo dispositivo ESP32?",
+            response: "Para configurar um novo ESP32: 1) Acesse Configurações > Rede Wi-Fi, 2) Escaneie dispositivos, 3) Selecione o ESP32, 4) Conecte à sua rede.",
+            status: "success",
+            inputType: "text",
+            duration: 0,
+            device: "Sistema",
+            category: "Configuração"
+        },
+        {
+            id: 12,
+            timestamp: "2025-10-14 16:35:10",
+            question: "Status do sistema de segurança",
+            response: "Erro: Timeout ao conectar com ESP32-EXTERNA-01. Verifique a conexão de rede do dispositivo.",
+            status: "error",
+            inputType: "text",
+            duration: 0,
+            device: "ESP32-EXTERNA-01",
+            category: "Monitoramento"
+        },
+        {
+            id: 11,
+            timestamp: "2025-10-14 16:30:45",
+            question: "Relatório de consumo energético",
+            response: "Consumo mensal: 245 kWh. Comparado ao mês anterior: -12%. Economia estimada: R$ 45,00",
+            status: "success",
+            inputType: "text",
+            duration: 0,
+            device: "Sistema",
+            category: "Relatório"
+        },
+        {
+            id: 10,
+            timestamp: "2025-10-14 16:28:33",
+            question: "Ativar modo noturno",
+            response: "Modo noturno ativado em todos os dispositivos. Intensidade das luzes reduzida para 30%",
+            status: "success",
+            inputType: "audio",
+            duration: 2.1,
+            device: "ESP32-CASA-01",
+            category: "Automação"
+        }
+    ];
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Garantir que o conteúdo seja exibido
+        const mainContent = document.querySelector('.main-content');
+        if (mainContent) {
+            mainContent.style.display = 'block';
+        }
+        
+        // Renderizar as interações
+        renderInteractions(mockHistory);
+        setupEventListeners();
+        
+        console.log('Histórico carregado com sucesso');
+    });
+
+    function renderInteractions(interactions) {
+        const container = document.getElementById('interactionsContainer');
+        if (!container) {
+            console.error('Container de interações não encontrado');
+            return;
+        }
+        
+        container.innerHTML = '';
+
+        if (interactions.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="text-muted mt-2">Nenhuma interação encontrada</p>
+                </div>
+            `;
+            return;
+        }
+
+        interactions.forEach(interaction => {
+            const interactionElement = createInteractionElement(interaction);
+            container.appendChild(interactionElement);
+        });
+    }
+
+    function createInteractionElement(interaction) {
+        const div = document.createElement('div');
+        div.className = `interaction-card card-custom p-4 ${interaction.status === 'success' ? 'interaction-success' : 'interaction-error'}`;
+        
+        const date = new Date(interaction.timestamp.replace(' ', 'T'));
+        const formattedDate = date.toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        div.innerHTML = `
+            <div class="space-y-4">
+                <!-- Header -->
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
+                    <div class="d-flex align-items-start gap-3 flex-1 min-w-0">
+                        <div class="bg-primary text-white rounded px-2 py-1 small fw-medium shadow-sm">
+                            #${interaction.id}
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge-custom ${interaction.status === 'success' ? 'badge-success' : 'badge-danger'}">
+                                    <i class="bi ${interaction.status === 'success' ? 'bi-check-circle' : 'bi-x-circle'} me-1"></i>
+                                    ${interaction.status === 'success' ? 'Sucesso' : 'Erro'}
+                                </span>
+                                
+                                <span class="badge-custom ${interaction.inputType === 'audio' ? 'badge-blue' : 'badge-purple'}">
+                                    <i class="bi ${interaction.inputType === 'audio' ? 'bi-mic' : 'bi-type'} me-1"></i>
+                                    ${interaction.inputType === 'audio' ? 'Áudio' : 'Texto'}
+                                    ${interaction.duration > 0 ? `<span class="ms-1">(${interaction.duration}s)</span>` : ''}
+                                </span>
+
+                                ${interaction.category ? `
+                                    <span class="badge-custom badge-${interaction.category.toLowerCase()}">
+                                        <i class="bi ${getCategoryIcon(interaction.category)} me-1"></i>
+                                        ${interaction.category}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            ${interaction.device ? `
+                                <p class="text-muted small mb-0">
+                                    Dispositivo: <span class="fw-medium">${interaction.device}</span>
+                                </p>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-muted small whitespace-nowrap">
+                        <i class="bi bi-clock"></i>
+                        ${formattedDate}
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="space-y-3">
+                    <div class="content-preview">
+                        <div class="d-flex align-items-start gap-2 mb-3">
+                            <div class="content-dot dot-primary"></div>
+                            <div class="flex-1">
+                                <p class="text-muted small fw-medium mb-1">Pergunta</p>
+                                <p class="small leading-relaxed mb-0">${interaction.question}</p>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-2">
+                        
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="content-dot ${interaction.status === 'success' ? 'dot-success' : 'dot-danger'}"></div>
+                            <div class="flex-1">
+                                <p class="text-muted small fw-medium mb-1">Resposta</p>
+                                <p class="small leading-relaxed mb-0">${interaction.response}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top border-border">
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn-ghost btn-custom small toggle-expand">
+                            <i class="bi bi-chevron-down me-1"></i>
+                            Ver Mais
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        ${interaction.inputType === 'audio' ? `
+                            <button class="btn-outline btn-custom small play-audio" data-id="${interaction.id}">
+                                <i class="bi bi-play me-1"></i>
+                                Áudio
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        return div;
+    }
+
+    function getCategoryIcon(category) {
+        switch(category) {
+            case 'Monitoramento': return 'bi-activity';
+            case 'Controle': return 'bi-lightning';
+            case 'Configuração': return 'bi-gear';
+            case 'Automação': return 'bi-graph-up';
+            case 'Manutenção': return 'bi-tools';
+            case 'Relatório': return 'bi-file-text';
+            default: return 'bi-chat';
+        }
+    }
+
+    function setupEventListeners() {
+        // Tab switching (tabs internas da página history)
+        document.querySelectorAll('.tab-trigger').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab-trigger').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Aqui você pode adicionar a lógica para alternar entre lista e timeline
+                const view = this.getAttribute('data-view');
+                console.log('Mudando para view:', view);
+            });
+        });
+
+        // Clear filters
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        if (clearFiltersBtn) {
+            clearFiltersBtn.addEventListener('click', function() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('dateFilter').value = '';
+                document.getElementById('statusFilter').value = 'all';
+                document.getElementById('typeFilter').value = 'all';
+                document.getElementById('categoryFilter').value = 'all';
+                
+                // Re-renderizar com todos os dados
+                renderInteractions(mockHistory);
+            });
+        }
+
+        // Play audio
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.play-audio')) {
+                const id = e.target.closest('.play-audio').getAttribute('data-id');
+                alert(`Reproduzindo áudio da interação ${id} (funcionalidade simulada)`);
+            }
+        });
+
+        // Toggle expand
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.toggle-expand')) {
+                const button = e.target.closest('.toggle-expand');
+                const icon = button.querySelector('i');
+                if (icon.classList.contains('bi-chevron-down')) {
+                    icon.classList.remove('bi-chevron-down');
+                    icon.classList.add('bi-chevron-up');
+                    button.innerHTML = '<i class="bi bi-chevron-up me-1"></i>Recolher';
+                } else {
+                    icon.classList.remove('bi-chevron-up');
+                    icon.classList.add('bi-chevron-down');
+                    button.innerHTML = '<i class="bi bi-chevron-down me-1"></i>Ver Mais';
+                }
+            }
+        });
+
+        // Filtros em tempo real
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const dateFilter = document.getElementById('dateFilter');
+
+        [searchInput, statusFilter, typeFilter, categoryFilter, dateFilter].forEach(filter => {
+            if (filter) {
+                filter.addEventListener('change', applyFilters);
+                if (filter.tagName === 'INPUT') {
+                    filter.addEventListener('input', applyFilters);
+                }
+            }
+        });
+    }
+
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const typeFilter = document.getElementById('typeFilter').value;
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        const dateFilter = document.getElementById('dateFilter').value;
+
+        const filteredInteractions = mockHistory.filter(interaction => {
+            // Filtro de busca
+            if (searchTerm && 
+                !interaction.question.toLowerCase().includes(searchTerm) && 
+                !interaction.response.toLowerCase().includes(searchTerm)) {
+                return false;
+            }
+
+            // Filtro de status
+            if (statusFilter !== 'all' && interaction.status !== statusFilter) {
+                return false;
+            }
+
+            // Filtro de tipo
+            if (typeFilter !== 'all' && interaction.inputType !== typeFilter) {
+                return false;
+            }
+
+            // Filtro de categoria
+            if (categoryFilter !== 'all' && interaction.category !== categoryFilter) {
+                return false;
+            }
+
+            // Filtro de data
+            if (dateFilter) {
+                const interactionDate = interaction.timestamp.split(' ')[0];
+                if (interactionDate !== dateFilter) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        renderInteractions(filteredInteractions);
+    }
+</script>
+{% endblock %}
