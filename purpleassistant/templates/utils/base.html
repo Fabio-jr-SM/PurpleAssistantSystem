@@ -72,7 +72,7 @@
                         id="logoutButton"
                     >
                         <i class="bi bi-box-arrow-right"></i>
-                        <span class="logout-text">Sair</span>
+                        <span class="logout-text" ><a class="text-purple-400 text-decoration-none"  href="{% url 'users:logout' %}">Sair</a></span>
                     </button>
                 </div>
             </div>
@@ -104,17 +104,17 @@
                     <div class="nav-items">
                         <button class="nav-button" data-tab="dashboard">
                             <i class="bi bi-house nav-icon"></i>
-                            <span class="nav-label">Dashboard</span>
+                            <span class="nav-label"><a  class="text-purple-400 text-decoration-none" href="{% url 'dashboard:dashboard' %}">Dashboard</a></span>
                         </button>
                         
                         <button class="nav-button" data-tab="history">
                             <i class="bi bi-clock-history nav-icon"></i>
-                            <span class="nav-label">Histórico</span>
+                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'history:history' %}">Histórico</a></span>
                         </button>
                         
                         <button class="nav-button" data-tab="reports">
                             <i class="bi bi-file-text nav-icon"></i>
-                            <span class="nav-label">Relatórios</span>
+                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'reportscontent:reportscontent' %}">Relatórios</a></span>
                         </button>
                     </div>
                 </div>
@@ -127,7 +127,7 @@
                     <div class="nav-items">
                         <button class="nav-button" data-tab="network">
                             <i class="bi bi-wifi nav-icon"></i>
-                            <span class="nav-label">Rede Wi-Fi</span>
+                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'networkconfig:networkconfig' %}">Rede Wi-Fi</a></span>
                         </button>
                     </div>
                 </div>
@@ -140,7 +140,7 @@
                     <div class="nav-items">
                         <button class="nav-button" data-tab="admin">
                             <i class="bi bi-people nav-icon"></i>
-                            <span class="nav-label">Gerenciar Usuários</span>
+                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'users:user_management' %}">Gerenciar Usuários</a></span>
                             <span class="nav-badge">Admin</span>
                             <i class="bi bi-chevron-right nav-arrow"></i>
                         </button>

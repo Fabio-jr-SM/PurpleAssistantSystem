@@ -101,7 +101,8 @@
                             </div>
                             
                             <!-- Form -->
-                            <form id="loginForm">
+                            <form id="loginForm" method="post">
+                                {% csrf_token %}
                                 <!-- Email Field -->
                                 <div class="mb-4">
                                     <label for="email" class="form-label">E-mail</label>
@@ -112,6 +113,7 @@
                                             class="form-control form-control-custom" 
                                             id="email" 
                                             placeholder="seu@email.com" 
+                                            name="username"
                                             required
                                         >
                                     </div>
@@ -124,6 +126,7 @@
                                         <i class="bi bi-lock input-icon"></i>
                                         <input 
                                             type="password" 
+                                            name="password" 
                                             class="form-control form-control-custom" 
                                             id="password" 
                                             placeholder="••••••••" 
@@ -138,6 +141,8 @@
                                         Esqueceu sua senha?
                                     </a>
                                 </div>
+
+                                
                                 
                                 <!-- Login Button -->
                                 <button type="submit" class="btn btn-login mb-4" id="loginButton">
@@ -146,6 +151,14 @@
                                         <i class="bi bi-arrow-right btn-arrow"></i>
                                     </span>
                                 </button>
+
+                                {% if messages %}
+                                    <div class="alert alert-danger mt-2">
+                                        {% for message in messages %}
+                                        {{ message }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
                             </form>
                             
                             <!-- Divider -->
@@ -193,31 +206,6 @@
                 particle.style.animationDuration = `${2 + Math.random() * 3}s`;
                 particlesContainer.appendChild(particle);
             }
-            
-            // Form submission
-            document.getElementById('loginForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                const email = document.getElementById('email').value;
-                const password = document.getElementById('password').value;
-                
-                if (email && password) {
-                    // Simulate login - in a real system, authentication would happen here
-                    alert('Login realizado com sucesso! Redirecionando...');
-                    // In a real app, you would call the onLogin function here
-                }
-            });
-            
-            // Forgot password link
-            document.getElementById('forgotPassword').addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('Funcionalidade de recuperação de senha seria implementada aqui');
-            });
-            
-            // Register link
-            document.getElementById('registerLink').addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('Funcionalidade de registro seria implementada aqui');
-            });
             
             // Button hover effect
             const loginButton = document.getElementById('loginButton');

@@ -42,6 +42,12 @@
     --sidebar-accent: #e5e7eb;
     --sidebar-accent-foreground: #111827;
     --sidebar-border: #e5e7eb;
+
+    /* Novas variáveis para cores específicas */
+    --blue: #3b82f6;
+    --orange: #f59e0b;
+    --green: #10b981;
+    --indigo: #6366f1;
 }
 
 /* Tema escuro */
@@ -60,6 +66,12 @@
     --sidebar-accent: #374151;
     --sidebar-accent-foreground: #f9fafb;
     --sidebar-border: #374151;
+
+    /* Novas variáveis para tema escuro */
+    --blue: #60a5fa;
+    --orange: #fbbf24;
+    --green: #34d399;
+    --indigo: #818cf8;
 }
 
 /* Estilos globais base */
