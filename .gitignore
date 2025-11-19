@@ -1,0 +1,90 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# --- Virtual Environment ---
+venv/
+env/
+.venv/
+
+# --- Django ---
+*.log
+*.pot
+*.pyc
+db.sqlite3
+media/
+staticfiles/
+static/
+
+# --- Environment Variables ---
+.env
+.env.*
+
+# --- VSCode ---
+.vscode/
+.code-workspace
+
+# --- Byte-compiled / optimized files ---
+*.pyc
+*.pyo
+*.pyd
+
+# --- Distribution / packaging ---
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- PyInstaller ---
+*.manifest
+*.spec
+
+# --- Installer logs ---
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Unit test / coverage reports ---
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+
+# --- mypy ---
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# --- Local settings ---
+local_settings.py
+
+# --- MacOS ---
+.DS_Store
+
+# --- Windows ---
+Thumbs.db
+desktop.ini
+
+# --- JetBrains (PyCharm) ---
+.idea/
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Uploaded files ---
+uploads/

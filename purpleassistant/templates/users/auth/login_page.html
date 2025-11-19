@@ -101,7 +101,7 @@
                             </div>
                             
                             <!-- Form -->
-                            <form id="loginForm" method="post">
+                            <form id="loginForm" method="post" action="{% url 'users:login_page' %}">
                                 {% csrf_token %}
                                 <!-- Email Field -->
                                 <div class="mb-4">
