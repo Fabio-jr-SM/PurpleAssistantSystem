@@ -72,12 +72,16 @@
     --orange: #fbbf24;
     --green: #34d399;
     --indigo: #818cf8;
+
+    --background: #111827; /* ou #111827 se preferir */
+    --card-bg: #1a1f29;
+    --text-color: #f3f4f6;
 }
 
 /* Estilos globais base */
 body {
     font-family: 'Segoe UI', system-ui, sans-serif;
-    background-color: #f8fafc;
+    background-color: var(--background);
     color: var(--text-color);
     margin: 0;
     padding: 0;
@@ -148,4 +152,9 @@ body {
     50% {
         background-position: 100% 50%;
     }
+}
+
+.main-content{
+    margin-left: 260px; /* mesmo valor do width do sidebar */
+    padding: 20px;  
 }

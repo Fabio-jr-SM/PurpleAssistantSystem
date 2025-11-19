@@ -9,12 +9,16 @@
 .sidebar {
     background-color: var(--sidebar-bg);
     border-right: 1px solid var(--sidebar-border);
-    height: calc(100vh - 4rem);
     transition: all 0.3s ease;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    position: relative;
+    position: fixed;
+    top: 4rem;
+    left: 0;
+    width: 260px;         /* ajuste conforme seu layout */
+    height: 100vh;        /* ocupa a tela inteira */
+    overflow-y: hidden;   /* tira a rolagem */
+    z-index: 1000; 
 }
 
 .sidebar.open {
