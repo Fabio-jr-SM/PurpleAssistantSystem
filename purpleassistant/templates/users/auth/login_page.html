@@ -31,8 +31,8 @@
                 <!-- Left Side - Image and Branding -->
                 <div class="col-lg-6 d-none d-lg-flex flex-column align-items-center justify-content-center animate-slide-in-left">
                     <!-- Logo and Name -->
-                    <div class="logo-container mb-5">
-                        <div class="logo-icon mb-4">
+                    <div class="logo-container">
+                        <div class="logo-icon">
                             <div class="logo-icon-inner">
                                 <i class="bi bi-robot text-white" style="font-size: 2.5rem;"></i>
                             </div>
@@ -47,7 +47,7 @@
                     </div>
                     
                     <!-- Robot Image -->
-                    <div class="robot-container mb-5">
+                    <div class="robot-container">
                         <div class="robot-image">
                             <!-- Replace with your actual robot image -->
                             <img src="{% static "images/head.jpg" %}" alt="PurpleAssistant AI Robot">
@@ -56,7 +56,7 @@
                     </div>
                     
                     <!-- Features -->
-                    <div class="row g-3 w-100" style="max-width: 28rem;">
+                    <div class="row g-3 w-100 mt-2" style="max-width: 28rem;">
                         <div class="col-4">
                             <div class="feature-card">
                                 <div class="feature-value">24/7</div>
@@ -81,14 +81,14 @@
                 <!-- Right Side - Login Form -->
                 <div class="col-lg-6 animate-slide-in-right">
                     <!-- Mobile Logo -->
-                    <div class="d-lg-none text-center mb-5">
-                        <div class="logo-icon d-inline-flex align-items-center justify-content-center gap-3 mb-4">
+                    <div class="d-lg-none text-center">
+                        <div class="logo-icon d-inline-flex align-items-center justify-content-center gap-3">
                             <div class="logo-icon-inner">
                                 <i class="bi bi-robot text-white" style="font-size: 2rem;"></i>
                             </div>
                         </div>
-                        <h1 class="logo-text" style="font-size: 2.5rem;">PurpleAssistant</h1>
-                        <p class="text-gray-300 mt-2">Assistente de voz baseado no ChatGPT</p>
+                        <h1 class="logo-text" style="font-size: 2rem;">PurpleAssistant</h1>
+                        <p class="text-white" style="color: #ffff;">Assistente de voz baseado no ChatGPT</p>
                     </div>
                     
                     <!-- Login Card -->
@@ -97,7 +97,7 @@
                             <!-- Header -->
                             <div class="text-center mb-5">
                                 <h2 class="text-white fw-bold mb-2">Bem-vindo de volta</h2>
-                                <p class="text-gray-400">Entre para acessar seu assistente de IA</p>
+                                <p class="text-white text-gray-400">Entre para acessar seu assistente de IA</p>
                             </div>
                             
                             <!-- Form -->
@@ -106,7 +106,7 @@
                                 <!-- Email Field -->
                                 <div class="mb-4">
                                     <label for="email" class="form-label">E-mail</label>
-                                    <div class="input-wrapper">
+                                    <div class="input-wrapper" style="sp">
                                         <i class="bi bi-envelope input-icon"></i>
                                         <input 
                                             type="email" 
@@ -160,18 +160,6 @@
                                     </div>
                                 {% endif %}
                             </form>
-                            
-                            <!-- Divider -->
-                            <div class="divider">
-                                <div class="divider-text">Primeiro acesso?</div>
-                            </div>
-                            
-                            <!-- Register Link -->
-                            <div class="text-center">
-                                <a href="#" class="text-gray-400 text-decoration-none" id="registerLink">
-                                    Criar uma nova conta
-                                </a>
-                            </div>
                         </div>
                     </div>
                     
@@ -179,7 +167,7 @@
                     <div class="d-lg-none mt-5 text-center">
                         <div class="d-flex align-items-center justify-content-center gap-2 text-purple-400">
                             <i class="bi bi-stars animate-pulse"></i>
-                            <span class="fw-medium">Powered by AI</span>
+                            <span class="fw-medium" style="color:#ffff;">Powered by AI</span>
                             <i class="bi bi-stars animate-pulse"></i>
                         </div>
                     </div>
@@ -220,7 +208,6 @@
             });
         });
     </script>
-
 </body>
 
   

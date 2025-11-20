@@ -7,6 +7,33 @@ body {
     color: white;
 }
 
+
+.left-wrapper {
+    position: relative;
+    background: linear-gradient(to bottom right, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.95));
+    border-radius: 1.5rem;
+    padding: 2rem;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+    width: 100%;
+    max-width: 32rem; /* ← igual ao form */
+}
+
+.left-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -0.125rem;
+    background: linear-gradient(to right, var(--purple-600), var(--pink-600), var(--purple-600));
+    border-radius: 1.5rem;
+    filter: blur(4px);
+    opacity: 0.3;
+    animation: gradient-x 3s ease infinite;
+}
+
+
+
+
 .bg-animated {
     position: absolute;
     inset: 0;
@@ -64,7 +91,6 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2rem;
 }
 
 .logo-icon {
@@ -218,7 +244,7 @@ body {
 
 .form-control-custom {
     position: relative;
-    padding-left: 3rem;
+    padding-left: 2.6rem !important; 
     height: 3.5rem;
     background-color: rgba(31, 41, 55, 0.5);
     border: 1px solid rgba(168, 85, 247, 0.3);
@@ -420,4 +446,9 @@ body {
 
 .animate-slide-in-right {
     animation: slide-in-right 1s ease-out 0.5s both;
+}
+
+
+p{
+    color: #fff;
 }
