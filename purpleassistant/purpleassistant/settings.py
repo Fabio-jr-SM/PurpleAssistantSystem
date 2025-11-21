@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'apps.history',
     'apps.networkconfig',
     'apps.reportscontent',
+
 ]
 
 MIDDLEWARE = [
@@ -92,13 +93,13 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'pt-br'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Cuiaba'   # ou America/Sao_Paulo
 
 USE_I18N = True
 
-USE_TZ = True
+USE_TZ = False   # importante para datas aparecerem corretamente no BR
 
 
 # Static files (CSS, JavaScript, Images)

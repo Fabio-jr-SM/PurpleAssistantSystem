@@ -18,13 +18,13 @@
     <!-- Statistics Cards -->
     <div class="row g-4 mb-5">
         <div class="col-sm-6 col-lg">
-            <div class="card-custom card-border-primary card-primary position-relative">
+            <div class="card-custom card-border-primary card-primary position-relative p-2">
                 <div class="card-gradient-bg"></div>
                 <div class="card-body position-relative">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="flex-1 min-w-0">
                             <p class="text-muted small mb-1">Total de Interações</p>
-                            <p class="h3 mb-1">15</p>
+                            <p class="h3 mb-1">{{ total }}</p>
                             <p class="text-success small d-flex align-items-center">
                                 <i class="bi bi-graph-up-arrow me-1"></i>
                                 +18% esta semana
@@ -39,15 +39,15 @@
         </div>
         
         <div class="col-sm-6 col-lg">
-            <div class="card-custom card-border-success card-success position-relative">
+            <div class="card-custom card-border-success card-success position-relative p-2">
                 <div class="card-gradient-bg"></div>
                 <div class="card-body position-relative">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="flex-1 min-w-0">
                             <p class="text-muted small mb-1">Taxa de Sucesso</p>
-                            <p class="h3 mb-1">87%</p>
+                            <p class="h3 mb-1">{{ success_rate }}%</p>
                             <p class="text-muted small">
-                                13 de 15
+                                {{ total_success }} de {{ total }}
                             </p>
                         </div>
                         <div class="icon-container icon-success">
@@ -59,15 +59,15 @@
         </div>
         
         <div class="col-sm-6 col-lg">
-            <div class="card-custom card-border-blue card-blue position-relative">
+            <div class="card-custom card-border-blue card-blue position-relative p-2">
                 <div class="card-gradient-bg"></div>
                 <div class="card-body position-relative">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="flex-1 min-w-0">
                             <p class="text-muted small mb-1">Entradas por Áudio</p>
-                            <p class="h3 mb-1">7</p>
+                            <p class="h3 mb-1">{{ audio_count }}</p>
                             <p class="text-muted small">
-                                Média 2.4s
+                                Média {{ avg_audio_duration }}s
                             </p>
                         </div>
                         <div class="icon-container icon-blue">
@@ -79,15 +79,15 @@
         </div>
         
         <div class="col-sm-6 col-lg">
-            <div class="card-custom card-border-purple card-purple position-relative">
+            <div class="card-custom card-border-purple card-purple position-relative p-2">
                 <div class="card-gradient-bg"></div>
                 <div class="card-body position-relative">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="flex-1 min-w-0">
                             <p class="text-muted small mb-1">Entradas por Texto</p>
-                            <p class="h3 mb-1">8</p>
+                            <p class="h3 mb-1">{{ text_count }}</p>
                             <p class="text-muted small">
-                                53% do total
+                                {{ text_count|floatformat:0 }}% do total
                             </p>
                         </div>
                         <div class="icon-container icon-purple">
@@ -97,30 +97,10 @@
                 </div>
             </div>
         </div>
-
-        <div class="col-sm-6 col-lg">
-            <div class="card-custom card-border-orange card-orange position-relative">
-                <div class="card-gradient-bg"></div>
-                <div class="card-body position-relative">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="flex-1 min-w-0">
-                            <p class="text-muted small mb-1">Tempo Médio</p>
-                            <p class="h3 mb-1">2.4s</p>
-                            <p class="text-muted small">
-                                Por interação de áudio
-                            </p>
-                        </div>
-                        <div class="icon-container icon-orange">
-                            <i class="bi bi-clock text-white"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Main History Card -->
-    <div class="card-custom border-primary border-opacity-20 shadow-lg mb-4">
+    <div class="card-custom border-opacity-20 shadow-lg mb-4 p-2">
         <div class="card-header bg-transparent border-bottom-0 pb-0">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div>
@@ -133,10 +113,6 @@
                     <p class="text-muted mb-0">
                         Acompanhe todas as conversas, comandos e respostas do sistema
                     </p>
-                </div>
-                <div class="tabs-container">
-                    <button class="tab-trigger active" data-view="list">Lista</button>
-                    <button class="tab-trigger" data-view="timeline">Timeline</button>
                 </div>
             </div>
         </div>
@@ -223,7 +199,7 @@
 
             <!-- Interactions List -->
             <div class="scroll-area" id="interactionsContainer">
-                <div class="space-y-4">
+                 <div class="space-y-4">
                     <!-- Interaction items will be dynamically inserted here -->
                 </div>
             </div>
@@ -231,7 +207,7 @@
             <!-- Pagination -->
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-4 mt-4 border-top">
                 <div class="text-muted small">
-                    Exibindo todas as <span class="fw-medium">15</span> interações encontradas
+                    Exibindo todas as <span class="fw-medium">{{ total }}</span> interações encontradas
                 </div>
                 <div class="d-flex gap-2">
                     <button class="btn-outline btn-custom small" disabled>Anterior</button>
@@ -242,79 +218,13 @@
         </div>
     </div>
 </div>
-{% endblock %}
 
-{% block script %}
+
+
+
 <script>
     // Mock data
-    const mockHistory = [
-        {
-            id: 15,
-            timestamp: "2025-10-14 16:45:32",
-            question: "Qual a temperatura atual do sensor da sala?",
-            response: "A temperatura atual é de 23.5°C, dentro da faixa normal de operação. A umidade está em 62%.",
-            status: "success",
-            inputType: "audio",
-            duration: 3.2,
-            device: "ESP32-SALA-01",
-            category: "Monitoramento"
-        },
-        {
-            id: 14,
-            timestamp: "2025-10-14 16:42:15",
-            question: "Acender a luz da cozinha",
-            response: "Luz da cozinha acionada com sucesso. Intensidade: 100%",
-            status: "success",
-            inputType: "audio",
-            duration: 1.8,
-            device: "ESP32-COZINHA-01",
-            category: "Controle"
-        },
-        {
-            id: 13,
-            timestamp: "2025-10-14 16:38:22",
-            question: "Como configurar o novo dispositivo ESP32?",
-            response: "Para configurar um novo ESP32: 1) Acesse Configurações > Rede Wi-Fi, 2) Escaneie dispositivos, 3) Selecione o ESP32, 4) Conecte à sua rede.",
-            status: "success",
-            inputType: "text",
-            duration: 0,
-            device: "Sistema",
-            category: "Configuração"
-        },
-        {
-            id: 12,
-            timestamp: "2025-10-14 16:35:10",
-            question: "Status do sistema de segurança",
-            response: "Erro: Timeout ao conectar com ESP32-EXTERNA-01. Verifique a conexão de rede do dispositivo.",
-            status: "error",
-            inputType: "text",
-            duration: 0,
-            device: "ESP32-EXTERNA-01",
-            category: "Monitoramento"
-        },
-        {
-            id: 11,
-            timestamp: "2025-10-14 16:30:45",
-            question: "Relatório de consumo energético",
-            response: "Consumo mensal: 245 kWh. Comparado ao mês anterior: -12%. Economia estimada: R$ 45,00",
-            status: "success",
-            inputType: "text",
-            duration: 0,
-            device: "Sistema",
-            category: "Relatório"
-        },
-        {
-            id: 10,
-            timestamp: "2025-10-14 16:28:33",
-            question: "Ativar modo noturno",
-            response: "Modo noturno ativado em todos os dispositivos. Intensidade das luzes reduzida para 30%",
-            status: "success",
-            inputType: "audio",
-            duration: 2.1,
-            device: "ESP32-CASA-01",
-            category: "Automação"
-        }
-    ];
+    const mockHistory = JSON.parse(`{{ history_json|escapejs }}`);
 
     // Initialize the page
     document.addEventListener('DOMContentLoaded', function() {
@@ -432,23 +342,6 @@
                     </div>
                 </div>
 
-                <!-- Actions -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top border-border">
-                    <div class="d-flex align-items-center gap-2">
-                        <button class="btn-ghost btn-custom small toggle-expand">
-                            <i class="bi bi-chevron-down me-1"></i>
-                            Ver Mais
-                        </button>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        ${interaction.inputType === 'audio' ? `
-                            <button class="btn-outline btn-custom small play-audio" data-id="${interaction.id}">
-                                <i class="bi bi-play me-1"></i>
-                                Áudio
-                            </button>
-                        ` : ''}
-                    </div>
-                </div>
             </div>
         `;
 

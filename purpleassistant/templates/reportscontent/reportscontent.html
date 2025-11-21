@@ -16,10 +16,10 @@
                     <div class="card-custom card-border-danger card-danger position-relative">
                         <div class="card-gradient-bg"></div>
                         <div class="card-body position-relative">
-                            <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center justify-content-between p-2">
                                 <div>
                                     <p class="text-muted small mb-1">Erros Críticos</p>
-                                    <p class="h3 mb-1 text-danger fw-bold" id="errorCount">2</p>
+                                    <p class="h3 mb-1 text-danger fw-bold" id="errorCount">{{ error_logs }}</p>
                                     <p class="text-muted small mb-0">Requerem atenção</p>
                                 </div>
                                 <div class="icon-container icon-danger">
@@ -31,13 +31,13 @@
                 </div>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-warning card-warning position-relative">
+                    <div class="card-custom card-border-warning card-warning position-relative p-2">
                         <div class="card-gradient-bg"></div>
                         <div class="card-body position-relative">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted small mb-1">Avisos</p>
-                                    <p class="h3 mb-1 text-warning fw-bold" id="warningCount">2</p>
+                                    <p class="h3 mb-1 text-warning fw-bold" id="warningCount">{{ warning_logs }}</p>
                                     <p class="text-muted small mb-0">Para monitoramento</p>
                                 </div>
                                 <div class="icon-container icon-warning">
@@ -49,13 +49,13 @@
                 </div>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-success card-success position-relative">
+                    <div class="card-custom card-border-success card-success position-relative p-2">
                         <div class="card-gradient-bg"></div>
                         <div class="card-body position-relative">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted small mb-1">Informações</p>
-                                    <p class="h3 mb-1 text-success fw-bold" id="infoCount">3</p>
+                                    <p class="h3 mb-1 text-success fw-bold" id="infoCount">{{ info_logs }}</p>
                                     <p class="text-muted small mb-0">Status normal</p>
                                 </div>
                                 <div class="icon-container icon-success">
@@ -67,13 +67,13 @@
                 </div>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-primary card-primary position-relative">
+                    <div class="card-custom card-border-primary card-primary position-relative p-2">
                         <div class="card-gradient-bg"></div>
                         <div class="card-body position-relative">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted small mb-1">Total de Logs</p>
-                                    <p class="h3 mb-1 fw-bold" id="totalLogs">7</p>
+                                    <p class="h3 mb-1 fw-bold" id="totalLogs">{{ total_logs }}</p>
                                     <p class="text-success small mb-0 d-flex align-items-center gap-1">
                                         <i class="bi bi-graph-up-arrow"></i>
                                         Última hora
@@ -92,13 +92,13 @@
             <div class="alert-custom alert-danger animate-slide-in-top d-none" id="errorAlert">
                 <i class="bi bi-exclamation-circle"></i>
                 <div class="flex-1">
-                    <strong>Atenção!</strong> Existem <span id="errorCountAlert">2</span> erro(s) crítico(s) no sistema que precisam de atenção imediata.
+                    <strong>Atenção!</strong> Existem <span id="errorCountAlert">{{ error_logs }}</span> erro(s) crítico(s) no sistema que precisam de atenção imediata.
                     Verifique os logs abaixo para mais detalhes e tome as ações necessárias.
                 </div>
             </div>
 
             <!-- Relatórios e Logs -->
-            <div class="card-custom shadow-lg border border-border">
+            <div class="card-custom shadow-lg border border-border p-3">
                 <div class="card-header header-gradient pb-4">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-3">
@@ -174,70 +174,9 @@
 
     {% block script %}
         <script>
-            // Dados dos logs
-            const mockLogs = [
-                {
-                    id: 1,
-                    timestamp: "2025-10-14 16:35:22",
-                    type: "error",
-                    source: "ESP32",
-                    message: "Falha na reprodução de áudio",
-                    details: "Erro no módulo DFPlayer Mini - Verificar conexões"
-                },
-                {
-                    id: 2,
-                    timestamp: "2025-10-14 16:33:15",
-                    type: "warning",
-                    source: "Django",
-                    message: "Tempo de resposta alto da API ChatGPT",
-                    details: "Tempo de resposta: 8.5s - Limite recomendado: 5s"
-                },
-                {
-                    id: 3,
-                    timestamp: "2025-10-14 16:30:45",
-                    type: "info",
-                    source: "ChatGPT",
-                    message: "Resposta processada com sucesso",
-                    details: "Tokens utilizados: 150/4000"
-                },
-                {
-                    id: 4,
-                    timestamp: "2025-10-14 16:28:30",
-                    type: "error",
-                    source: "ESP32",
-                    message: "Perda de conexão WiFi",
-                    details: "Tentando reconectar automaticamente..."
-                },
-                {
-                    id: 5,
-                    timestamp: "2025-10-14 16:25:10",
-                    type: "info",
-                    source: "ESP32",
-                    message: "Sistema iniciado com sucesso",
-                    details: "Todos os módulos carregados corretamente"
-                },
-                {
-                    id: 6,
-                    timestamp: "2025-10-14 16:20:05",
-                    type: "info",
-                    source: "Django",
-                    message: "Backup automático realizado",
-                    details: "Dados salvos com sucesso no servidor"
-                },
-                {
-                    id: 7,
-                    timestamp: "2025-10-14 16:15:30",
-                    type: "warning",
-                    source: "ChatGPT",
-                    message: "Limite de tokens se aproximando",
-                    details: "Uso atual: 3500/4000 tokens"
-                }
-            ];
-
             // Estado da aplicação
             let currentFilter = "all";
-            let logs = [...mockLogs];
-        
+            let logs = JSON.parse(`{{ logs_json|escapejs }}`);
 
             // Inicialização
             document.addEventListener('DOMContentLoaded', function() {
@@ -352,7 +291,7 @@
                 });
 
                 return `
-                    <div class="card-custom log-card log-${log.type} animate-slide-in-bottom">
+                    <div class="card-custom log-card log-${log.type} animate-slide-in-bottom p-4">
                         <div class="card-body">
                             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
                                 <div class="flex-1 min-w-0">

@@ -98,55 +98,69 @@
 
             <!-- Navegação -->
             <div class="sidebar-nav">
-                <!-- Seção Principal -->
-                <div class="nav-section">
-                    <h3 class="section-title">Principal</h3>
-                    <div class="nav-items">
-                        <button class="nav-button" data-tab="dashboard">
-                            <i class="bi bi-house nav-icon"></i>
-                            <span class="nav-label"><a  class="text-purple-400 text-decoration-none" href="{% url 'dashboard:dashboard' %}">Dashboard</a></span>
-                        </button>
-                        
-                        <button class="nav-button" data-tab="history">
-                            <i class="bi bi-clock-history nav-icon"></i>
-                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'history:history' %}">Histórico</a></span>
-                        </button>
-                        
-                        <button class="nav-button" data-tab="reports">
-                            <i class="bi bi-file-text nav-icon"></i>
-                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'reportscontent:reportscontent' %}">Relatórios</a></span>
-                        </button>
-                    </div>
-                </div>
 
-                <hr class="nav-separator">
+    <!-- Seção Principal -->
+    <div class="nav-section">
+        <h3 class="section-title">Principal</h3>
+        <div class="nav-items">
 
-                <!-- Seção Configurações -->
-                <div class="nav-section">
-                    <h3 class="section-title">Configurações</h3>
-                    <div class="nav-items">
-                        <button class="nav-button" data-tab="network">
-                            <i class="bi bi-wifi nav-icon"></i>
-                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'networkconfig:networkconfig' %}">Rede Wi-Fi</a></span>
-                        </button>
-                    </div>
-                </div>
+            <button class="nav-button {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                    onclick="window.location.href='{% url 'dashboard:dashboard' %}'">
+                <i class="bi bi-house nav-icon"></i>
+                <span class="nav-label text-purple-400">Dashboard</span>
+            </button>
 
-                <hr class="nav-separator">
+            <button class="nav-button {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
+                    onclick="window.location.href='{% url 'history:history' %}'">
+                <i class="bi bi-clock-history nav-icon"></i>
+                <span class="nav-label text-purple-400">Histórico</span>
+            </button>
 
-                <!-- Seção Administração -->
-                <div class="nav-section">
-                    <h3 class="section-title">Administração</h3>
-                    <div class="nav-items">
-                        <button class="nav-button" data-tab="admin">
-                            <i class="bi bi-people nav-icon"></i>
-                            <span class="nav-label"><a class="text-purple-400 text-decoration-none"  href="{% url 'users:user_management' %}">Gerenciar Usuários</a></span>
-                            <span class="nav-badge">Admin</span>
-                            <i class="bi bi-chevron-right nav-arrow"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <button class="nav-button {% if request.resolver_match.url_name == 'reportscontent' %}active{% endif %}"
+                    onclick="window.location.href='{% url 'reportscontent:reportscontent' %}'">
+                <i class="bi bi-file-text nav-icon"></i>
+                <span class="nav-label text-purple-400">Relatórios</span>
+            </button>
+
+        </div>
+    </div>
+
+    <hr class="nav-separator">
+
+    <!-- Seção Configurações -->
+    <div class="nav-section">
+        <h3 class="section-title">Configurações</h3>
+        <div class="nav-items">
+
+            <button class="nav-button {% if request.resolver_match.url_name == 'networkconfig' %}active{% endif %}"
+                    onclick="window.location.href='{% url 'networkconfig:networkconfig' %}'">
+                <i class="bi bi-wifi nav-icon"></i>
+                <span class="nav-label text-purple-400">Rede Wi-Fi</span>
+            </button>
+
+        </div>
+    </div>
+
+    <hr class="nav-separator">
+
+    <!-- Seção Administração -->
+    <div class="nav-section">
+        <h3 class="section-title">Administração</h3>
+        <div class="nav-items">
+
+            <button class="nav-button {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"
+                    onclick="window.location.href='{% url 'users:user_management' %}'">
+                <i class="bi bi-people nav-icon"></i>
+                <span class="nav-label text-purple-400">Gerenciar Usuários</span>
+                <span class="nav-badge">Admin</span>
+                <i class="bi bi-chevron-right nav-arrow"></i>
+            </button>
+
+        </div>
+    </div>
+
+</div>
+
 
             <!-- Footer da Sidebar -->
             <div class="sidebar-footer">

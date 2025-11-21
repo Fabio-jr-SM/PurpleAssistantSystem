@@ -9,11 +9,11 @@
 
 
 {% block content %}
-
-
         <div class="container-fluid animate-fade-in">
             <!-- Stats Cards -->
             <div class="row g-4 mb-5">
+
+                <!-- Status do Sistema -->
                 <div class="col-md-4">
                     <div class="card-custom card-success">
                         <div class="card-gradient-bg"></div>
@@ -23,7 +23,7 @@
                                     <p class="text-muted small fw-medium mb-1">Status do Sistema</p>
                                     <p class="h4 fw-bold text-success d-flex align-items-center gap-2">
                                         <i class="bi bi-check-circle-fill"></i>
-                                        Operacional
+                                        {{ context.system_status }}
                                     </p>
                                 </div>
                                 <div class="icon-container icon-success">
@@ -33,7 +33,8 @@
                         </div>
                     </div>
                 </div>
-                
+
+                <!-- Interações Hoje -->
                 <div class="col-md-4">
                     <div class="card-custom card-primary">
                         <div class="card-gradient-bg"></div>
@@ -42,10 +43,10 @@
                                 <div>
                                     <p class="text-muted small fw-medium mb-1">Interações Hoje</p>
                                     <p class="h4 fw-bold d-flex align-items-center gap-2">
-                                        247
+                                        {{ context.interactions_today }}
                                         <span class="badge badge-custom border border-primary text-primary">
                                             <i class="bi bi-graph-up-arrow me-1"></i>
-                                            +12%
+                                            {{ context.growth_percent }}%
                                         </span>
                                     </p>
                                 </div>
@@ -56,21 +57,27 @@
                         </div>
                     </div>
                 </div>
-                
+
+                <!-- ESP32 -->
                 <div class="col-md-4">
-                    <div class="card-custom" id="esp32Card">
+                    <div class="card-custom {% if esp32_online %}card-success{% else %}card-danger{% endif %}" id="esp32Card">
                         <div class="card-gradient-bg"></div>
                         <div class="card-body position-relative" style="padding: 5px;">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <p class="text-muted small fw-medium mb-1">ESP32</p>
                                     <p class="h4 fw-bold d-flex align-items-center gap-2" id="esp32Status">
-                                        <i class="bi bi-wifi"></i>
-                                        Online
+                                        {% if context.esp32_online %}
+                                            <i class="bi bi-wifi"></i>
+                                            Online
+                                        {% else %}
+                                            <i class="bi bi-wifi-off"></i>
+                                            Offline
+                                        {% endif %}
                                     </p>
                                 </div>
                                 <button class="btn btn-outline-secondary btn-sm" id="toggleESP32">
-                                    Desconectar
+                                    {% if context.esp32_online %}Desconectar{% else %}Conectar{% endif %}
                                 </button>
                             </div>
                         </div>
@@ -112,10 +119,15 @@
                                 <i class="bi bi-type"></i>
                                 <span>Texto</span>
                             </button>
+                            <!--
+                            *****
+                            FUNCIONALIDADE A IMPLEMENTAR
+                            *****
                             <button class="tab-trigger" data-tab="audio">
                                 <i class="bi bi-mic"></i>
                                 <span>Áudio</span>
                             </button>
+                            -->
                         </div>
                         <form method="POST" action="{% url 'dashboard:chat_page' %}">
                             {% csrf_token %}
@@ -128,7 +140,7 @@
                                         rows="5"
                                         name="mensagem"
                                     ></textarea>
-                                    <div class="position-absolute bottom-0 end-0 d-flex align-items-center gap-3 p-3">
+                                    <div class="position-absolute bottom-0 end-0 d-flex align-items-center gap-3" style="margin: 6.5px;">
                                         <span class="text-muted small" id="charCount">0/1000</span>
                                         <span class="text-muted small d-none d-sm-block">Ctrl+Enter para enviar</span>
                                     </div>
@@ -146,6 +158,7 @@
                             </div>
                         </form>
                         
+                        <!--
                         <div class="tab-content" id="audioTab">
                             <div class="audio-recorder-container">
                                 <div class="audio-recorder">
@@ -164,6 +177,7 @@
                                 </div>
                             </div>
                         </div>
+                        -->
                     </div>
                 </div>
             </div>
@@ -176,31 +190,47 @@
                             <div class="icon-container icon-success">
                                 <i class="bi bi-volume-up"></i>
                             </div>
+
                             <div>
                                 <h3 class="h5 mb-1">Última Resposta</h3>
+
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="badge badge-custom border border-secondary text-secondary" id="inputTypeBadge">
-                                        <i class="bi bi-type me-1"></i>
-                                        Entrada por Texto
+                                    <span class="badge badge-custom border border-secondary text-secondary">
+                                        <i class="bi {% if last and last.input_type == 'audio' %}bi-mic{% else %}bi-type{% endif %} me-1"></i>
+
+                                        {% if last %}
+                                            Entrada por {{ last.input_type|title }}
+                                        {% else %}
+                                            Nenhuma entrada
+                                        {% endif %}
                                     </span>
+
                                     <span class="text-muted small d-flex align-items-center gap-1">
                                         <i class="bi bi-clock"></i>
-                                        Agora mesmo
+                                        {% if last %}
+                                            {{ last.timestamp|date:"d/m/Y H:i" }}
+                                        {% else %}
+                                            Nunca
+                                        {% endif %}
                                     </span>
                                 </div>
                             </div>
                         </div>
+
+                        {% if last and last.input_type == "audio" %}
                         <button class="btn btn-outline-success btn-sm" id="playAudioBtn">
                             <i class="bi bi-play me-2"></i>
                             Reproduzir Áudio
                         </button>
+                        {% endif %}
                     </div>
                 </div>
+
                 <div class="card-body pt-4">
                     <div class="response-content">
                         <p class="mb-0" id="lastResponse">
-                            {% if resposta %}
-                                {{ resposta }}
+                            {% if last %}
+                                {{ last.response }}
                             {% else %}
                                 Nenhuma conversa iniciada!
                             {% endif %}
@@ -210,6 +240,7 @@
             </div>
 
             <!-- Processing History -->
+             <!--
             <div class="card card-custom">
                 <div class="card-header">
                     <h3 class="h5 mb-0">Histórico de Processamento</h3>
@@ -221,10 +252,10 @@
                         </p>
                     </div>
                 </div>
-            </div>
+            </div>-->
         </div>
 
-        <!-- Processing Modal -->
+        <!-- Processing Modal 
         <div class="modal-overlay d-none" id="processingModal">
             <div class="modal-content">
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -233,11 +264,10 @@
                 </div>
                 <div class="card-body">
                     <div id="processingSteps">
-                        <!-- Processing steps will be added here dynamically -->
                     </div>
                 </div>
             </div>
-        </div>
+        </div>-->
 
 {% endblock %}
 
