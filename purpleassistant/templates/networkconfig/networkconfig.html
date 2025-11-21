@@ -8,10 +8,11 @@
 {% endblock %}
 
 {% block content %}
+    <form id="csrf-form">{% csrf_token %}</form>
     <div class="container-fluid">
         <div class="space-y-4">
             <!-- Status Atual -->
-            <div class="card-custom">
+            <div class="card-custom p-3">
                 <div class="card-header bg-transparent border-bottom-0">
                     <h5 class="card-title mb-0 d-flex align-items-center">
                         <i class="bi bi-router me-2"></i>
@@ -49,7 +50,7 @@
             </div>
 
             <!-- Configuração de Nova Rede -->
-            <div class="card-custom">
+            <div class="card-custom p-3">
                 <div class="card-header bg-transparent border-bottom-0">
                     <h5 class="card-title mb-0 d-flex align-items-center">
                         <i class="bi bi-wifi me-2"></i>
@@ -110,7 +111,7 @@
             </div>
 
             <!-- Informações Adicionais -->
-            <div class="card-custom">
+            <div class="card-custom p-3">
                 <div class="card-header bg-transparent border-bottom-0">
                     <h5 class="card-title mb-0">Informações do Sistema</h5>
                 </div>
@@ -142,12 +143,8 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    {% endblock %}
+{% endblock %}
 
 {% block script %}
-    <script src="js/networkconfig.js">
-    </script>
+    <script src="{% static 'js/networkconfig.js' %}"></script>
 {% endblock %}

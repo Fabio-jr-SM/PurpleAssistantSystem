@@ -78,53 +78,83 @@ function handleConnect() {
     isConnecting = true;
     updateUI();
 
-    setNetworkStatus({
-        status: "connecting",
-        message: `Conectando ao ESP32 na rede "${ssid}"...`,
-        timestamp: new Date().toLocaleString('pt-BR')
-    });
+    // ENVIAR PARA DJANGO
+    fetch("/networkconfig/save/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            ssid: ssid,
+            password: password
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
 
-    // Simular processo de conexão
-    setTimeout(() => {
-        const success = Math.random() > 0.3; // 70% de chance de sucesso
+        if (data.status === "ok") {
 
-        if (success) {
             setNetworkStatus({
                 status: "connected",
-                message: `ESP32 conectado com sucesso à rede "${ssid}"`,
+                message: `Credenciais salvas! Agora o ESP32 irá buscá-las.`,
                 timestamp: new Date().toLocaleString('pt-BR')
             });
+
             setCurrentNetwork({
                 ssid: ssid,
                 signal: -42,
                 connected: true
             });
+
         } else {
             setNetworkStatus({
                 status: "error",
-                message: "Falha na conexão. Verifique as credenciais e tente novamente",
+                message: "Erro ao salvar no servidor",
                 timestamp: new Date().toLocaleString('pt-BR')
             });
         }
 
         isConnecting = false;
         updateUI();
-    }, 3000);
+    })
+    .catch(() => {
+        setNetworkStatus({
+            status: "error",
+            message: "Falha de comunicação com o servidor",
+            timestamp: new Date().toLocaleString('pt-BR')
+        });
+        isConnecting = false;
+        updateUI();
+    });
 }
 
+
 function handleDisconnect() {
-    setNetworkStatus({
-        status: "disconnected",
-        message: "ESP32 desconectado da rede",
-        timestamp: new Date().toLocaleString('pt-BR')
+    fetch("/networkconfig/clear/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(r => r.json())
+    .then(() => {
+        setNetworkStatus({
+            status: "disconnected",
+            message: "Credenciais removidas",
+            timestamp: new Date().toLocaleString('pt-BR')
+        });
+
+        setCurrentNetwork({
+            ssid: "",
+            signal: 0,
+            connected: false
+        });
+
+        updateUI();
     });
-    setCurrentNetwork({
-        ssid: "ESP32_Network",
-        signal: -45,
-        connected: false
-    });
-    updateUI();
 }
+
 
 function setNetworkStatus(newStatus) {
     networkStatus = newStatus;

@@ -1,3 +1,9 @@
 from django.db import models
 
-# Create your models here.
+class WifiConfig(models.Model):
+    ssid = models.CharField(max_length=100)
+    password = models.CharField(max_length=100)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.ssid
