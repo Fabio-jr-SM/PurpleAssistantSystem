@@ -2,6 +2,7 @@
 
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,8 +24,7 @@
 
     <!-- CSS interno (útil para ajustes rápidos) -->
     <style>
-        {% block style %}
-        {% endblock %}
+        {% block style %}{% endblock %}
     </style>
 </head>
 
@@ -58,21 +58,15 @@
                 <!-- Ações -->
                 <div class="actions-container">
                     <!-- Toggle de Tema -->
-                    <button 
-                        class="theme-toggle" 
-                        id="themeToggle"
-                        aria-label="Alternar para tema escuro"
-                    >
+                    <button class="theme-toggle" id="themeToggle" aria-label="Alternar para tema escuro">
                         <i class="bi bi-moon theme-icon"></i>
                     </button>
-                    
+
                     <!-- Botão de Logout -->
-                    <button 
-                        class="logout-button" 
-                        id="logoutButton"
-                    >
+                    <button class="logout-button" id="logoutButton">
                         <i class="bi bi-box-arrow-right"></i>
-                        <span class="logout-text" ><a class="text-purple-400 text-decoration-none"  href="{% url 'users:logout' %}">Sair</a></span>
+                        <span class="logout-text"><a class="text-purple-400 text-decoration-none"
+                                href="{% url 'users:logout' %}">Sair</a></span>
                     </button>
                 </div>
             </div>
@@ -99,67 +93,72 @@
             <!-- Navegação -->
             <div class="sidebar-nav">
 
-    <!-- Seção Principal -->
-    <div class="nav-section">
-        <h3 class="section-title">Principal</h3>
-        <div class="nav-items">
+                <!-- Seção Principal -->
+                <div class="nav-section">
+                    <h3 class="section-title">Principal</h3>
+                    <div class="nav-items">
 
-            <button class="nav-button {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
-                    onclick="window.location.href='{% url 'dashboard:dashboard' %}'">
-                <i class="bi bi-house nav-icon"></i>
-                <span class="nav-label text-purple-400">Dashboard</span>
-            </button>
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'dashboard:dashboard' %}'">
+                            <i class="bi bi-house nav-icon"></i>
+                            <span class="nav-label text-purple-400">Dashboard</span>
+                        </button>
 
-            <button class="nav-button {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
-                    onclick="window.location.href='{% url 'history:history' %}'">
-                <i class="bi bi-clock-history nav-icon"></i>
-                <span class="nav-label text-purple-400">Histórico</span>
-            </button>
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'history:history' %}'">
+                            <i class="bi bi-clock-history nav-icon"></i>
+                            <span class="nav-label text-purple-400">Histórico</span>
+                        </button>
 
-            <button class="nav-button {% if request.resolver_match.url_name == 'reportscontent' %}active{% endif %}"
-                    onclick="window.location.href='{% url 'reportscontent:reportscontent' %}'">
-                <i class="bi bi-file-text nav-icon"></i>
-                <span class="nav-label text-purple-400">Relatórios</span>
-            </button>
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'reportscontent' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'reportscontent:reportscontent' %}'">
+                            <i class="bi bi-file-text nav-icon"></i>
+                            <span class="nav-label text-purple-400">Relatórios</span>
+                        </button>
 
-        </div>
-    </div>
+                    </div>
+                </div>
 
-    <hr class="nav-separator">
+                <hr class="nav-separator">
 
-    <!-- Seção Configurações -->
-    <div class="nav-section">
-        <h3 class="section-title">Configurações</h3>
-        <div class="nav-items">
+                <!-- Seção Configurações -->
+                <div class="nav-section">
+                    <h3 class="section-title">Configurações</h3>
+                    <div class="nav-items">
 
-            <button class="nav-button {% if request.resolver_match.url_name == 'networkconfig' %}active{% endif %}"
-                    onclick="window.location.href='{% url 'networkconfig:networkconfig' %}'">
-                <i class="bi bi-wifi nav-icon"></i>
-                <span class="nav-label text-purple-400">Rede Wi-Fi</span>
-            </button>
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'networkconfig' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'networkconfig:networkconfig' %}'">
+                            <i class="bi bi-wifi nav-icon"></i>
+                            <span class="nav-label text-purple-400">Rede Wi-Fi</span>
+                        </button>
 
-        </div>
-    </div>
+                    </div>
+                </div>
 
-    <hr class="nav-separator">
+                <hr class="nav-separator">
 
-    <!-- Seção Administração -->
-    <div class="nav-section">
-        <h3 class="section-title">Administração</h3>
-        <div class="nav-items">
+                <!-- Seção Administração -->
+                <div class="nav-section">
+                    <h3 class="section-title">Administração</h3>
+                    <div class="nav-items">
 
-            <button class="nav-button {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"
-                    onclick="window.location.href='{% url 'users:user_management' %}'">
-                <i class="bi bi-people nav-icon"></i>
-                <span class="nav-label text-purple-400">Gerenciar Usuários</span>
-                <span class="nav-badge">Admin</span>
-                <i class="bi bi-chevron-right nav-arrow"></i>
-            </button>
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'users:user_management' %}'">
+                            <i class="bi bi-people nav-icon"></i>
+                            <span class="nav-label text-purple-400">Gerenciar Usuários</span>
+                            <span class="nav-badge">Admin</span>
+                            <i class="bi bi-chevron-right nav-arrow"></i>
+                        </button>
 
-        </div>
-    </div>
+                    </div>
+                </div>
 
-</div>
+            </div>
 
 
             <!-- Footer da Sidebar -->
@@ -176,10 +175,8 @@
 
         <!-- Conteúdo dinâmico -->
         <main class="main-content">
-            
-                {% block content %}
-                {% endblock %}
-            </div>
+            {% block content %}
+            {% endblock %}
         </main>
     </div>
 
@@ -196,6 +193,7 @@
     {% block script %}
     {% endblock %}
 
-    
+
 </body>
+
 </html>

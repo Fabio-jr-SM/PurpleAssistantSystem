@@ -1,926 +1,928 @@
-{% extends 'utils/base.html' %}
-{% load static %}
+    {% extends 'utils/base.html' %}
+    {% load static %}
 
-{% block title %}Administração{% endblock %}
+    {% block title %}Administração{% endblock %}
 
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/user_management.css' %}">
-{% endblock %}
+    {% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/user_management.css' %}">
+    {% endblock %}
 
-{% block content %}
-    <div class="container-fluid">
-        <div class="space-y-4">
-            <!-- Estatísticas -->
-            <div class="row g-4">
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-success">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <p class="text-muted small mb-1">Usuários Ativos</p>
-                                    <p class="h3 mb-2" id="activeUsersCount">3</p>
-                                    <p class="text-muted small mb-0">de <span id="totalUsersCount">4</span> total</p>
+    {% block content %}
+        <div class="container-fluid">
+            <div class="space-y-4">
+                <!-- Estatísticas -->
+                <div class="row g-4">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card-custom card-border-success">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between p-2">
+                                    <div>
+                                        <p class="text-muted small mb-1">Usuários Ativos</p>
+                                        <p class="h3 mb-2" id="activeUsersCount">3</p>
+                                        <p class="text-muted small mb-0">de <span id="totalUsersCount">4</span> total</p>
+                                    </div>
+                                    <div class="h-12 w-12 bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-person-check text-success"></i>
+                                    </div>
                                 </div>
-                                <div class="h-12 w-12 bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
-                                    <i class="bi bi-person-check text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card-custom card-border-primary">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between p-2">
+                                    <div>
+                                        <p class="text-muted small mb-1">Administradores</p>
+                                        <p class="h3 mb-2" id="adminUsersCount">1</p>
+                                        <p class="text-muted small mb-0">com acesso total</p>
+                                    </div>
+                                    <div class="h-12 w-12 bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-shield-check text-primary"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card-custom card-border-success">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between p-2">
+                                    <div>
+                                        <p class="text-muted small mb-1">Dispositivos Online</p>
+                                        <p class="h3 mb-2" id="onlineDevicesCount">2</p>
+                                        <p class="text-muted small mb-0">de <span id="totalDevicesCount">3</span> total</p>
+                                    </div>
+                                    <div class="h-12 w-12 bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-wifi text-success"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card-custom card-border-blue">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between p-2">
+                                    <div>
+                                        <p class="text-muted small mb-1">Interações Hoje</p>
+                                        <p class="h3 mb-2">1247</p>
+                                        <p class="text-success small mb-0 d-flex align-items-center">
+                                            <i class="bi bi-graph-up-arrow me-1"></i>
+                                            +12% vs ontem
+                                        </p>
+                                    </div>
+                                    <div class="h-12 w-12 bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-database text-primary"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-primary">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <p class="text-muted small mb-1">Administradores</p>
-                                    <p class="h3 mb-2" id="adminUsersCount">1</p>
-                                    <p class="text-muted small mb-0">com acesso total</p>
-                                </div>
-                                <div class="h-12 w-12 bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
-                                    <i class="bi bi-shield-check text-primary"></i>
-                                </div>
-                            </div>
-                        </div>
+                <!-- Alerta de Segurança -->
+                <div class="alert-custom alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <div class="flex-1">
+                        <strong>Importante:</strong> Esta é uma área administrativa. Tenha cuidado ao fazer 
+                        alterações que podem afetar o funcionamento do sistema e a segurança dos dados.
                     </div>
                 </div>
 
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-success">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <p class="text-muted small mb-1">Dispositivos Online</p>
-                                    <p class="h3 mb-2" id="onlineDevicesCount">2</p>
-                                    <p class="text-muted small mb-0">de <span id="totalDevicesCount">3</span> total</p>
-                                </div>
-                                <div class="h-12 w-12 bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
-                                    <i class="bi bi-wifi text-success"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <!-- Abas de Administração -->
+                <div class="tabs-container mb-4">
+                    <button class="tab-trigger active" data-tab="users">
+                        <i class="bi bi-people"></i>
+                        <span class="d-none d-sm-inline">Usuários</span>
+                    </button>
+                    <button class="tab-trigger" data-tab="devices">
+                        <i class="bi bi-wifi"></i>
+                        <span class="d-none d-sm-inline">Dispositivos ESP32</span>
+                    </button>
                 </div>
 
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card-custom card-border-blue">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between">
+                <!-- Gerenciamento de Usuários -->
+                <div class="tab-content active" id="usersTab">
+                    <div class="card-custom">
+                        <div class="card-header bg-transparent border-bottom-0">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                                 <div>
-                                    <p class="text-muted small mb-1">Interações Hoje</p>
-                                    <p class="h3 mb-2">1247</p>
-                                    <p class="text-success small mb-0 d-flex align-items-center">
-                                        <i class="bi bi-graph-up-arrow me-1"></i>
-                                        +12% vs ontem
+                                    <h5 class="card-title mb-0 d-flex align-items-center">
+                                        <i class="bi bi-people text-primary me-2"></i>
+                                        Gerenciamento de Usuários
+                                    </h5>
+                                    <p class="text-muted mb-0 mt-2">
+                                        Adicione, edite ou remova usuários e gerencie permissões de acesso
                                     </p>
                                 </div>
-                                <div class="h-12 w-12 bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center">
-                                    <i class="bi bi-database text-primary"></i>
+                                <button class="btn-primary btn-custom d-none d-md-flex" id="newUserBtn">
+                                    <i class="bi bi-plus"></i>
+                                    Novo Usuário
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Filtros e Busca -->
+                            <div class="d-flex flex-column flex-lg-row gap-4 mb-4">
+                                <div class="position-relative flex-1">
+                                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                                    <input 
+                                        type="text" 
+                                        class="input-custom ps-5" 
+                                        placeholder="Buscar por nome ou email..."
+                                        id="searchUsers"
+                                    >
+                                </div>
+                                <select class="input-custom w-100 w-lg-auto" id="filterRole">
+                                    <option value="all">Todas as funções</option>
+                                    <option value="admin">Administrador</option>
+                                    <option value="user">Usuário</option>
+                                    <option value="viewer">Visualizador</option>
+                                </select>
+                                <select class="input-custom w-100 w-lg-auto" id="filterStatus">
+                                    <option value="all">Todos os status</option>
+                                    <option value="active">Ativos</option>
+                                    <option value="inactive">Inativos</option>
+                                </select>
+                                <button class="btn-primary btn-custom d-md-none" id="newUserBtnMobile">
+                                    <i class="bi bi-plus"></i>
+                                    Novo
+                                </button>
+                            </div>
+
+                            <!-- Tabela de Usuários - Desktop -->
+                            <div class="d-none d-md-block">
+                                <div class="table-responsive">
+                                    <table class="table-custom">
+                                        <thead>
+                                            <tr>
+                                                <th>Nome</th>
+                                                <th>Email</th>
+                                                <th>Função</th>
+                                                <th>Departamento</th>
+                                                <th>Status</th>
+                                                <th>Último Login</th>
+                                                <th class="text-end">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="usersTableBody">
+                                            <!-- Users will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
+
+                            <!-- Cards de Usuários - Mobile -->
+                            <div class="d-md-none space-y-3" id="usersMobileContainer">
+                                <!-- Users will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gerenciamento de Dispositivos -->
+                <div class="tab-content" id="devicesTab">
+                    <div class="card-custom">
+                        <div class="card-header bg-transparent border-bottom-0">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                                <div>
+                                    <h5 class="card-title mb-0 d-flex align-items-center">
+                                        <i class="bi bi-wifi text-primary me-2"></i>
+                                        Gerenciamento de Dispositivos ESP32
+                                    </h5>
+                                    <p class="text-muted mb-0 mt-2">
+                                        Cadastre, monitore e gerencie dispositivos ESP32 conectados ao sistema
+                                    </p>
+                                </div>
+                                <button class="btn-primary btn-custom d-none d-md-flex" id="newDeviceBtn">
+                                    <i class="bi bi-plus"></i>
+                                    Novo Dispositivo
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Busca -->
+                            <div class="d-flex gap-4 mb-4">
+                                <div class="position-relative flex-1">
+                                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                                    <input 
+                                        type="text" 
+                                        class="input-custom ps-5" 
+                                        placeholder="Buscar por nome, IP ou MAC..."
+                                        id="searchDevices"
+                                    >
+                                </div>
+                                <button class="btn-primary btn-custom d-md-none" id="newDeviceBtnMobile">
+                                    <i class="bi bi-plus"></i>
+                                    Novo
+                                </button>
+                            </div>
+
+                            <!-- Tabela de Dispositivos - Desktop -->
+                            <div class="d-none d-md-block">
+                                <div class="table-responsive">
+                                    <table class="table-custom">
+                                        <thead>
+                                            <tr>
+                                                <th>Nome</th>
+                                                <th>Endereço IP</th>
+                                                <th>MAC Address</th>
+                                                <th>Localização</th>
+                                                <th>Status</th>
+                                                <th>Firmware</th>
+                                                <th class="text-end">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="devicesTableBody">
+                                            <!-- Devices will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Cards de Dispositivos - Mobile -->
+                            <div class="d-md-none space-y-3" id="devicesMobileContainer">
+                                <!-- Devices will be populated by JavaScript -->
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Alerta de Segurança -->
-            <div class="alert-custom alert-warning">
-                <i class="bi bi-exclamation-triangle"></i>
-                <div class="flex-1">
-                    <strong>Importante:</strong> Esta é uma área administrativa. Tenha cuidado ao fazer 
-                    alterações que podem afetar o funcionamento do sistema e a segurança dos dados.
+        <!-- Modais -->
+        <!-- Modal de Usuário -->
+        <div class="modal-overlay" id="userModal">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title" id="userModalTitle">Novo Usuário</h5>
+                    <button type="button" class="btn-close" id="closeUserModal"></button>
                 </div>
-            </div>
-
-            <!-- Abas de Administração -->
-            <div class="tabs-container mb-4">
-                <button class="tab-trigger active" data-tab="users">
-                    <i class="bi bi-people"></i>
-                    <span class="d-none d-sm-inline">Usuários</span>
-                </button>
-                <button class="tab-trigger" data-tab="devices">
-                    <i class="bi bi-wifi"></i>
-                    <span class="d-none d-sm-inline">Dispositivos ESP32</span>
-                </button>
-            </div>
-
-            <!-- Gerenciamento de Usuários -->
-            <div class="tab-content active" id="usersTab">
-                <div class="card-custom">
-                    <div class="card-header bg-transparent border-bottom-0">
-                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-                            <div>
-                                <h5 class="card-title mb-0 d-flex align-items-center">
-                                    <i class="bi bi-people text-primary me-2"></i>
-                                    Gerenciamento de Usuários
-                                </h5>
-                                <p class="text-muted mb-0 mt-2">
-                                    Adicione, edite ou remova usuários e gerencie permissões de acesso
-                                </p>
-                            </div>
-                            <button class="btn-primary btn-custom d-none d-md-flex" id="newUserBtn">
-                                <i class="bi bi-plus"></i>
-                                Novo Usuário
-                            </button>
+                <div class="modal-body">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="form-label">Nome Completo *</label>
+                            <input type="text" class="input-custom" id="userName" placeholder="Ex: João Silva">
                         </div>
-                    </div>
-                    <div class="card-body">
-                        <!-- Filtros e Busca -->
-                        <div class="d-flex flex-column flex-lg-row gap-4 mb-4">
-                            <div class="position-relative flex-1">
-                                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-                                <input 
-                                    type="text" 
-                                    class="input-custom ps-5" 
-                                    placeholder="Buscar por nome ou email..."
-                                    id="searchUsers"
-                                >
-                            </div>
-                            <select class="input-custom w-100 w-lg-auto" id="filterRole">
-                                <option value="all">Todas as funções</option>
+                        <div>
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="input-custom" id="userEmail" placeholder="Ex: joao@email.com">
+                        </div>
+                        <div>
+                            <label class="form-label">Função</label>
+                            <select class="input-custom" id="userRole">
                                 <option value="admin">Administrador</option>
-                                <option value="user">Usuário</option>
+                                <option value="user" selected>Usuário</option>
                                 <option value="viewer">Visualizador</option>
                             </select>
-                            <select class="input-custom w-100 w-lg-auto" id="filterStatus">
-                                <option value="all">Todos os status</option>
-                                <option value="active">Ativos</option>
-                                <option value="inactive">Inativos</option>
+                        </div>
+                        <div>
+                            <label class="form-label">Departamento</label>
+                            <input type="text" class="input-custom" id="userDepartment" placeholder="Ex: TI, Operações...">
+                        </div>
+                        <div>
+                            <label class="form-label">Status</label>
+                            <select class="input-custom" id="userStatus">
+                                <option value="active" selected>Ativo</option>
+                                <option value="inactive">Inativo</option>
                             </select>
-                            <button class="btn-primary btn-custom d-md-none" id="newUserBtnMobile">
-                                <i class="bi bi-plus"></i>
-                                Novo
-                            </button>
-                        </div>
-
-                        <!-- Tabela de Usuários - Desktop -->
-                        <div class="d-none d-md-block">
-                            <div class="table-responsive">
-                                <table class="table-custom">
-                                    <thead>
-                                        <tr>
-                                            <th>Nome</th>
-                                            <th>Email</th>
-                                            <th>Função</th>
-                                            <th>Departamento</th>
-                                            <th>Status</th>
-                                            <th>Último Login</th>
-                                            <th class="text-end">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="usersTableBody">
-                                        <!-- Users will be populated by JavaScript -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Cards de Usuários - Mobile -->
-                        <div class="d-md-none space-y-3" id="usersMobileContainer">
-                            <!-- Users will be populated by JavaScript -->
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Gerenciamento de Dispositivos -->
-            <div class="tab-content" id="devicesTab">
-                <div class="card-custom">
-                    <div class="card-header bg-transparent border-bottom-0">
-                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-                            <div>
-                                <h5 class="card-title mb-0 d-flex align-items-center">
-                                    <i class="bi bi-wifi text-primary me-2"></i>
-                                    Gerenciamento de Dispositivos ESP32
-                                </h5>
-                                <p class="text-muted mb-0 mt-2">
-                                    Cadastre, monitore e gerencie dispositivos ESP32 conectados ao sistema
-                                </p>
-                            </div>
-                            <button class="btn-primary btn-custom d-none d-md-flex" id="newDeviceBtn">
-                                <i class="bi bi-plus"></i>
-                                Novo Dispositivo
-                            </button>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <!-- Busca -->
-                        <div class="d-flex gap-4 mb-4">
-                            <div class="position-relative flex-1">
-                                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-                                <input 
-                                    type="text" 
-                                    class="input-custom ps-5" 
-                                    placeholder="Buscar por nome, IP ou MAC..."
-                                    id="searchDevices"
-                                >
-                            </div>
-                            <button class="btn-primary btn-custom d-md-none" id="newDeviceBtnMobile">
-                                <i class="bi bi-plus"></i>
-                                Novo
-                            </button>
-                        </div>
-
-                        <!-- Tabela de Dispositivos - Desktop -->
-                        <div class="d-none d-md-block">
-                            <div class="table-responsive">
-                                <table class="table-custom">
-                                    <thead>
-                                        <tr>
-                                            <th>Nome</th>
-                                            <th>Endereço IP</th>
-                                            <th>MAC Address</th>
-                                            <th>Localização</th>
-                                            <th>Status</th>
-                                            <th>Firmware</th>
-                                            <th class="text-end">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="devicesTableBody">
-                                        <!-- Devices will be populated by JavaScript -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Cards de Dispositivos - Mobile -->
-                        <div class="d-md-none space-y-3" id="devicesMobileContainer">
-                            <!-- Devices will be populated by JavaScript -->
-                        </div>
-                    </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn-outline btn-custom" id="cancelUserModal">Cancelar</button>
+                    <button type="button" class="btn-primary btn-custom" id="saveUserBtn">Criar</button>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Modais -->
-    <!-- Modal de Usuário -->
-    <div class="modal-overlay" id="userModal">
-        <div class="modal-content">
-            <div class="modal-header border-bottom-0">
-                <h5 class="modal-title" id="userModalTitle">Novo Usuário</h5>
-                <button type="button" class="btn-close" id="closeUserModal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="space-y-3">
-                    <div>
-                        <label class="form-label">Nome Completo *</label>
-                        <input type="text" class="input-custom" id="userName" placeholder="Ex: João Silva">
-                    </div>
-                    <div>
-                        <label class="form-label">Email *</label>
-                        <input type="email" class="input-custom" id="userEmail" placeholder="Ex: joao@email.com">
-                    </div>
-                    <div>
-                        <label class="form-label">Função</label>
-                        <select class="input-custom" id="userRole">
-                            <option value="admin">Administrador</option>
-                            <option value="user" selected>Usuário</option>
-                            <option value="viewer">Visualizador</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label">Departamento</label>
-                        <input type="text" class="input-custom" id="userDepartment" placeholder="Ex: TI, Operações...">
-                    </div>
-                    <div>
-                        <label class="form-label">Status</label>
-                        <select class="input-custom" id="userStatus">
-                            <option value="active" selected>Ativo</option>
-                            <option value="inactive">Inativo</option>
-                        </select>
+        <!-- Modal de Dispositivo -->
+        <div class="modal-overlay" id="deviceModal">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title" id="deviceModalTitle">Novo Dispositivo ESP32</h5>
+                    <button type="button" class="btn-close" id="closeDeviceModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="form-label">Nome do Dispositivo *</label>
+                            <input type="text" class="input-custom" id="deviceName" placeholder="Ex: ESP32-SALA-01">
+                        </div>
+                        <div>
+                            <label class="form-label">MAC Address *</label>
+                            <input type="text" class="input-custom font-mono" id="deviceMac" placeholder="Ex: AA:BB:CC:DD:EE:FF">
+                        </div>
+                        <div>
+                            <label class="form-label">Endereço IP *</label>
+                            <input type="text" class="input-custom font-mono" id="deviceIp" placeholder="Ex: 192.168.1.100">
+                        </div>
+                        <div>
+                            <label class="form-label">Localização</label>
+                            <input type="text" class="input-custom" id="deviceLocation" placeholder="Ex: Sala Principal">
+                        </div>
+                        <div>
+                            <label class="form-label">Versão do Firmware</label>
+                            <input type="text" class="input-custom" id="deviceFirmware" placeholder="Ex: v2.1.0" value="v2.1.0">
+                        </div>
+                        <div>
+                            <label class="form-label">Descrição</label>
+                            <input type="text" class="input-custom" id="deviceDescription" placeholder="Ex: Sensor de temperatura e umidade">
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer border-top-0">
-                <button type="button" class="btn-outline btn-custom" id="cancelUserModal">Cancelar</button>
-                <button type="button" class="btn-primary btn-custom" id="saveUserBtn">Criar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal de Dispositivo -->
-    <div class="modal-overlay" id="deviceModal">
-        <div class="modal-content">
-            <div class="modal-header border-bottom-0">
-                <h5 class="modal-title" id="deviceModalTitle">Novo Dispositivo ESP32</h5>
-                <button type="button" class="btn-close" id="closeDeviceModal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="space-y-3">
-                    <div>
-                        <label class="form-label">Nome do Dispositivo *</label>
-                        <input type="text" class="input-custom" id="deviceName" placeholder="Ex: ESP32-SALA-01">
-                    </div>
-                    <div>
-                        <label class="form-label">MAC Address *</label>
-                        <input type="text" class="input-custom font-mono" id="deviceMac" placeholder="Ex: AA:BB:CC:DD:EE:FF">
-                    </div>
-                    <div>
-                        <label class="form-label">Endereço IP *</label>
-                        <input type="text" class="input-custom font-mono" id="deviceIp" placeholder="Ex: 192.168.1.100">
-                    </div>
-                    <div>
-                        <label class="form-label">Localização</label>
-                        <input type="text" class="input-custom" id="deviceLocation" placeholder="Ex: Sala Principal">
-                    </div>
-                    <div>
-                        <label class="form-label">Versão do Firmware</label>
-                        <input type="text" class="input-custom" id="deviceFirmware" placeholder="Ex: v2.1.0" value="v2.1.0">
-                    </div>
-                    <div>
-                        <label class="form-label">Descrição</label>
-                        <input type="text" class="input-custom" id="deviceDescription" placeholder="Ex: Sensor de temperatura e umidade">
-                    </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn-outline btn-custom" id="cancelDeviceModal">Cancelar</button>
+                    <button type="button" class="btn-primary btn-custom" id="saveDeviceBtn">Cadastrar</button>
                 </div>
             </div>
-            <div class="modal-footer border-top-0">
-                <button type="button" class="btn-outline btn-custom" id="cancelDeviceModal">Cancelar</button>
-                <button type="button" class="btn-primary btn-custom" id="saveDeviceBtn">Cadastrar</button>
+        </div>
+
+        <!-- Modal de Confirmação de Exclusão -->
+        <div class="modal-overlay" id="deleteModal">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title">Confirmar Exclusão</h5>
+                    <button type="button" class="btn-close" id="closeDeleteModal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteModalMessage">Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita.</p>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn-outline btn-custom" id="cancelDeleteModal">Cancelar</button>
+                    <button type="button" class="btn-danger btn-custom" id="confirmDeleteBtn">Excluir</button>
+                </div>
             </div>
         </div>
-    </div>
+    
+    {% endblock %}
 
-    <!-- Modal de Confirmação de Exclusão -->
-    <div class="modal-overlay" id="deleteModal">
-        <div class="modal-content">
-            <div class="modal-header border-bottom-0">
-                <h5 class="modal-title">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" id="closeDeleteModal"></button>
-            </div>
-            <div class="modal-body">
-                <p id="deleteModalMessage">Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita.</p>
-            </div>
-            <div class="modal-footer border-top-0">
-                <button type="button" class="btn-outline btn-custom" id="cancelDeleteModal">Cancelar</button>
-                <button type="button" class="btn-danger btn-custom" id="confirmDeleteBtn">Excluir</button>
-            </div>
-        </div>
-    </div>
+    {% block script %}
+        <script>
+        // Dados iniciais
+        let users = [
+        
+                {
+                    id: 1,
+                    name: "João Silva",
+                    email: "joao@email.com",
+                    role: "admin",
+                    status: "active",
+                    lastLogin: "2025-10-14 14:30:00",
+                    createdAt: "2024-01-10",
+                    department: "TI"
+                },
+                {
+                    id: 2,
+                    name: "Maria Santos",
+                    email: "maria@email.com",
+                    role: "user",
+                    status: "active",
+                    lastLogin: "2025-10-14 13:45:00",
+                    createdAt: "2024-02-15",
+                    department: "Operações"
+                },
+                {
+                    id: 3,
+                    name: "Pedro Costa",
+                    email: "pedro@email.com",
+                    role: "user",
+                    status: "inactive",
+                    lastLogin: "2025-10-10 09:15:00",
+                    createdAt: "2024-03-20",
+                    department: "Manutenção"
+                },
+                {
+                    id: 4,
+                    name: "Ana Oliveira",
+                    email: "ana@email.com",
+                    role: "viewer",
+                    status: "active",
+                    lastLogin: "2025-10-14 10:20:00",
+                    createdAt: "2024-04-05",
+                    department: "Administração"
+                }
+            ];
 
-   {% block script %}
-    <script>
-       // Dados iniciais
-       let users = [
-       
-            {
-                id: 1,
-                name: "João Silva",
-                email: "joao@email.com",
-                role: "admin",
-                status: "active",
-                lastLogin: "2025-10-14 14:30:00",
-                createdAt: "2024-01-10",
-                department: "TI"
-            },
-            {
-                id: 2,
-                name: "Maria Santos",
-                email: "maria@email.com",
-                role: "user",
-                status: "active",
-                lastLogin: "2025-10-14 13:45:00",
-                createdAt: "2024-02-15",
-                department: "Operações"
-            },
-            {
-                id: 3,
-                name: "Pedro Costa",
-                email: "pedro@email.com",
-                role: "user",
-                status: "inactive",
-                lastLogin: "2025-10-10 09:15:00",
-                createdAt: "2024-03-20",
-                department: "Manutenção"
-            },
-            {
-                id: 4,
-                name: "Ana Oliveira",
-                email: "ana@email.com",
-                role: "viewer",
-                status: "active",
-                lastLogin: "2025-10-14 10:20:00",
-                createdAt: "2024-04-05",
-                department: "Administração"
-            }
-        ];
+            let devices = [
+                {
+                    id: 1,
+                    name: "ESP32-SALA-01",
+                    macAddress: "AA:BB:CC:DD:EE:FF",
+                    ipAddress: "192.168.1.100",
+                    status: "online",
+                    lastSeen: "2025-10-14 14:35:00",
+                    firmware: "v2.1.0",
+                    location: "Sala Principal",
+                    description: "Sensor de temperatura e umidade"
+                },
+                {
+                    id: 2,
+                    name: "ESP32-COZINHA-01",
+                    macAddress: "FF:EE:DD:CC:BB:AA",
+                    ipAddress: "192.168.1.101",
+                    status: "offline",
+                    lastSeen: "2025-10-14 12:20:00",
+                    firmware: "v2.0.8",
+                    location: "Cozinha",
+                    description: "Controle de iluminação"
+                },
+                {
+                    id: 3,
+                    name: "ESP32-EXTERNA-01",
+                    macAddress: "11:22:33:44:55:66",
+                    ipAddress: "192.168.1.102",
+                    status: "online",
+                    lastSeen: "2025-10-14 14:33:00",
+                    firmware: "v2.1.0",
+                    location: "Área Externa",
+                    description: "Monitoramento de acesso"
+                }
+            ];
 
-        let devices = [
-            {
-                id: 1,
-                name: "ESP32-SALA-01",
-                macAddress: "AA:BB:CC:DD:EE:FF",
-                ipAddress: "192.168.1.100",
-                status: "online",
-                lastSeen: "2025-10-14 14:35:00",
-                firmware: "v2.1.0",
-                location: "Sala Principal",
-                description: "Sensor de temperatura e umidade"
-            },
-            {
-                id: 2,
-                name: "ESP32-COZINHA-01",
-                macAddress: "FF:EE:DD:CC:BB:AA",
-                ipAddress: "192.168.1.101",
-                status: "offline",
-                lastSeen: "2025-10-14 12:20:00",
-                firmware: "v2.0.8",
-                location: "Cozinha",
-                description: "Controle de iluminação"
-            },
-            {
-                id: 3,
-                name: "ESP32-EXTERNA-01",
-                macAddress: "11:22:33:44:55:66",
-                ipAddress: "192.168.1.102",
-                status: "online",
-                lastSeen: "2025-10-14 14:33:00",
-                firmware: "v2.1.0",
-                location: "Área Externa",
-                description: "Monitoramento de acesso"
-            }
-        ];
+            // Estado da aplicação
+            let editingUser = null;
+            let editingDevice = null;
+            let deletingItem = null;
+            let deleteType = null;
 
-        // Estado da aplicação
-        let editingUser = null;
-        let editingDevice = null;
-        let deletingItem = null;
-        let deleteType = null;
+            // Inicialização
+            document.addEventListener('DOMContentLoaded', function() {
+                renderUsers();
+                renderDevices();
+                updateStats();
+                setupEventListeners();
+            });
 
-        // Inicialização
-        document.addEventListener('DOMContentLoaded', function() {
-            renderUsers();
-            renderDevices();
-            updateStats();
-            setupEventListeners();
-        });
-
-        function setupEventListeners() {
-            // Tabs
-            document.querySelectorAll('.tab-trigger').forEach(tab => {
+            function setupEventListeners() {
+                // Tabs
+                document.querySelectorAll('.tab-trigger').forEach(tab => {
                 tab.addEventListener('click', function() {
                     const tabId = this.getAttribute('data-tab');
-                    switchTab(tabId);
+                    switchTab(tabId);  // ✅ APENAS UMA CHAMADA
                 });
             });
 
-            // Botões de novo item
-            document.getElementById('newUserBtn').addEventListener('click', openCreateUserDialog);
-            document.getElementById('newUserBtnMobile').addEventListener('click', openCreateUserDialog);
-            document.getElementById('newDeviceBtn').addEventListener('click', openCreateDeviceDialog);
-            document.getElementById('newDeviceBtnMobile').addEventListener('click', openCreateDeviceDialog);
 
-            // Filtros
-            document.getElementById('searchUsers').addEventListener('input', filterUsers);
-            document.getElementById('filterRole').addEventListener('change', filterUsers);
-            document.getElementById('filterStatus').addEventListener('change', filterUsers);
-            document.getElementById('searchDevices').addEventListener('input', filterDevices);
+                // Botões de novo item
+                document.getElementById('newUserBtn').addEventListener('click', openCreateUserDialog);
+                document.getElementById('newUserBtnMobile').addEventListener('click', openCreateUserDialog);
+                document.getElementById('newDeviceBtn').addEventListener('click', openCreateDeviceDialog);
+                document.getElementById('newDeviceBtnMobile').addEventListener('click', openCreateDeviceDialog);
 
-            // Modais
-            document.getElementById('closeUserModal').addEventListener('click', closeUserModal);
-            document.getElementById('cancelUserModal').addEventListener('click', closeUserModal);
-            document.getElementById('saveUserBtn').addEventListener('click', handleSaveUser);
+                // Filtros
+                document.getElementById('searchUsers').addEventListener('input', filterUsers);
+                document.getElementById('filterRole').addEventListener('change', filterUsers);
+                document.getElementById('filterStatus').addEventListener('change', filterUsers);
+                document.getElementById('searchDevices').addEventListener('input', filterDevices);
 
-            document.getElementById('closeDeviceModal').addEventListener('click', closeDeviceModal);
-            document.getElementById('cancelDeviceModal').addEventListener('click', closeDeviceModal);
-            document.getElementById('saveDeviceBtn').addEventListener('click', handleSaveDevice);
+                // Modais
+                document.getElementById('closeUserModal').addEventListener('click', closeUserModal);
+                document.getElementById('cancelUserModal').addEventListener('click', closeUserModal);
+                document.getElementById('saveUserBtn').addEventListener('click', handleSaveUser);
 
-            document.getElementById('closeDeleteModal').addEventListener('click', closeDeleteModal);
-            document.getElementById('cancelDeleteModal').addEventListener('click', closeDeleteModal);
-            document.getElementById('confirmDeleteBtn').addEventListener('click', handleDelete);
-        }
+                document.getElementById('closeDeviceModal').addEventListener('click', closeDeviceModal);
+                document.getElementById('cancelDeviceModal').addEventListener('click', closeDeviceModal);
+                document.getElementById('saveDeviceBtn').addEventListener('click', handleSaveDevice);
 
-        function switchTab(tabId) {
-            // Atualizar tabs
-            document.querySelectorAll('.tab-trigger').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
-            document.getElementById(`${tabId}Tab`).classList.add('active');
-        }
+                document.getElementById('closeDeleteModal').addEventListener('click', closeDeleteModal);
+                document.getElementById('cancelDeleteModal').addEventListener('click', closeDeleteModal);
+                document.getElementById('confirmDeleteBtn').addEventListener('click', handleDelete);
+            }
 
-        function renderUsers() {
-            const filteredUsers = getFilteredUsers();
-            
-            // Tabela desktop
-            const tableBody = document.getElementById('usersTableBody');
-            tableBody.innerHTML = filteredUsers.map(user => `
-                <tr>
-                    <td class="fw-medium">${user.name}</td>
-                    <td>${user.email}</td>
-                    <td>
-                        <span class="badge-custom ${getRoleBadgeClass(user.role)}">
-                            <i class="bi bi-shield-check"></i>
-                            ${getRoleLabel(user.role)}
-                        </span>
-                    </td>
-                    <td>${user.department || '-'}</td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <label class="switch">
-                                <input type="checkbox" ${user.status === 'active' ? 'checked' : ''} onchange="toggleUserStatus(${user.id})">
-                                <span class="slider"></span>
-                            </label>
-                            <span class="badge-custom ${user.status === 'active' ? 'badge-success' : 'badge-secondary'}">
-                                <i class="bi bi-${user.status === 'active' ? 'check-circle' : 'x-circle'}"></i>
-                                ${user.status === 'active' ? 'Ativo' : 'Inativo'}
+            function switchTab(tabId) {
+                // Atualizar tabs
+                document.querySelectorAll('.tab-trigger').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+                document.getElementById(`${tabId}Tab`).classList.add('active');
+            }
+
+            function renderUsers() {
+                const filteredUsers = getFilteredUsers();
+                
+                // Tabela desktop
+                const tableBody = document.getElementById('usersTableBody');
+                tableBody.innerHTML = filteredUsers.map(user => `
+                    <tr>
+                        <td class="fw-medium">${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>
+                            <span class="badge-custom ${getRoleBadgeClass(user.role)}">
+                                <i class="bi bi-shield-check"></i>
+                                ${getRoleLabel(user.role)}
                             </span>
-                        </div>
-                    </td>
-                    <td class="text-muted small">${user.lastLogin}</td>
-                    <td class="text-end">
-                        <div class="d-flex justify-content-end gap-2">
-                            <button class="btn-outline btn-custom" onclick="openEditUserDialog(${user.id})">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn-outline btn-custom text-danger" onclick="openDeleteUserDialog(${user.id})">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-
-            // Cards mobile
-            const mobileContainer = document.getElementById('usersMobileContainer');
-            mobileContainer.innerHTML = filteredUsers.map(user => `
-                <div class="card-custom">
-                    <div class="card-body">
-                        <div class="space-y-3">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div class="flex-1">
-                                    <h6 class="fw-medium mb-1">${user.name}</h6>
-                                    <p class="text-muted small mb-0">${user.email}</p>
-                                </div>
+                        </td>
+                        <td>${user.department || '-'}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
                                 <label class="switch">
                                     <input type="checkbox" ${user.status === 'active' ? 'checked' : ''} onchange="toggleUserStatus(${user.id})">
                                     <span class="slider"></span>
                                 </label>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <span class="badge-custom ${getRoleBadgeClass(user.role)}">
-                                    <i class="bi bi-shield-check"></i>
-                                    ${getRoleLabel(user.role)}
-                                </span>
                                 <span class="badge-custom ${user.status === 'active' ? 'badge-success' : 'badge-secondary'}">
+                                    <i class="bi bi-${user.status === 'active' ? 'check-circle' : 'x-circle'}"></i>
                                     ${user.status === 'active' ? 'Ativo' : 'Inativo'}
                                 </span>
-                                ${user.department ? `<span class="badge-custom badge-outline">${user.department}</span>` : ''}
                             </div>
-                            <p class="text-muted small mb-0">
-                                <i class="bi bi-calendar me-1"></i>
-                                Último login: ${user.lastLogin}
-                            </p>
-                            <div class="d-flex gap-2 pt-2">
-                                <button class="btn-outline btn-custom flex-1" onclick="openEditUserDialog(${user.id})">
-                                    <i class="bi bi-pencil me-2"></i>
-                                    Editar
+                        </td>
+                        <td class="text-muted small">${user.lastLogin}</td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button class="btn-outline btn-custom" onclick="openEditUserDialog(${user.id})">
+                                    <i class="bi bi-pencil"></i>
                                 </button>
                                 <button class="btn-outline btn-custom text-danger" onclick="openDeleteUserDialog(${user.id})">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Cards mobile
+                const mobileContainer = document.getElementById('usersMobileContainer');
+                mobileContainer.innerHTML = filteredUsers.map(user => `
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <div class="space-y-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-1">
+                                        <h6 class="fw-medium mb-1">${user.name}</h6>
+                                        <p class="text-muted small mb-0">${user.email}</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" ${user.status === 'active' ? 'checked' : ''} onchange="toggleUserStatus(${user.id})">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge-custom ${getRoleBadgeClass(user.role)}">
+                                        <i class="bi bi-shield-check"></i>
+                                        ${getRoleLabel(user.role)}
+                                    </span>
+                                    <span class="badge-custom ${user.status === 'active' ? 'badge-success' : 'badge-secondary'}">
+                                        ${user.status === 'active' ? 'Ativo' : 'Inativo'}
+                                    </span>
+                                    ${user.department ? `<span class="badge-custom badge-outline">${user.department}</span>` : ''}
+                                </div>
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-calendar me-1"></i>
+                                    Último login: ${user.lastLogin}
+                                </p>
+                                <div class="d-flex gap-2 pt-2">
+                                    <button class="btn-outline btn-custom flex-1" onclick="openEditUserDialog(${user.id})">
+                                        <i class="bi bi-pencil me-2"></i>
+                                        Editar
+                                    </button>
+                                    <button class="btn-outline btn-custom text-danger" onclick="openDeleteUserDialog(${user.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
-        }
+                `).join('');
+            }
 
-        function renderDevices() {
-            const filteredDevices = getFilteredDevices();
-            
-            // Tabela desktop
-            const tableBody = document.getElementById('devicesTableBody');
-            tableBody.innerHTML = filteredDevices.map(device => `
-                <tr>
-                    <td class="fw-medium">${device.name}</td>
-                    <td class="font-mono small">${device.ipAddress}</td>
-                    <td class="font-mono small">${device.macAddress}</td>
-                    <td>${device.location || '-'}</td>
-                    <td>
-                        <span class="badge-custom ${device.status === 'online' ? 'badge-success' : 'badge-danger'}">
-                            <i class="bi bi-${device.status === 'online' ? 'wifi' : 'wifi-off'} ${device.status === 'online' ? 'animate-pulse' : ''}"></i>
-                            ${device.status === 'online' ? 'Online' : 'Offline'}
-                        </span>
-                    </td>
-                    <td>
-                        <span class="badge-custom badge-outline">${device.firmware}</span>
-                    </td>
-                    <td class="text-end">
-                        <div class="d-flex justify-content-end gap-2">
-                            <button class="btn-outline btn-custom" onclick="openEditDeviceDialog(${device.id})">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn-outline btn-custom text-danger" onclick="openDeleteDeviceDialog(${device.id})">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-
-            // Cards mobile
-            const mobileContainer = document.getElementById('devicesMobileContainer');
-            mobileContainer.innerHTML = filteredDevices.map(device => `
-                <div class="card-custom">
-                    <div class="card-body">
-                        <div class="space-y-3">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="fw-medium mb-1">${device.name}</h6>
-                                    ${device.location ? `<p class="text-muted small mb-0">${device.location}</p>` : ''}
-                                </div>
-                                <span class="badge-custom ${device.status === 'online' ? 'badge-success' : 'badge-danger'}">
-                                    ${device.status === 'online' ? 'Online' : 'Offline'}
-                                </span>
-                            </div>
-                            <div class="bg-muted p-3 rounded small">
-                                <p class="mb-1"><span class="fw-medium">IP:</span> <span class="font-mono">${device.ipAddress}</span></p>
-                                <p class="mb-1"><span class="fw-medium">MAC:</span> <span class="font-mono">${device.macAddress}</span></p>
-                                <p class="mb-0"><span class="fw-medium">Firmware:</span> ${device.firmware}</p>
-                                ${device.description ? `<p class="text-muted mt-1 mb-0">${device.description}</p>` : ''}
-                            </div>
-                            <p class="text-muted small mb-0">
-                                Última conexão: ${device.lastSeen}
-                            </p>
-                            <div class="d-flex gap-2 pt-2">
-                                <button class="btn-outline btn-custom flex-1" onclick="openEditDeviceDialog(${device.id})">
-                                    <i class="bi bi-pencil me-2"></i>
-                                    Editar
+            function renderDevices() {
+                const filteredDevices = getFilteredDevices();
+                
+                // Tabela desktop
+                const tableBody = document.getElementById('devicesTableBody');
+                tableBody.innerHTML = filteredDevices.map(device => `
+                    <tr>
+                        <td class="fw-medium">${device.name}</td>
+                        <td class="font-mono small">${device.ipAddress}</td>
+                        <td class="font-mono small">${device.macAddress}</td>
+                        <td>${device.location || '-'}</td>
+                        <td>
+                            <span class="badge-custom ${device.status === 'online' ? 'badge-success' : 'badge-danger'}">
+                                <i class="bi bi-${device.status === 'online' ? 'wifi' : 'wifi-off'} ${device.status === 'online' ? 'animate-pulse' : ''}"></i>
+                                ${device.status === 'online' ? 'Online' : 'Offline'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-custom badge-outline">${device.firmware}</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button class="btn-outline btn-custom" onclick="openEditDeviceDialog(${device.id})">
+                                    <i class="bi bi-pencil"></i>
                                 </button>
                                 <button class="btn-outline btn-custom text-danger" onclick="openDeleteDeviceDialog(${device.id})">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Cards mobile
+                const mobileContainer = document.getElementById('devicesMobileContainer');
+                mobileContainer.innerHTML = filteredDevices.map(device => `
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <div class="space-y-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-medium mb-1">${device.name}</h6>
+                                        ${device.location ? `<p class="text-muted small mb-0">${device.location}</p>` : ''}
+                                    </div>
+                                    <span class="badge-custom ${device.status === 'online' ? 'badge-success' : 'badge-danger'}">
+                                        ${device.status === 'online' ? 'Online' : 'Offline'}
+                                    </span>
+                                </div>
+                                <div class="bg-muted p-3 rounded small">
+                                    <p class="mb-1"><span class="fw-medium">IP:</span> <span class="font-mono">${device.ipAddress}</span></p>
+                                    <p class="mb-1"><span class="fw-medium">MAC:</span> <span class="font-mono">${device.macAddress}</span></p>
+                                    <p class="mb-0"><span class="fw-medium">Firmware:</span> ${device.firmware}</p>
+                                    ${device.description ? `<p class="text-muted mt-1 mb-0">${device.description}</p>` : ''}
+                                </div>
+                                <p class="text-muted small mb-0">
+                                    Última conexão: ${device.lastSeen}
+                                </p>
+                                <div class="d-flex gap-2 pt-2">
+                                    <button class="btn-outline btn-custom flex-1" onclick="openEditDeviceDialog(${device.id})">
+                                        <i class="bi bi-pencil me-2"></i>
+                                        Editar
+                                    </button>
+                                    <button class="btn-outline btn-custom text-danger" onclick="openDeleteDeviceDialog(${device.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
-        }
-
-        function getFilteredUsers() {
-            const search = document.getElementById('searchUsers').value.toLowerCase();
-            const roleFilter = document.getElementById('filterRole').value;
-            const statusFilter = document.getElementById('filterStatus').value;
-
-            return users.filter(user => {
-                const matchesSearch = user.name.toLowerCase().includes(search) || user.email.toLowerCase().includes(search);
-                const matchesRole = roleFilter === 'all' || user.role === roleFilter;
-                const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
-                return matchesSearch && matchesRole && matchesStatus;
-            });
-        }
-
-        function getFilteredDevices() {
-            const search = document.getElementById('searchDevices').value.toLowerCase();
-            return devices.filter(device => 
-                device.name.toLowerCase().includes(search) ||
-                device.ipAddress.includes(search) ||
-                device.macAddress.toLowerCase().includes(search)
-            );
-        }
-
-        function filterUsers() {
-            renderUsers();
-        }
-
-        function filterDevices() {
-            renderDevices();
-        }
-
-        function updateStats() {
-            const activeUsers = users.filter(u => u.status === 'active').length;
-            const adminUsers = users.filter(u => u.role === 'admin').length;
-            const onlineDevices = devices.filter(d => d.status === 'online').length;
-
-            document.getElementById('activeUsersCount').textContent = activeUsers;
-            document.getElementById('totalUsersCount').textContent = users.length;
-            document.getElementById('adminUsersCount').textContent = adminUsers;
-            document.getElementById('onlineDevicesCount').textContent = onlineDevices;
-            document.getElementById('totalDevicesCount').textContent = devices.length;
-        }
-
-        function getRoleBadgeClass(role) {
-            switch(role) {
-                case 'admin': return 'badge-purple';
-                case 'user': return 'badge-blue';
-                case 'viewer': return 'badge-gray';
-                default: return 'badge-secondary';
-            }
-        }
-
-        function getRoleLabel(role) {
-            switch(role) {
-                case 'admin': return 'Administrador';
-                case 'user': return 'Usuário';
-                case 'viewer': return 'Visualizador';
-                default: return role;
-            }
-        }
-
-        // Funções CRUD Usuários
-        function openCreateUserDialog() {
-            editingUser = null;
-            document.getElementById('userModalTitle').textContent = 'Novo Usuário';
-            document.getElementById('userName').value = '';
-            document.getElementById('userEmail').value = '';
-            document.getElementById('userRole').value = 'user';
-            document.getElementById('userStatus').value = 'active';
-            document.getElementById('userDepartment').value = '';
-            document.getElementById('saveUserBtn').textContent = 'Criar';
-            document.getElementById('userModal').classList.add('active');
-        }
-
-        function openEditUserDialog(userId) {
-            const user = users.find(u => u.id === userId);
-            if (!user) return;
-
-            editingUser = user;
-            document.getElementById('userModalTitle').textContent = 'Editar Usuário';
-            document.getElementById('userName').value = user.name;
-            document.getElementById('userEmail').value = user.email;
-            document.getElementById('userRole').value = user.role;
-            document.getElementById('userStatus').value = user.status;
-            document.getElementById('userDepartment').value = user.department || '';
-            document.getElementById('saveUserBtn').textContent = 'Atualizar';
-            document.getElementById('userModal').classList.add('active');
-        }
-
-        function closeUserModal() {
-            document.getElementById('userModal').classList.remove('active');
-        }
-
-        function handleSaveUser() {
-            const name = document.getElementById('userName').value.trim();
-            const email = document.getElementById('userEmail').value.trim();
-            const role = document.getElementById('userRole').value;
-            const status = document.getElementById('userStatus').value;
-            const department = document.getElementById('userDepartment').value.trim();
-
-            if (!name || !email) {
-                alert('Por favor, preencha todos os campos obrigatórios.');
-                return;
+                `).join('');
             }
 
-            if (editingUser) {
-                // Atualizar usuário
-                users = users.map(u => u.id === editingUser.id ? {
-                    ...u,
-                    name,
-                    email,
-                    role,
-                    status,
-                    department
-                } : u);
-            } else {
-                // Criar usuário
-                const newUser = {
-                    id: Math.max(...users.map(u => u.id)) + 1,
-                    name,
-                    email,
-                    role,
-                    status,
-                    department,
-                    createdAt: new Date().toISOString().split('T')[0],
-                    lastLogin: 'Nunca'
-                };
-                users.push(newUser);
+            function getFilteredUsers() {
+                const search = document.getElementById('searchUsers').value.toLowerCase();
+                const roleFilter = document.getElementById('filterRole').value;
+                const statusFilter = document.getElementById('filterStatus').value;
+
+                return users.filter(user => {
+                    const matchesSearch = user.name.toLowerCase().includes(search) || user.email.toLowerCase().includes(search);
+                    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+                    const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
+                    return matchesSearch && matchesRole && matchesStatus;
+                });
             }
 
-            closeUserModal();
-            renderUsers();
-            updateStats();
-        }
-
-        function toggleUserStatus(userId) {
-            users = users.map(u => 
-                u.id === userId ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' } : u
-            );
-            renderUsers();
-            updateStats();
-        }
-
-        function openDeleteUserDialog(userId) {
-            const user = users.find(u => u.id === userId);
-            if (!user) return;
-
-            deletingItem = userId;
-            deleteType = 'user';
-            document.getElementById('deleteModalMessage').textContent = 
-                `Tem certeza que deseja excluir o usuário "${user.name}"? Esta ação não pode ser desfeita.`;
-            document.getElementById('deleteModal').classList.add('active');
-        }
-
-        // Funções CRUD Dispositivos
-        function openCreateDeviceDialog() {
-            editingDevice = null;
-            document.getElementById('deviceModalTitle').textContent = 'Novo Dispositivo ESP32';
-            document.getElementById('deviceName').value = '';
-            document.getElementById('deviceMac').value = '';
-            document.getElementById('deviceIp').value = '';
-            document.getElementById('deviceLocation').value = '';
-            document.getElementById('deviceFirmware').value = 'v2.1.0';
-            document.getElementById('deviceDescription').value = '';
-            document.getElementById('saveDeviceBtn').textContent = 'Cadastrar';
-            document.getElementById('deviceModal').classList.add('active');
-        }
-
-        function openEditDeviceDialog(deviceId) {
-            const device = devices.find(d => d.id === deviceId);
-            if (!device) return;
-
-            editingDevice = device;
-            document.getElementById('deviceModalTitle').textContent = 'Editar Dispositivo';
-            document.getElementById('deviceName').value = device.name;
-            document.getElementById('deviceMac').value = device.macAddress;
-            document.getElementById('deviceIp').value = device.ipAddress;
-            document.getElementById('deviceLocation').value = device.location || '';
-            document.getElementById('deviceFirmware').value = device.firmware;
-            document.getElementById('deviceDescription').value = device.description || '';
-            document.getElementById('saveDeviceBtn').textContent = 'Atualizar';
-            document.getElementById('deviceModal').classList.add('active');
-        }
-
-        function closeDeviceModal() {
-            document.getElementById('deviceModal').classList.remove('active');
-        }
-
-        function handleSaveDevice() {
-            const name = document.getElementById('deviceName').value.trim();
-            const mac = document.getElementById('deviceMac').value.trim();
-            const ip = document.getElementById('deviceIp').value.trim();
-            const location = document.getElementById('deviceLocation').value.trim();
-            const firmware = document.getElementById('deviceFirmware').value.trim();
-            const description = document.getElementById('deviceDescription').value.trim();
-
-            if (!name || !mac || !ip) {
-                alert('Por favor, preencha todos os campos obrigatórios.');
-                return;
+            function getFilteredDevices() {
+                const search = document.getElementById('searchDevices').value.toLowerCase();
+                return devices.filter(device => 
+                    device.name.toLowerCase().includes(search) ||
+                    device.ipAddress.includes(search) ||
+                    device.macAddress.toLowerCase().includes(search)
+                );
             }
 
-            if (editingDevice) {
-                // Atualizar dispositivo
-                devices = devices.map(d => d.id === editingDevice.id ? {
-                    ...d,
-                    name,
-                    macAddress: mac,
-                    ipAddress: ip,
-                    location,
-                    firmware,
-                    description
-                } : d);
-            } else {
-                // Criar dispositivo
-                const newDevice = {
-                    id: Math.max(...devices.map(d => d.id)) + 1,
-                    name,
-                    macAddress: mac,
-                    ipAddress: ip,
-                    status: 'offline',
-                    lastSeen: 'Nunca',
-                    firmware,
-                    location,
-                    description
-                };
-                devices.push(newDevice);
+            function filterUsers() {
+                renderUsers();
             }
 
-            closeDeviceModal();
-            renderDevices();
-            updateStats();
-        }
+            function filterDevices() {
+                renderDevices();
+            }
 
-        function openDeleteDeviceDialog(deviceId) {
-            const device = devices.find(d => d.id === deviceId);
-            if (!device) return;
+            function updateStats() {
+                const activeUsers = users.filter(u => u.status === 'active').length;
+                const adminUsers = users.filter(u => u.role === 'admin').length;
+                const onlineDevices = devices.filter(d => d.status === 'online').length;
 
-            deletingItem = deviceId;
-            deleteType = 'device';
-            document.getElementById('deleteModalMessage').textContent = 
-                `Tem certeza que deseja remover o dispositivo "${device.name}"? Esta ação não pode ser desfeita.`;
-            document.getElementById('deleteModal').classList.add('active');
-        }
+                document.getElementById('activeUsersCount').textContent = activeUsers;
+                document.getElementById('totalUsersCount').textContent = users.length;
+                document.getElementById('adminUsersCount').textContent = adminUsers;
+                document.getElementById('onlineDevicesCount').textContent = onlineDevices;
+                document.getElementById('totalDevicesCount').textContent = devices.length;
+            }
 
-        function closeDeleteModal() {
-            document.getElementById('deleteModal').classList.remove('active');
-        }
+            function getRoleBadgeClass(role) {
+                switch(role) {
+                    case 'admin': return 'badge-purple';
+                    case 'user': return 'badge-blue';
+                    case 'viewer': return 'badge-gray';
+                    default: return 'badge-secondary';
+                }
+            }
 
-        function handleDelete() {
-            if (deleteType === 'user') {
-                users = users.filter(u => u.id !== deletingItem);
+            function getRoleLabel(role) {
+                switch(role) {
+                    case 'admin': return 'Administrador';
+                    case 'user': return 'Usuário';
+                    case 'viewer': return 'Visualizador';
+                    default: return role;
+                }
+            }
+
+            // Funções CRUD Usuários
+            function openCreateUserDialog() {
+                editingUser = null;
+                document.getElementById('userModalTitle').textContent = 'Novo Usuário';
+                document.getElementById('userName').value = '';
+                document.getElementById('userEmail').value = '';
+                document.getElementById('userRole').value = 'user';
+                document.getElementById('userStatus').value = 'active';
+                document.getElementById('userDepartment').value = '';
+                document.getElementById('saveUserBtn').textContent = 'Criar';
+                document.getElementById('userModal').classList.add('active');
+            }
+
+            function openEditUserDialog(userId) {
+                const user = users.find(u => u.id === userId);
+                if (!user) return;
+
+                editingUser = user;
+                document.getElementById('userModalTitle').textContent = 'Editar Usuário';
+                document.getElementById('userName').value = user.name;
+                document.getElementById('userEmail').value = user.email;
+                document.getElementById('userRole').value = user.role;
+                document.getElementById('userStatus').value = user.status;
+                document.getElementById('userDepartment').value = user.department || '';
+                document.getElementById('saveUserBtn').textContent = 'Atualizar';
+                document.getElementById('userModal').classList.add('active');
+            }
+
+            function closeUserModal() {
+                document.getElementById('userModal').classList.remove('active');
+            }
+
+            function handleSaveUser() {
+                const name = document.getElementById('userName').value.trim();
+                const email = document.getElementById('userEmail').value.trim();
+                const role = document.getElementById('userRole').value;
+                const status = document.getElementById('userStatus').value;
+                const department = document.getElementById('userDepartment').value.trim();
+
+                if (!name || !email) {
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                    return;
+                }
+
+                if (editingUser) {
+                    // Atualizar usuário
+                    users = users.map(u => u.id === editingUser.id ? {
+                        ...u,
+                        name,
+                        email,
+                        role,
+                        status,
+                        department
+                    } : u);
+                } else {
+                    // Criar usuário
+                    const newUser = {
+                        id: Math.max(...users.map(u => u.id)) + 1,
+                        name,
+                        email,
+                        role,
+                        status,
+                        department,
+                        createdAt: new Date().toISOString().split('T')[0],
+                        lastLogin: 'Nunca'
+                    };
+                    users.push(newUser);
+                }
+
+                closeUserModal();
                 renderUsers();
                 updateStats();
-            } else if (deleteType === 'device') {
-                devices = devices.filter(d => d.id !== deletingItem);
+            }
+
+            function toggleUserStatus(userId) {
+                users = users.map(u => 
+                    u.id === userId ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' } : u
+                );
+                renderUsers();
+                updateStats();
+            }
+
+            function openDeleteUserDialog(userId) {
+                const user = users.find(u => u.id === userId);
+                if (!user) return;
+
+                deletingItem = userId;
+                deleteType = 'user';
+                document.getElementById('deleteModalMessage').textContent = 
+                    `Tem certeza que deseja excluir o usuário "${user.name}"? Esta ação não pode ser desfeita.`;
+                document.getElementById('deleteModal').classList.add('active');
+            }
+
+            // Funções CRUD Dispositivos
+            function openCreateDeviceDialog() {
+                editingDevice = null;
+                document.getElementById('deviceModalTitle').textContent = 'Novo Dispositivo ESP32';
+                document.getElementById('deviceName').value = '';
+                document.getElementById('deviceMac').value = '';
+                document.getElementById('deviceIp').value = '';
+                document.getElementById('deviceLocation').value = '';
+                document.getElementById('deviceFirmware').value = 'v2.1.0';
+                document.getElementById('deviceDescription').value = '';
+                document.getElementById('saveDeviceBtn').textContent = 'Cadastrar';
+                document.getElementById('deviceModal').classList.add('active');
+            }
+
+            function openEditDeviceDialog(deviceId) {
+                const device = devices.find(d => d.id === deviceId);
+                if (!device) return;
+
+                editingDevice = device;
+                document.getElementById('deviceModalTitle').textContent = 'Editar Dispositivo';
+                document.getElementById('deviceName').value = device.name;
+                document.getElementById('deviceMac').value = device.macAddress;
+                document.getElementById('deviceIp').value = device.ipAddress;
+                document.getElementById('deviceLocation').value = device.location || '';
+                document.getElementById('deviceFirmware').value = device.firmware;
+                document.getElementById('deviceDescription').value = device.description || '';
+                document.getElementById('saveDeviceBtn').textContent = 'Atualizar';
+                document.getElementById('deviceModal').classList.add('active');
+            }
+
+            function closeDeviceModal() {
+                document.getElementById('deviceModal').classList.remove('active');
+            }
+
+            function handleSaveDevice() {
+                const name = document.getElementById('deviceName').value.trim();
+                const mac = document.getElementById('deviceMac').value.trim();
+                const ip = document.getElementById('deviceIp').value.trim();
+                const location = document.getElementById('deviceLocation').value.trim();
+                const firmware = document.getElementById('deviceFirmware').value.trim();
+                const description = document.getElementById('deviceDescription').value.trim();
+
+                if (!name || !mac || !ip) {
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                    return;
+                }
+
+                if (editingDevice) {
+                    // Atualizar dispositivo
+                    devices = devices.map(d => d.id === editingDevice.id ? {
+                        ...d,
+                        name,
+                        macAddress: mac,
+                        ipAddress: ip,
+                        location,
+                        firmware,
+                        description
+                    } : d);
+                } else {
+                    // Criar dispositivo
+                    const newDevice = {
+                        id: Math.max(...devices.map(d => d.id)) + 1,
+                        name,
+                        macAddress: mac,
+                        ipAddress: ip,
+                        status: 'offline',
+                        lastSeen: 'Nunca',
+                        firmware,
+                        location,
+                        description
+                    };
+                    devices.push(newDevice);
+                }
+
+                closeDeviceModal();
                 renderDevices();
                 updateStats();
             }
 
-            closeDeleteModal();
-            deletingItem = null;
-            deleteType = null;
-        }
-    </script>
+            function openDeleteDeviceDialog(deviceId) {
+                const device = devices.find(d => d.id === deviceId);
+                if (!device) return;
+
+                deletingItem = deviceId;
+                deleteType = 'device';
+                document.getElementById('deleteModalMessage').textContent = 
+                    `Tem certeza que deseja remover o dispositivo "${device.name}"? Esta ação não pode ser desfeita.`;
+                document.getElementById('deleteModal').classList.add('active');
+            }
+
+            function closeDeleteModal() {
+                document.getElementById('deleteModal').classList.remove('active');
+            }
+
+            function handleDelete() {
+                if (deleteType === 'user') {
+                    users = users.filter(u => u.id !== deletingItem);
+                    renderUsers();
+                    updateStats();
+                } else if (deleteType === 'device') {
+                    devices = devices.filter(d => d.id !== deletingItem);
+                    renderDevices();
+                    updateStats();
+                }
+
+                closeDeleteModal();
+                deletingItem = null;
+                deleteType = null;
+            }
+        </script>
     {% endblock %}
-{% endblock %}

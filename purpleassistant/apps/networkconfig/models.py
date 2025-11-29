@@ -7,3 +7,8 @@ class WifiConfig(models.Model):
 
     def __str__(self):
         return self.ssid
+
+class DeviceStatus(models.Model):
+    status = models.CharField(max_length=50)
+    ip = models.CharField(max_length=50, null=True, blank=True)
+    signal = models.CharField(max_length=50, null=True, blank=True)

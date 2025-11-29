@@ -1,47 +1,40 @@
+# apps/history/models.py
 from django.db import models
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
 class InteractionHistory(models.Model):
-    STATUS_CHOICES = [
-        ("success", "Sucesso"),
-        ("error", "Erro"),
-    ]
-
-    INPUT_CHOICES = [
-        ("text", "Texto"),
-        ("audio", "Áudio"),
-    ]
-
+    STATUS_CHOICES = [("success", "Sucesso"), ("error", "Erro")]
+    INPUT_CHOICES = [("text", "Texto"), ("audio", "Áudio")]
     CATEGORY_CHOICES = [
-        ("Monitoramento", "Monitoramento"),
-        ("Controle", "Controle"),
-        ("Configuração", "Configuração"),
-        ("Automação", "Automação"),
-        ("Manutenção", "Manutenção"),
-        ("Relatório", "Relatório"),
+        ("Monitoramento","Monitoramento"),
+        ("Controle","Controle"),
+        ("Configuração","Configuração"),
+        ("Automação","Automação"),
+        ("Manutenção","Manutenção"),
+        ("Relatório","Relatório"),
+        ("Geral","Geral"),
     ]
 
-    # Usuário logado que enviou a pergunta
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    question = models.TextField(blank=True)   # permite salvar sem texto
+    response = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
 
-    # Dados principais
-    question = models.TextField()
-    response = models.TextField()
-    timestamp = models.DateTimeField(auto_now_add=True)
-
-    # Classificações / status
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="success")
     input_type = models.CharField(max_length=10, choices=INPUT_CHOICES, default="text")
-    
-    # Metadados adicionais
-    duration = models.FloatField(default=0)  # duração do áudio
+
+    duration = models.FloatField(default=0)  # em segundos
     device = models.CharField(max_length=100, null=True, blank=True)
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, null=True, blank=True)
+    audio_file = models.FileField(upload_to="history_audio/", null=True, blank=True)  # opcional
 
     def __str__(self):
-        return f"{self.question[:50]}..."
+        return f"{(self.question or '')[:50]}..."
 
     class Meta:
         ordering = ["-timestamp"]
+        indexes = [
+            models.Index(fields=["-timestamp"]),
+        ]

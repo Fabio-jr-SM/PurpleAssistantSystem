@@ -1,23 +1,32 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from django.conf import settings
-from openai import OpenAI
+import requests
+from apps.assistantapi.services.openai_client import ask_chatgpt
 from apps.history.models import InteractionHistory
-from datetime import datetime
-from django.db.models import Count
-from datetime import date
+from datetime import date, timedelta
 from apps.reportscontent.utils import create_log
+
+
+# ============================
+# DASHBOARD
+# ============================
 
 @login_required(login_url="users:login_page")
 def dashboard(request):
 
-    # Interações de hoje
     today = date.today()
-    interactions_today = InteractionHistory.objects.filter(timestamp__date=today).count()
+    yesterday = today - timedelta(days=1)
 
-    # Crescimento percentual (base: ontem)
+    # Interações de hoje
+    interactions_today = InteractionHistory.objects.filter(
+        timestamp__date=today,
+        user=request.user
+    ).count()
+
+    # Crescimento percentual
     yesterday_count = InteractionHistory.objects.filter(
-        timestamp__date=today.replace(day=today.day - 1)
+        timestamp__date=yesterday,
+        user=request.user
     ).count()
 
     if yesterday_count == 0:
@@ -25,91 +34,84 @@ def dashboard(request):
     else:
         growth_percent = ((interactions_today - yesterday_count) / yesterday_count) * 100
 
-    # Status do sistema (mock — pode depois integrar com sua API real)
-    system_status = "Operacional"
-    esp32_online = True  # ou alguma checagem via backend/API
+    # Última interação do usuário
+    last = InteractionHistory.objects.filter(user=request.user).order_by("-timestamp").first()
 
+    # Contexto único e completo
     context = {
-        "system_status": system_status,
+        "system_status": "Operacional",
         "interactions_today": interactions_today,
         "growth_percent": round(growth_percent, 1),
-        "esp32_online": esp32_online,
+        "esp32_online": True,
+        "last": last,
     }
 
-    last = InteractionHistory.objects.filter(user=request.user).order_by('-timestamp').first()
+    return render(request, "dashboard/dashboard.html", context)
 
-    return render(request, "dashboard/dashboard.html", {
-        "last": last,
-        "context":context
-    })
 
+
+# ============================
+# CHAT PAGE → usada pelo dashboard
+# ============================
 
 @login_required(login_url="users:login_page")
 def chat_page(request):
-    resposta = ""
-    pergunta = ""
-    input_type = "text"
 
     if request.method == "POST":
         pergunta = request.POST.get("mensagem")
 
         try:
-            client = OpenAI(api_key=settings.OPENAI_API_KEY)
+            # Chama a API interna
+            url = request.build_absolute_uri("/assistantapi/ask/")
+            res = requests.post(url, json={"question": pergunta}, timeout=8).json()
 
-            res = client.chat.completions.create(
-                model="gpt-4o",
-                messages=[{"role": "user", "content": pergunta}]
-            )
+            resposta = res.get("answer", "Erro")
+            audio_url = res.get("audio_url")
 
-            resposta = res.choices[0].message.content
-
-            # ---- SALVAR NO BANCO ----
-            item = InteractionHistory.objects.create(
+            # Salva histórico
+            InteractionHistory.objects.create(
                 user=request.user,
                 question=pergunta,
                 response=resposta,
-                input_type=input_type,
+                input_type="text",
                 status="success",
                 duration=0,
-                device="Sistema",
+                device="Dashboard",
                 category="Geral"
             )
 
-            # ---- LOG AUTOMÁTICO ----
             create_log(
                 type="info",
-                source="ChatGPT",
-                message="Interação realizada com sucesso",
-                details=f"Usuário: {request.user.username} | ID: {item.id} | Pergunta: {pergunta}"
+                source="Dashboard",
+                message="Interação registrada",
+                details=f"Pergunta: {pergunta}"
             )
+
+            # O POST deve sempre dar redirect (PRINCIPAL AJUSTE)
+            return redirect("dashboard:dashboard")
 
         except Exception as e:
 
-            # salvar histórico como erro
-            item = InteractionHistory.objects.create(
-                user=request.user,
-                question=pergunta,
-                response="Erro ao gerar resposta",
-                input_type=input_type,
-                status="error",
-                duration=0,
-                device="Sistema",
-                category="Geral"
-            )
-
-            # log de erro
             create_log(
                 type="error",
-                source="ChatGPT",
-                message="Erro ao processar pergunta",
+                source="Dashboard",
+                message="Falha ao enviar mensagem",
                 details=str(e)
             )
 
-            resposta = "Ocorreu um erro ao processar sua pergunta."
+            # Salva histórico com erro
+            InteractionHistory.objects.create(
+                user=request.user,
+                question=pergunta,
+                response="Erro ao processar mensagem.",
+                input_type="text",
+                status="error",
+                duration=0,
+                device="Dashboard",
+                category="Geral"
+            )
 
-    # buscar último registro para mostrar no dashboard
-    last = InteractionHistory.objects.filter(user=request.user).order_by('-timestamp').first()
+            return redirect("dashboard:dashboard")
 
-    return render(request, "dashboard/dashboard.html", {
-        "last": last
-    })
+    # Se GET → volta ao dashboard
+    return redirect("dashboard:dashboard")

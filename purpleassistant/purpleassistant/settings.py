@@ -1,5 +1,7 @@
 from pathlib import Path
 from decouple import config
+import os
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-*1(lc4ic+qlh@)$&3y2$0vq)ty#@$17a6s2nhp8a1q1(a_v0&^'
@@ -7,7 +9,11 @@ SECRET_KEY = 'django-insecure-*1(lc4ic+qlh@)$&3y2$0vq)ty#@$17a6s2nhp8a1q1(a_v0&^
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '192.168.1.4',   
+]
 
 
 # Application definition
@@ -27,10 +33,14 @@ INSTALLED_APPS = [
     'apps.history',
     'apps.networkconfig',
     'apps.reportscontent',
+    'apps.assistantapi',
 
+    'rest_framework',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -39,6 +49,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+CORS_ALLOW_ALL_ORIGINS = True
 
 ROOT_URLCONF = 'purpleassistant.urls'
 
@@ -121,3 +133,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # OPENAI KEY
 
 OPENAI_API_KEY = config("OPENAI_API_KEY")
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

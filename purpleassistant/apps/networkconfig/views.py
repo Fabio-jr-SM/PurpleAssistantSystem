@@ -42,3 +42,27 @@ def clear_wifi(request):
     if cfg:
         cfg.delete()
     return JsonResponse({"status": "ok"})
+
+
+def update_status(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+
+        status = data.get("status")
+        ip = data.get("ip")
+        signal = data.get("signal")
+
+        # Salvar status em cache ou banco
+        from .models import DeviceStatus
+        DeviceStatus.objects.update_or_create(
+            id=1,
+            defaults={
+                "status": status,
+                "ip": ip,
+                "signal": signal,
+            }
+        )
+
+        return JsonResponse({"ok": True})
+    
+    return JsonResponse({"error": "invalid method"}, status=400)
