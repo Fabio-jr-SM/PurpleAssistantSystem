@@ -1,127 +1,112 @@
 #include <WiFi.h>
+#include <WiFiManager.h>
 #include <HTTPClient.h>
-#include <ArduinoJson.h>
 
-const char* server = "http://127.0.0.1:8000/networkconfig";   // ← ATENÇÃO: trocar 127.0.0.1 por IP REAL
-const char* get_url = "/get/";
-const char* clear_url = "/clear/";
+// ========================
+//// CONFIGURAÇÕES DO DJANGO
+// ========================
+const char* django_status_url = "http://192.168.1.4:8000/networkconfig/status/update/";
 
-void reportStatus(String status, String ip="", int signal=0);
+// ========================
+// VARIÁVEIS GLOBAIS
+// ========================
+unsigned long lastStatusSend = 0;
+const unsigned long statusInterval = 5000; // 5 segundos
 
-void setup() {
-  Serial.begin(115200);
-
-  // Conexão temporária para buscar SSID e senha
-  WiFi.begin("SSID_TEMPORARIO", "SENHA_TEMP");
-  
-  Serial.print("Conectando à rede temporária...");
-  while (WiFi.status() != WL_CONNECTED) {
-    Serial.print(".");
-    delay(300);
-  }
-  Serial.println("\nConectado à rede temporária!");
-}
-
-void loop() {
-
-  if (WiFi.status() == WL_CONNECTED) {
-    
-    HTTPClient http;
-    String url = String(server) + String(get_url);
-
-    http.begin(url);
-    int httpCode = http.GET();
-
-    if (httpCode == 200) {
-
-        String payload = http.getString();
-        http.end();
-
-        StaticJsonDocument<256> doc;
-        DeserializationError err = deserializeJson(doc, payload);
-
-        if (err) {
-          Serial.print("Erro ao ler JSON: ");
-          Serial.println(err.c_str());
-          return;
-        }
-
-        const char* ssid = doc["ssid"];
-        const char* password = doc["password"];
-
-        // Segurança: evitar crash se Django enviar vazio
-        if (!ssid || !password || strlen(ssid) == 0) {
-          Serial.println("Nenhuma configuração válida recebida.");
-          return;
-        }
-
-        Serial.println(">>> CONFIG RECEBIDA:");
-        Serial.println(ssid);
-        Serial.println(password);
-
-        // Tenta conectar na nova rede
-        WiFi.disconnect(true);
-        delay(500);
-
-        Serial.println("Tentando conectar ao novo Wi-Fi...");
-        WiFi.begin(ssid, password);
-
-        int tentativas = 0;
-        while (WiFi.status() != WL_CONNECTED && tentativas < 20) {
-          Serial.print(".");
-          delay(500);
-          tentativas++;
-        }
-
-        if (WiFi.status() == WL_CONNECTED) {
-            Serial.println("\nConectado com sucesso!");
-            Serial.print("IP: ");
-            Serial.println(WiFi.localIP());
-
-            // Envia status para o Django
-            reportStatus("connected", WiFi.localIP().toString(), WiFi.RSSI());
-
-            // Limpa config no Django após conexão
-            HTTPClient http2;
-            http2.begin(String(server) + String(clear_url));
-            http2.GET();
-            http2.end();
-
-        } else {
-            Serial.println("\nFalha ao conectar no novo Wi-Fi.");
-            reportStatus("failed");
-        }
-
-    } else {
-      Serial.println("Nenhum Wi-Fi novo disponível.");
+// ========================
+// FUNÇÃO PARA ENVIAR STATUS AO DJANGO
+// ========================
+void sendStatusToDjango(const char* status) {
+    if (WiFi.status() != WL_CONNECTED) {
+        Serial.println("❌ Sem WiFi — não é possível enviar status.");
+        return;
     }
-  }
 
-  delay(5000);
-}
-
-
-// -------------------------------------------
-// FUNÇÃO: Enviar status para Django
-// -------------------------------------------
-void reportStatus(String status, String ip="", int signal=0) {
     HTTPClient http;
-    // ATENÇÃO: Troque SEU_DJANGO_IP pelo IP do servidor real na sua rede
-    http.begin("http://http://127.0.0.1:8000/networkconfig/status/update/");
+    http.begin(django_status_url);
     http.addHeader("Content-Type", "application/json");
 
-    StaticJsonDocument<256> doc;
-    doc["status"] = status;
-    doc["ip"] = ip;
-    doc["signal"] = signal;
+    String payload = "{";
+    payload += "\"status\":\"" + String(status) + "\",";
+    payload += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
+    payload += "\"signal\":\"" + String(WiFi.RSSI()) + "\"";
+    payload += "}";
 
-    String json;
-    serializeJson(doc, json);
+    Serial.println("📡 Enviando status ao Django:");
+    Serial.println(payload);
 
-    int code = http.POST(json);
+    int code = http.POST(payload);
 
-    Serial.print("Status enviado: ");
-    Serial.println(code);
+    if (code > 0) {
+        Serial.printf("✔ Django respondeu: %d\n", code);
+        Serial.println(http.getString());
+    } else {
+        Serial.printf("❌ Erro ao enviar status: %s\n", http.errorToString(code).c_str());
+    }
 
     http.end();
+}
+
+// ========================
+// SETUP
+// ========================
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+    Serial.println("\n===========================================");
+    Serial.println("🚀 INICIANDO ESP32 COM WIFIMANAGER");
+    Serial.println("===========================================\n");
+
+    // Modo AP+STA
+    WiFi.mode(WIFI_STA);
+
+    // Cria portal de configuração
+    WiFiManager wm;
+
+    // Optional - resetar credenciais segurando por botao
+    wm.resetSettings();
+
+    Serial.println("📡 Tentando conectar com credenciais salvas...");
+
+    if (!wm.autoConnect("ESP32_Config", "12345678")) {
+        Serial.println("❌ Falha ao conectar. Reiniciando...");
+        delay(3000);
+        ESP.restart();
+    }
+
+    // CONECTADO!
+    Serial.println("\n===========================================");
+    Serial.println("✔ CONECTADO AO Wi-Fi!");
+    Serial.print("📶 IP: ");
+    Serial.println(WiFi.localIP());
+    Serial.print("📡 RSSI: ");
+    Serial.println(WiFi.RSSI());
+    Serial.println("===========================================\n");
+
+    sendStatusToDjango("online");
+}
+
+// ========================
+// LOOP
+// ========================
+void loop() {
+
+    // Verificar conexão constantemente
+    if (WiFi.status() != WL_CONNECTED) {
+        Serial.println("❌ ESP perdeu WiFi!");
+        sendStatusToDjango("offline");
+    }
+
+    // Enviar status a cada X segundos
+    if (millis() - lastStatusSend > statusInterval) {
+        lastStatusSend = millis();
+
+        if (WiFi.status() == WL_CONNECTED) {
+            sendStatusToDjango("online");
+        } else {
+            sendStatusToDjango("offline");
+        }
+    }
+
+    delay(50);
 }

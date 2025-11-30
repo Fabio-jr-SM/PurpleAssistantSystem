@@ -1,150 +1,98 @@
 {% extends 'utils/base.html' %}
 {% load static %}
 
-{% block title %}Configuração de Rede{% endblock %}
+{% block title %}Status de Rede{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/networkconfig.css' %}">
 {% endblock %}
 
 {% block content %}
-    <form id="csrf-form">{% csrf_token %}</form>
-    <div class="container-fluid">
-        <div class="space-y-4">
-            <!-- Status Atual -->
-            <div class="card-custom p-3">
-                <div class="card-header bg-transparent border-bottom-0">
-                    <h5 class="card-title mb-0 d-flex align-items-center">
-                        <i class="bi bi-router me-2"></i>
-                        Status da Rede ESP32
-                    </h5>
-                </div>
-                <div class="card-body space-y-4">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-wifi-off text-muted" id="statusIcon"></i>
-                            <span>Status de Conexão:</span>
-                        </div>
-                        <span class="badge-custom badge-outline" id="statusBadge">Desconectado</span>
-                    </div>
+<div class="container-fluid">
+    <div class="space-y-4">
 
-                    <div class="network-info d-none" id="currentNetworkInfo">
-                        <div class="network-info-item">
-                            <span class="fw-medium">Rede Atual:</span>
-                            <span id="currentSSID">ESP32_Network</span>
-                        </div>
-                        <div class="network-info-item">
-                            <span class="fw-medium">Sinal:</span>
-                            <span id="currentSignal">-45 dBm</span>
-                        </div>
-                        <div class="network-info-item">
-                            <span class="fw-medium">IP do ESP32:</span>
-                            <span>192.168.1.100</span>
-                        </div>
-                    </div>
-
-                    <p class="text-muted small mb-0 d-none" id="statusTimestamp">
-                        Última atualização: <span id="timestampValue"></span>
-                    </p>
-                </div>
+        <!-- STATUS -->
+        <div class="card-custom p-3">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h5 class="card-title mb-0 d-flex align-items-center">
+                    <i class="bi bi-router me-2"></i>
+                    Status da Rede ESP32
+                </h5>
             </div>
 
-            <!-- Configuração de Nova Rede -->
-            <div class="card-custom p-3">
-                <div class="card-header bg-transparent border-bottom-0">
-                    <h5 class="card-title mb-0 d-flex align-items-center">
-                        <i class="bi bi-wifi me-2"></i>
-                        Configuração de Rede Wi-Fi
-                    </h5>
-                    <p class="text-muted mb-0 mt-2">
-                        Configure as credenciais da rede Wi-Fi para conectar o ESP32
-                    </p>
+            <div class="card-body space-y-4">
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-wifi-off text-muted" id="statusIcon"></i>
+                        <span>Status de Conexão:</span>
+                    </div>
+                    <span class="badge-custom badge-outline" id="statusBadge">
+                        Carregando...
+                    </span>
                 </div>
-                <div class="card-body space-y-4">
-                    <div class="space-y-2">
-                        <label for="ssid" class="form-label">Nome da Rede (SSID)</label>
-                        <input
-                            type="text"
-                            class="input-custom"
-                            id="ssid"
-                            placeholder="Nome da sua rede Wi-Fi"
-                        >
+
+                <div class="network-info d-none" id="currentNetworkInfo">
+                    <div class="network-info-item">
+                        <span class="fw-medium">SSID Atual:</span>
+                        <span id="currentSSID">-</span>
                     </div>
 
-                    <div class="space-y-2">
-                        <label for="password" class="form-label">Senha da Rede</label>
-                        <div class="position-relative">
-                            <input
-                                type="password"
-                                class="input-custom pe-5"
-                                id="password"
-                                placeholder="Senha da rede Wi-Fi"
-                            >
-                            <button
-                                type="button"
-                                class="btn-ghost btn-custom position-absolute top-50 end-0 translate-middle-y"
-                                id="togglePassword"
-                            >
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
+                    <div class="network-info-item">
+                        <span class="fw-medium">Sinal:</span>
+                        <span id="currentSignal">-</span>
                     </div>
 
-                    <div class="d-flex gap-2 pt-2">
-                        <button class="btn-primary btn-custom flex-1" id="connectButton">
-                            <i class="bi bi-save"></i>
-                            Salvar e Conectar
-                        </button>
-                        
-                        <button class="btn-outline btn-custom d-none" id="disconnectButton">
-                            <i class="bi bi-wifi-off"></i>
-                            Desconectar
-                        </button>
+                    <div class="network-info-item">
+                        <span class="fw-medium">IP do ESP32:</span>
+                        <span id="currentIP">-</span>
                     </div>
                 </div>
+
+                <p class="text-muted small mb-0 d-none" id="statusTimestamp">
+                    Última atualização: <span id="timestampValue"></span>
+                </p>
+
+            </div>
+        </div>
+
+
+        <!-- INFO DO SISTEMA -->
+        <div class="card-custom p-3">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h5 class="card-title mb-0">Informações do Sistema</h5>
             </div>
 
-            <!-- Status de Conexão -->
-            <div class="alert-custom alert-default d-none" id="statusAlert">
-                <i class="bi bi-info-circle"></i>
-                <div class="flex-1" id="statusMessage"></div>
-            </div>
-
-            <!-- Informações Adicionais -->
-            <div class="card-custom p-3">
-                <div class="card-header bg-transparent border-bottom-0">
-                    <h5 class="card-title mb-0">Informações do Sistema</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row g-4">
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <span class="fw-medium d-block">Firmware ESP32:</span>
-                                <span class="text-muted">v2.1.0</span>
-                            </div>
-                            <div class="mb-3">
-                                <span class="fw-medium d-block">MAC Address:</span>
-                                <span class="text-muted">AA:BB:CC:DD:EE:FF</span>
-                            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <span class="fw-medium d-block">Firmware ESP32:</span>
+                            <span class="text-muted">v2.1.0</span>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="mb-3">
-                                <span class="fw-medium d-block">Modo de Operação:</span>
-                                <span class="text-muted">Station + AP</span>
-                            </div>
-                            <div class="mb-3">
-                                <span class="fw-medium d-block">Canal:</span>
-                                <span class="text-muted">Auto</span>
-                            </div>
+                        <div class="mb-3">
+                            <span class="fw-medium d-block">MAC Address:</span>
+                            <span class="text-muted">AA:BB:CC:DD:EE:FF</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="mb-3">
+                            <span class="fw-medium d-block">Modo de Operação:</span>
+                            <span class="text-muted">Station + AP (WiFiManager)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="fw-medium d-block">Canal:</span>
+                            <span class="text-muted">Auto</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
+    </div>
+</div>
 {% endblock %}
 
 {% block script %}
-    <script src="{% static 'js/networkconfig.js' %}"></script>
+<script src="{% static 'js/networkconfig.js' %}"></script>
 {% endblock %}
