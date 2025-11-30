@@ -12,3 +12,4 @@ class DeviceStatus(models.Model):
     status = models.CharField(max_length=50)
     ip = models.CharField(max_length=50, null=True, blank=True)
     signal = models.CharField(max_length=50, null=True, blank=True)
+    last_seen = models.DateTimeField(auto_now=True) 

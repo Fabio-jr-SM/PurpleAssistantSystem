@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiManager.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
@@ -7,16 +8,15 @@
 #include <AudioOutputI2S.h>
 #include <AudioGeneratorMP3.h>
 
-// =======================================
-// CONFIGURAÇÕES
-// =======================================
-const char* WIFI_SSID = "GABRIEL_2G";
-const char* WIFI_PASS = "Gabriip2@";
-
-// IP do Django (MUDE AQUI)
+// ===============================
+// CONFIG DJANGO
+// ===============================
+const char* DJANGO_STATUS_URL = "http://192.168.1.4:8000/networkconfig/status/update/";
 const char* DJANGO_LATEST_AUDIO = "http://192.168.1.4:8000/assistantapi/esp32/latest-audio/";
 
-// I2S PINOUT (MAX98357)
+// ===============================
+// I2S PINOUT
+// ===============================
 #define I2S_DOUT 25
 #define I2S_BCLK 27
 #define I2S_LRC  26
@@ -25,99 +25,137 @@ AudioGeneratorMP3 *mp3 = nullptr;
 AudioFileSourceHTTPStream *file = nullptr;
 AudioOutputI2S *out = nullptr;
 
-// Guarda o último áudio executado
 String ultimo_audio_url = "";
 
-
-// =======================================
-// Conectar WiFi
-// =======================================
-void conectarWifi() {
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  Serial.print("Conectando ao WiFi");
-
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-
-  Serial.println("\nWiFi conectado!");
-  Serial.print("IP: ");
-  Serial.println(WiFi.localIP());
-}
+unsigned long lastStatusSend = 0;
+const int statusInterval = 5000;
 
 
-// =======================================
-// Tocar Áudio via Streaming
-// =======================================
-void tocarAudio(String url) {
-  Serial.println("🎵 Reproduzindo áudio: " + url);
+// =======================================================
+// ENVIA STATUS DO ESP32 AO DJANGO
+// =======================================================
+void sendStatus(String status) {
 
-  if (mp3) { delete mp3; mp3 = nullptr; }
-  if (file) { delete file; file = nullptr; }
-  if (out) { delete out; out = nullptr; }
+    if (WiFi.status() != WL_CONNECTED) return;
 
-  file = new AudioFileSourceHTTPStream(url.c_str());
-  out = new AudioOutputI2S();
-  out->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
-  out->SetGain(0.8);
-
-  mp3 = new AudioGeneratorMP3();
-  mp3->begin(file, out);
-
-  while (mp3->isRunning()) {
-    if (!mp3->loop()) break;
-  }
-
-  Serial.println("🎵 Áudio finalizado.");
-}
-
-
-// =======================================
-// SETUP
-// =======================================
-void setup() {
-  Serial.begin(115200);
-  conectarWifi();
-}
-
-
-// =======================================
-// LOOP
-// =======================================
-void loop() {
-
-  if (WiFi.status() == WL_CONNECTED) {
-    
     HTTPClient http;
-    http.begin(DJANGO_LATEST_AUDIO);
+    http.begin(DJANGO_STATUS_URL);
+    http.addHeader("Content-Type", "application/json");
 
-    int code = http.GET();
-    if (code == 200) {
+    String payload = "{";
+    payload += "\"status\":\"" + status + "\",";
+    payload += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
+    payload += "\"signal\":\"" + String(WiFi.RSSI()) + "\"";
+    payload += "}";
 
-      String body = http.getString();
-      Serial.println("📥 Resposta Django: " + body);
+    Serial.println("📡 Enviando status ao Django:");
+    Serial.println(payload);
 
-      DynamicJsonDocument doc(1024);
-      auto err = deserializeJson(doc, body);
+    int code = http.POST(payload);
 
-      if (!err) {
-
-        String status = doc["status"].as<String>();
-
-        if (status == "ok") {
-          String audio_url = doc["audio_url"].as<String>();
-
-          if (audio_url.length() > 0 && audio_url != ultimo_audio_url) {
-            ultimo_audio_url = audio_url;
-            tocarAudio(audio_url);
-          }
-        }
-      }
-    }
+    Serial.println("Código: " + String(code));
+    Serial.println(http.getString());
 
     http.end();
-  }
+}
 
-  delay(2000);  // ESP busca novo áudio a cada 2 segundos
+
+// =======================================================
+// REPRODUZ ÁUDIO DO DJANGO
+// =======================================================
+void tocarAudio(String url) {
+    Serial.println("🎵 Tocando áudio: " + url);
+
+    if (mp3) delete mp3;
+    if (file) delete file;
+    if (out) delete out;
+
+    file = new AudioFileSourceHTTPStream(url.c_str());
+    out = new AudioOutputI2S();
+    out->SetPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
+    out->SetGain(0.8);
+
+    mp3 = new AudioGeneratorMP3();
+    mp3->begin(file, out);
+
+    while (mp3->isRunning()) {
+        if (!mp3->loop()) break;
+    }
+
+    Serial.println("🎵 Áudio finalizado!");
+}
+
+
+// =======================================================
+// SETUP
+// =======================================================
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+
+    Serial.println("===== WiFiManager Iniciando =====");
+
+    WiFi.mode(WIFI_STA);
+    WiFiManager wm;
+
+    // ⛔ NÃO use resetSettings aqui!
+    // wm.resetSettings();
+
+    if (!wm.autoConnect("ESP32_Config", "12345678")) {
+        Serial.println("❌ Falha ao conectar!");
+        ESP.restart();
+    }
+
+    Serial.println("✔ Conectado ao WiFi!");
+    Serial.println(WiFi.localIP());
+
+    sendStatus("online");
+}
+
+
+// =======================================================
+// LOOP
+// =======================================================
+void loop() {
+
+    // envia status a cada 5s
+    if (millis() - lastStatusSend > statusInterval) {
+        lastStatusSend = millis();
+
+        if (WiFi.status() == WL_CONNECTED)
+            sendStatus("online");
+        else
+            sendStatus("offline");
+    }
+
+    // busca áudio no Django
+    if (WiFi.status() == WL_CONNECTED) {
+
+        HTTPClient http;
+        http.begin(DJANGO_LATEST_AUDIO);
+
+        int code = http.GET();
+
+        if (code == 200) {
+            String body = http.getString();
+            Serial.println("📥 Resposta Django: " + body);
+
+            DynamicJsonDocument doc(1024);
+            if (!deserializeJson(doc, body)) {
+                
+                if (doc["status"] == "ok") {
+                    String audio_url = doc["audio_url"];
+
+                    if (audio_url != ultimo_audio_url) {
+                        ultimo_audio_url = audio_url;
+                        tocarAudio(audio_url);
+                    }
+                }
+            }
+        }
+
+        http.end();
+    }
+
+    delay(500);
 }
