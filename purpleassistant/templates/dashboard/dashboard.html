@@ -13,7 +13,7 @@
             <!-- Stats Cards -->
             <div class="row g-4 mb-5">
 
-                <!-- Status do Sistema -->
+                <!--
                 <div class="col-md-4">
                     <div class="card-custom card-success">
                         <div class="card-gradient-bg"></div>
@@ -33,6 +33,8 @@
                         </div>
                     </div>
                 </div>
+                
+                -->
 
                 <!-- Interações Hoje -->
                 <div class="col-md-4">
@@ -43,10 +45,10 @@
                                 <div>
                                     <p class="text-muted small fw-medium mb-1">Interações Hoje</p>
                                     <p class="h4 fw-bold d-flex align-items-center gap-2">
-                                        {{ context.interactions_today }}
+                                        {{ interactions_today }}
                                         <span class="badge badge-custom border border-primary text-primary">
                                             <i class="bi bi-graph-up-arrow me-1"></i>
-                                            {{ context.growth_percent }}%
+                                            {{ growth_percent }}%
                                         </span>
                                     </p>
                                 </div>
@@ -67,7 +69,7 @@
                                 <div>
                                     <p class="text-muted small fw-medium mb-1">ESP32</p>
                                     <p class="h4 fw-bold d-flex align-items-center gap-2" id="esp32Status">
-                                        {% if context.esp32_online %}
+                                        {% if esp32_online %}
                                             <i class="bi bi-wifi"></i>
                                             Online
                                         {% else %}
@@ -76,9 +78,6 @@
                                         {% endif %}
                                     </p>
                                 </div>
-                                <button class="btn btn-outline-secondary btn-sm" id="toggleESP32">
-                                    {% if context.esp32_online %}Desconectar{% else %}Conectar{% endif %}
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -146,15 +145,12 @@
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-end">
-                                    <button 
-                                        class="btn btn-primary-gradient" 
-                                        id="sendMessageBtn"
-                                        type="submit"
-                                    >
+                                    <button type="submit" class="btn btn-primary">
                                         <i class="bi bi-send me-2"></i>
                                         Enviar Pergunta
                                     </button>
                                 </div>
+
                             </div>
                         </form>
                         
@@ -217,8 +213,9 @@
                             </div>
                         </div>
 
-                        {% if last and last.input_type == "audio" %}
-                        <button class="btn btn-outline-success btn-sm" id="playAudioBtn">
+                        
+                        {% if audio_url %}
+                        <button class="btn btn-outline-success btn-sm" id="playAudioBtn" data-audio="{{ audio_url }}">
                             <i class="bi bi-play me-2"></i>
                             Reproduzir Áudio
                         </button>

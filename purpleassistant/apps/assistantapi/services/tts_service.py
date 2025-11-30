@@ -13,7 +13,7 @@ def generate_audio(text: str):
         media_path = Path(settings.MEDIA_ROOT)
         media_path.mkdir(parents=True, exist_ok=True)
 
-        # Caminho do arquivo
+        # Nome do arquivo
         filename = f"tts_{uuid.uuid4().hex}.wav"
         file_path = media_path / filename
 
@@ -32,7 +32,8 @@ def generate_audio(text: str):
             details=f"Arquivo: {file_path}"
         )
 
-        return str(file_path)
+        # Retorna a URL relativa, não o caminho absoluto
+        return f"{settings.MEDIA_URL}{filename}"
 
     except Exception as e:
         create_log(

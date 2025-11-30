@@ -12,7 +12,7 @@ def ask_chatgpt(prompt: str) -> str:
         response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
-            max_tokens=200
+            #max_tokens=1000
         )
         texto = response.choices[0].message["content"]
         logger.info("Resposta recebida com sucesso")

@@ -47,12 +47,12 @@ def update_status(request):
             }
         )
 
-        create_log(
+        '''create_log(
             type="info",
             source="ESP32",
             message="Status recebido do ESP32",
             details=f"IP: {data.get('ip')}, RSSI: {data.get('signal')}"
-        )
+        )'''
 
         return JsonResponse({"ok": True})
 
@@ -63,10 +63,16 @@ def update_status(request):
 # -------------------------------------------------------
 # Dashboard solicita status do ESP32
 # -------------------------------------------------------
+
 def get_status(request):
     st = DeviceStatus.objects.first()
 
     if not st:
+        create_log(
+            type="warning",
+            source="NetworkConfig",
+            message="Dashboard solicitou status, mas ESP32 não enviou nada ainda"
+        )
         return JsonResponse({"status": "unknown"})
 
     now = timezone.now()
@@ -76,6 +82,13 @@ def get_status(request):
         real_status = "online"
     else:
         real_status = "offline"
+
+    '''create_log(
+        type="info",
+        source="NetworkConfig",
+        message="Dashboard carregou status do ESP32",
+        details=f"Status calculado: {real_status}, IP: {st.ip}, Sinal: {st.signal}, Último report: {st.last_seen}"
+    )'''
 
     return JsonResponse({
         "status": real_status,

@@ -3,50 +3,55 @@ from django.contrib.auth.decorators import login_required
 import requests
 from apps.assistantapi.services.openai_client import ask_chatgpt
 from apps.history.models import InteractionHistory
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 from apps.reportscontent.utils import create_log
-
-
-# ============================
-# DASHBOARD
-# ============================
+from apps.networkconfig.models import DeviceStatus
+from django.utils import timezone
 
 @login_required(login_url="users:login_page")
 def dashboard(request):
-
     today = date.today()
     yesterday = today - timedelta(days=1)
 
-    # Interações de hoje
+    # Interações de hoje e ontem
     interactions_today = InteractionHistory.objects.filter(
         timestamp__date=today,
         user=request.user
     ).count()
-
-    # Crescimento percentual
-    yesterday_count = InteractionHistory.objects.filter(
+    
+    interactions_yesterday = InteractionHistory.objects.filter(
         timestamp__date=yesterday,
         user=request.user
     ).count()
 
-    if yesterday_count == 0:
-        growth_percent = 0
-    else:
-        growth_percent = ((interactions_today - yesterday_count) / yesterday_count) * 100
+    growth_percent = (
+        ((interactions_today - interactions_yesterday) / interactions_yesterday) * 100
+        if interactions_yesterday else 0
+    )
 
-    # Última interação do usuário
+    # Última interação
     last = InteractionHistory.objects.filter(user=request.user).order_by("-timestamp").first()
+    audio_url = last.audio_file.url if last and last.audio_file else None
 
-    # Contexto único e completo
+    # Status do ESP32 baseado no last_seen
+    esp32_status = DeviceStatus.objects.first()
+    esp32_online = False
+    if esp32_status and esp32_status.last_seen:
+        now = timezone.now()
+        # considera online se reportou nos últimos 10 segundos
+        if (now - esp32_status.last_seen).total_seconds() <= 10:
+            esp32_online = True
+
     context = {
-        "system_status": "Operacional",
         "interactions_today": interactions_today,
         "growth_percent": round(growth_percent, 1),
-        "esp32_online": True,
         "last": last,
+        "esp32_online": esp32_online,
+        'audio_url':audio_url
     }
 
     return render(request, "dashboard/dashboard.html", context)
+
 
 
 
@@ -63,11 +68,14 @@ def chat_page(request):
         try:
             # Chama a API interna
             url = request.build_absolute_uri("/assistantapi/ask/")
-            res = requests.post(url, json={"question": pergunta}, timeout=8).json()
+            res = requests.post(url, json={"question": pergunta}, timeout=60).json()
 
             resposta = res.get("answer", "Erro")
             audio_url = res.get("audio_url")
 
+            # extrai apenas o caminho relativo se precisar do FileField
+            relative_audio_path = audio_url.replace(request.build_absolute_uri('/media/'), '')
+            print(relative_audio_path)
             # Salva histórico
             InteractionHistory.objects.create(
                 user=request.user,
@@ -77,7 +85,8 @@ def chat_page(request):
                 status="success",
                 duration=0,
                 device="Dashboard",
-                category="Geral"
+                category="Geral",
+                audio_file=relative_audio_path if audio_url else None
             )
 
             create_log(
@@ -104,6 +113,7 @@ def chat_page(request):
                 user=request.user,
                 question=pergunta,
                 response="Erro ao processar mensagem.",
+                audio_file=audio_url,
                 input_type="text",
                 status="error",
                 duration=0,
