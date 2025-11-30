@@ -47,13 +47,6 @@ def update_status(request):
             }
         )
 
-        '''create_log(
-            type="info",
-            source="ESP32",
-            message="Status recebido do ESP32",
-            details=f"IP: {data.get('ip')}, RSSI: {data.get('signal')}"
-        )'''
-
         return JsonResponse({"ok": True})
 
     return JsonResponse({"error": "invalid method"}, status=400)
