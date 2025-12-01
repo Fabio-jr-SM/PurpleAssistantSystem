@@ -1,5 +1,71 @@
 /* sidebar.css - AJUSTADO COM VARIÁVEIS GLOBAIS */
 
+/* sidebar.css - ADICIONAR ESTAS REGRAS */
+
+/* Estado colapsado */
+.sidebar.collapsed {
+    width: 4rem !important;
+}
+
+.sidebar.collapsed .logo-text,
+.sidebar.collapsed .section-title,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-badge,
+.sidebar.collapsed .nav-arrow,
+.sidebar.collapsed .status-text,
+.sidebar.collapsed .status-label {
+    display: none !important;
+}
+
+.sidebar.collapsed .sidebar-header {
+    padding: 1rem 0.5rem;
+    justify-content: center;
+}
+
+.sidebar.collapsed .logo-container {
+    justify-content: center;
+}
+
+.sidebar.collapsed .nav-button {
+    padding: 0.75rem 0.5rem;
+    justify-content: center;
+}
+
+.sidebar.collapsed .nav-icon {
+    margin-right: 0;
+}
+
+.sidebar.collapsed .sidebar-footer {
+    padding: 1rem 0.5rem;
+}
+
+.sidebar.collapsed .status-card {
+    padding: 0.5rem;
+}
+
+.sidebar.collapsed .status-indicator {
+    justify-content: center;
+}
+
+/* Ajuste do conteúdo principal quando sidebar está colapsado */
+.sidebar:not(.collapsed) + .main-content {
+    margin-left: 260px;
+}
+
+.sidebar.collapsed + .main-content {
+    margin-left: 4rem;
+}
+
+/* Transições suaves */
+.sidebar {
+    transition: all 0.3s ease;
+}
+
+.main-content {
+    transition: margin-left 0.3s ease;
+}
+
+
 .main-container {
     display: flex;
     min-height: 100vh;

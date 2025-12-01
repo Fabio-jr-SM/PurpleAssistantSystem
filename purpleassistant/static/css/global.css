@@ -7,21 +7,21 @@
         --danger: #ef4444;
         --warning: #f59e0b;
         --muted: #6b7280;
-        
+
         /* Cores gradientes */
         --purple: #8b5cf6;
         --pink: #ec4899;
-        
+
         /* Tons de roxo para gradientes */
         --purple-400: #c084fc;
         --purple-500: #a855f7;
         --purple-600: #9333ea;
-        
+
         /* Tons de rosa para gradientes */
         --pink-400: #f472b6;
         --pink-500: #ec4899;
         --pink-600: #db2777;
-        
+
         /* Escala de cinza */
         --gray-300: #d1d5db;
         --gray-400: #9ca3af;
@@ -29,13 +29,13 @@
         --gray-700: #374151;
         --gray-800: #1f2937;
         --gray-900: #111827;
-        
+
         /* Cores de fundo e borda */
         --background: #ffffff;
         --border: #e5e7eb;
         --card-bg: rgba(255, 255, 255, 0.8);
         --text-color: #1f2937;
-        
+
         /* Sidebar */
         --sidebar-bg: #f8fafc;
         --sidebar-foreground: #1f2937;
@@ -73,7 +73,8 @@
         --green: #34d399;
         --indigo: #818cf8;
 
-        --background: #111827; /* ou #111827 se preferir */
+        --background: #111827;
+        /* ou #111827 se preferir */
         --card-bg: #1a1f29;
         --text-color: #f3f4f6;
     }
@@ -115,10 +116,13 @@
 
     /* Animações globais */
     @keyframes pulse {
-        0%, 100% {
+
+        0%,
+        100% {
             opacity: 1;
             transform: scale(1);
         }
+
         50% {
             opacity: 0.8;
             transform: scale(1.05);
@@ -130,6 +134,7 @@
             opacity: 0;
             transform: translateY(10px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -140,21 +145,51 @@
         from {
             transform: rotate(0deg);
         }
+
         to {
             transform: rotate(360deg);
         }
     }
 
     @keyframes gradient-x {
-        0%, 100% {
+
+        0%,
+        100% {
             background-position: 0% 50%;
         }
+
         50% {
             background-position: 100% 50%;
         }
     }
 
-    .main-content{
-        margin-left: 260px; /* mesmo valor do width do sidebar */
-        padding: 20px;  
+    .main-content {
+        margin-left: 260px;
+        /* mesmo valor do width do sidebar */
+        padding: 20px;
     }
+
+
+    /* global.css - ATUALIZAR ESTAS REGRAS */
+
+.main-content {
+    margin-left: 260px; /* mesmo valor do width do sidebar */
+    padding: 20px;
+    transition: margin-left 0.3s ease;
+}
+
+/* Quando sidebar está colapsado */
+.sidebar.collapsed + .main-content {
+    margin-left: 4rem;
+}
+
+/* Responsividade */
+@media (max-width: 767px) {
+    .main-content {
+        margin-left: 0 !important;
+    }
+    
+    .sidebar:not(.collapsed) + .main-content {
+        margin-left: 0;
+    }
+}
