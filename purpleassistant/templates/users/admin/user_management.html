@@ -8,17 +8,18 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4">
+<div class="container-fluid">
+
     <!-- Estatísticas -->
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-2">
         <div class="col-12 col-sm-6 col-lg-3">
             <div class="card stat-card border-l-success h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <p class="text-muted small mb-1">Usuários Ativos</p>
-                            <h3 class="mb-0" id="active-users-count">3</h3>
-                            <p class="text-muted small mb-0">de <span id="total-users-count">4</span> total</p>
+                            <h3 class="mb-0">{{ active_users }}</h3>
+                            <p class="text-muted small mb-0">de <span>{{ total_users }}</span> total</p>
                         </div>
                         <div class="icon-circle bg-success-light">
                             <i class="bi bi-person-check text-success fs-4"></i>
@@ -27,13 +28,14 @@
                 </div>
             </div>
         </div>
+
         <div class="col-12 col-sm-6 col-lg-3">
             <div class="card stat-card border-l-primary h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <p class="text-muted small mb-1">Administradores</p>
-                            <h3 class="mb-0" id="admin-users-count">1</h3>
+                            <h3 class="mb-0">{{ admin_users }}</h3>
                             <p class="text-muted small mb-0">com acesso total</p>
                         </div>
                         <div class="icon-circle bg-primary-light">
@@ -43,423 +45,336 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card stat-card border-l-success h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted small mb-1">Dispositivos Online</p>
-                            <h3 class="mb-0" id="online-devices-count">2</h3>
-                            <p class="text-muted small mb-0">de <span id="total-devices-count">3</span> total</p>
-                        </div>
-                        <div class="icon-circle bg-success-light">
-                            <i class="bi bi-activity text-success fs-4"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card stat-card border-l-blue h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted small mb-1">Interações Hoje</p>
-                            <h3 class="mb-0">1247</h3>
-                            <p class="text-success small mb-0">
-                                <i class="bi bi-graph-up-arrow"></i> +12% vs ontem
-                            </p>
-                        </div>
-                        <div class="icon-circle bg-blue-light">
-                            <i class="bi bi-database text-blue fs-4"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- Alerta de Segurança -->
+    <!-- Alerta -->
     <div class="alert alert-warning-custom alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2"></i>
         <div>
-            <strong>Importante:</strong> Esta é uma área administrativa. Tenha cuidado ao fazer 
-            alterações que podem afetar o funcionamento do sistema e a segurança dos dados.
+            <strong>Importante:</strong> Esta é uma área administrativa. Tenha cuidado ao alterar dados do sistema.
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <!-- Abas de Administração -->
-    <ul class="nav nav-tabs" id="adminTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">
+    <!-- Aba -->
+    <ul class="nav nav-tabs" id="adminTabs">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#users">
                 <i class="bi bi-people me-2"></i>Usuários
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="devices-tab" data-bs-toggle="tab" data-bs-target="#devices" type="button" role="tab">
-                <i class="bi bi-wifi me-2"></i>Dispositivos
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="permissions-tab" data-bs-toggle="tab" data-bs-target="#permissions" type="button" role="tab">
-                <i class="bi bi-shield-check me-2"></i>Permissões
             </button>
         </li>
     </ul>
 
-    <div class="tab-content" id="adminTabsContent">
-        <!-- Gerenciamento de Usuários -->
-        <div class="tab-pane fade show active" id="users" role="tabpanel">
-            <div class="card mt-3">
-                <div class="card-header bg-white">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
-                        <div class="mb-3 mb-md-0">
-                            <h5 class="card-title mb-1">
-                                <i class="bi bi-people text-primary me-2"></i>Gerenciamento de Usuários
-                            </h5>
-                            <p class="card-text text-muted small mb-0">
-                                Adicione, edite ou remova usuários e gerencie permissões de acesso
-                            </p>
-                        </div>
-                        <button class="btn btn-primary" onclick="openUserModal()" id="new-user-btn-desktop">
-                            <i class="bi bi-plus-circle me-2"></i>Novo Usuário
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <!-- Filtros e Busca -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-12 col-lg-6">
-                            <div class="search-box">
-                                <i class="bi bi-search search-icon"></i>
-                                <input type="text" class="form-control ps-5" id="search-users" 
-                                       placeholder="Buscar por nome ou email...">
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-6 col-lg-3">
-                            <select class="form-select" id="filter-role">
-                                <option value="all">Todas as funções</option>
-                                <option value="admin">Administrador</option>
-                                <option value="user">Usuário</option>
-                            </select>
-                        </div>
-                        <div class="col-12 col-sm-6 col-lg-3">
-                            <select class="form-select" id="filter-status">
-                                <option value="all">Todos os status</option>
-                                <option value="active">Ativos</option>
-                                <option value="inactive">Inativos</option>
-                            </select>
-                        </div>
-                    </div>
 
-                    <!-- Botão Novo Usuário Mobile -->
-                    <div class="d-block d-md-none mb-3">
-                        <button class="btn btn-primary w-100" onclick="openUserModal()">
-                            <i class="bi bi-plus-circle me-2"></i>Novo Usuário
-                        </button>
-                    </div>
-
-                    <!-- Tabela de Usuários - Desktop -->
-                    <div class="table-responsive desktop-table">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Nome</th>
-                                    <th>Email</th>
-                                    <th>Função</th>
-                                    <th>Departamento</th>
-                                    <th>Status</th>
-                                    <th>Último Login</th>
-                                    <th class="text-end">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="users-table-body">
-                                <!-- Usuários serão inseridos aqui via JavaScript -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Cards de Usuários - Mobile -->
-                    <div class="mobile-view" id="users-mobile-view">
-                        <!-- Usuários serão inseridos aqui via JavaScript -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Gerenciamento de Dispositivos -->
-        <div class="tab-pane fade" id="devices" role="tabpanel">
-            <div class="card mt-3">
-                <div class="card-header bg-white">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
-                        <div class="mb-3 mb-md-0">
-                            <h5 class="card-title mb-1">
-                                <i class="bi bi-wifi text-primary me-2"></i>Gerenciamento de Dispositivos ESP32
-                            </h5>
-                            <p class="card-text text-muted small mb-0">
-                                Cadastre, monitore e gerencie dispositivos ESP32 conectados ao sistema
-                            </p>
-                        </div>
-                        <button class="btn btn-primary" onclick="openDeviceModal()" id="new-device-btn-desktop">
-                            <i class="bi bi-plus-circle me-2"></i>Novo Dispositivo
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <!-- Busca -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-12 col-lg-8">
-                            <div class="search-box">
-                                <i class="bi bi-search search-icon"></i>
-                                <input type="text" class="form-control ps-5" id="search-devices" 
-                                       placeholder="Buscar por nome, IP ou MAC...">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Botão Novo Dispositivo Mobile -->
-                    <div class="d-block d-md-none mb-3">
-                        <button class="btn btn-primary w-100" onclick="openDeviceModal()">
-                            <i class="bi bi-plus-circle me-2"></i>Novo Dispositivo
-                        </button>
-                    </div>
-
-                    <!-- Tabela de Dispositivos - Desktop -->
-                    <div class="table-responsive desktop-table">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Nome</th>
-                                    <th>Endereço IP</th>
-                                    <th>MAC Address</th>
-                                    <th>Localização</th>
-                                    <th>Status</th>
-                                    <th>Firmware</th>
-                                    <th class="text-end">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="devices-table-body">
-                                <!-- Dispositivos serão inseridos aqui via JavaScript -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Cards de Dispositivos - Mobile -->
-                    <div class="mobile-view" id="devices-mobile-view">
-                        <!-- Dispositivos serão inseridos aqui via JavaScript -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Gerenciamento de Permissões -->
-        <div class="tab-pane fade" id="permissions" role="tabpanel">
-            <div class="card mt-3">
-                <div class="card-header bg-white">
+    <!-- Conteúdo da aba -->
+    <div class="tab-pane fade show active" id="users">
+        <div class="card mt-3">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <div>
                     <h5 class="card-title mb-1">
-                        <i class="bi bi-shield-check text-primary me-2"></i>Gerenciamento de Permissões
+                        <i class="bi bi-people text-primary me-2"></i>Gerenciamento de Usuários
                     </h5>
-                    <p class="card-text text-muted small mb-0">
-                        Configure permissões de acesso para diferentes funções no sistema
+                    <p class="text-muted small mb-0">
+                        Adicione, edite ou remova usuários
                     </p>
                 </div>
-                <div class="card-body">
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle me-2"></i>
-                        Esta seção permite configurar permissões detalhadas para cada função do sistema.
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-md-6 mb-4">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h6 class="mb-0">Administrador</h6>
-                                </div>
-                                <div class="card-body">
-                                    <ul class="list-group list-group-flush">
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Gerenciar Usuários
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Gerenciar Dispositivos
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Configurar Permissões
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Acessar Relatórios
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 mb-4">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h6 class="mb-0">Usuário</h6>
-                                </div>
-                                <div class="card-body">
-                                    <ul class="list-group list-group-flush">
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Visualizar Dispositivos
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Controlar Dispositivos
-                                            <i class="bi bi-check-circle-fill text-success"></i>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Gerenciar Usuários
-                                            <i class="bi bi-x-circle-fill text-danger"></i>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Configurar Sistema
-                                            <i class="bi bi-x-circle-fill text-danger"></i>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#userModal">
+                    <i class="bi bi-plus-circle me-2"></i>Novo Usuário
+                </button>
+            </div>
+
+            <div class="card-body">
+
+                <!-- Tabela Desktop -->
+                <div class="table-responsive desktop-table">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Função</th>
+                                <th>Departamento</th>
+                                <th>Status</th>
+                                <th>Último Login</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>{{ u.get_full_name }}</td>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.profile.get_role_display }}</td>
+                                <td>{{ u.profile.department }}</td>
+
+                                <td>
+                                    <form method="POST" action="{% url 'users:user_toggle_status' u.id %}">
+                                        {% csrf_token %}
+
+                                        <div class="p-2 rounded d-flex align-items-center gap-3"
+                                            style="background: #f3f4f6;">  <!-- cor de fundo suave -->
+
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    name="is_active"
+                                                    onchange="this.form.submit()"
+                                                    {% if u.is_active %}checked{% endif %}>
+                                            </div>
+
+                                            {% if u.is_active %}
+                                                <span class="text-success fw-semibold">Ativo</span>
+                                            {% else %}
+                                                <span class="text-danger fw-semibold">Inativo</span>
+                                            {% endif %}
+
+                                        </div>
+
+                                    </form>
+                                </td>
+
+
+
+
+                                <td>{{ u.last_login|default:"Nunca" }}</td>
+
+                                <td class="text-end">
+                                    <!-- Botão Editar -->
+                                    <button 
+                                        class="btn btn-warning btn-sm" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editUserModal{{ u.id }}">
+                                        Editar
+                                    </button>
+                                    
+                                    <!-- Modal Editar Usuário -->
+                                    <div class="modal fade" id="editUserModal{{ u.id }}">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+
+                                                <form method="POST" action="{% url 'users:user_edit' u.id %}">
+                                                    {% csrf_token %}
+
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Editar Usuário - {{ u.get_full_name }}</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+
+                                                    <div class="modal-body">
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Nome Completo *</label>
+                                                            <input type="text" class="form-control" name="name"
+                                                                value="{{ u.get_full_name }}" required>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Email *</label>
+                                                            <input type="email" class="form-control" name="email"
+                                                                value="{{ u.email }}" required>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Função</label>
+                                                            <select class="form-select" name="role">
+                                                                <option value="user" {% if u.profile.role == "user" %}selected{% endif %}>Usuário</option>
+                                                                <option value="admin" {% if u.profile.role == "admin" %}selected{% endif %}>Administrador</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Departamento</label>
+                                                            <input type="text" class="form-control" name="department"
+                                                                value="{{ u.profile.department }}">
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Senha (opcional)</label>
+                                                            <input type="password" class="form-control" name="password">
+                                                            <small class="text-muted">Deixe vazio para não alterar</small>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Status</label>
+                                                            <select class="form-select" name="status">
+                                                                <option value="active" {% if u.is_active %}selected{% endif %}>Ativo</option>
+                                                                <option value="inactive" {% if not u.is_active %}selected{% endif %}>Inativo</option>
+                                                            </select>
+                                                        </div>
+
+                                                    </div>
+
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                                                    </div>
+                                                </form>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+
+                                    <button class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal"
+                                            onclick="document.getElementById('deleteUserId').value='{{ u.id }}'">
+                                        Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
                 </div>
+
+
+                <!-- Cards Mobile -->
+                <div class="mobile-view">
+                    {% for u in users %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+
+                            <h5 class="card-title">{{ u.get_full_name }}</h5>
+                            <p class="text-muted mb-1">{{ u.email }}</p>
+
+                            <p class="mb-1"><strong>Função:</strong> {{ u.profile.get_role_display }}</p>
+                            <p class="mb-1"><strong>Departamento:</strong> {{ u.profile.department }}</p>
+
+                            <p class="mb-1"><strong>Status:</strong>
+                                {% if u.profile.status == "active" %}
+                                    <span class="badge bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inativo</span>
+                                {% endif %}
+                            </p>
+
+                            <p class="mb-1"><strong>Último Login:</strong> {{ u.last_login|default:"Nunca" }}</p>
+
+                            <div class="mt-3 d-flex justify-content-end">
+
+                                <a href="#" class="btn btn-warning btn-sm me-2">Editar</a>
+
+                                <button class="btn btn-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal"
+                                        onclick="document.getElementById('deleteUserId').value='{{ u.id }}'">
+                                    Excluir
+                                </button>
+
+                            </div>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
             </div>
         </div>
     </div>
+
 </div>
 
-<!-- Modal Usuário -->
-<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+
+<!-- Modal Novo Usuário -->
+<div class="modal fade" id="userModal">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="userModalLabel">Novo Usuário</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="userForm">
+
+            <form method="POST" action="{% url 'users:user_create' %}" id="userForm">
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Novo Usuário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
                     <div class="mb-3">
-                        <label for="userName" class="form-label">Nome Completo *</label>
-                        <input type="text" class="form-control" id="userName" required>
+                        <label class="form-label">Nome Completo *</label>
+                        <input type="text" class="form-control" name="name" required>
                     </div>
+
                     <div class="mb-3">
-                        <label for="userEmail" class="form-label">Email *</label>
-                        <input type="email" class="form-control" id="userEmail" required>
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" required>
                     </div>
+
                     <div class="mb-3">
-                        <label for="userRole" class="form-label">Função</label>
-                        <select class="form-select" id="userRole">
-                            <option value="user">Usuário - Acesso Padrão</option>
-                            <option value="admin">Administrador - Acesso Total</option>
+                        <label class="form-label">Função</label>
+                        <select class="form-select" name="role">
+                            <option value="user">Usuário</option>
+                            <option value="admin">Administrador</option>
                         </select>
                     </div>
+
                     <div class="mb-3">
-                        <label for="userDepartment" class="form-label">Departamento</label>
-                        <input type="text" class="form-control" id="userDepartment">
+                        <label class="form-label">Departamento</label>
+                        <input type="text" class="form-control" name="department">
                     </div>
+
                     <div class="mb-3">
-                        <label for="userStatus" class="form-label">Status</label>
-                        <select class="form-select" id="userStatus">
+                        <label class="form-label">Senha</label>
+                        <input type="password" class="form-control" name="password">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status">
                             <option value="active">Ativo</option>
                             <option value="inactive">Inativo</option>
                         </select>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="saveUser()">Salvar</button>
-            </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+
         </div>
     </div>
 </div>
 
-<!-- Modal Dispositivo -->
-<div class="modal fade" id="deviceModal" tabindex="-1" aria-labelledby="deviceModalLabel" aria-hidden="true">
+
+<!-- Modal Exclusão -->
+<div class="modal fade" id="deleteModal">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="deviceModalLabel">Novo Dispositivo ESP32</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="deviceForm">
-                    <div class="mb-3">
-                        <label for="deviceName" class="form-label">Nome do Dispositivo *</label>
-                        <input type="text" class="form-control" id="deviceName" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="deviceMac" class="form-label">MAC Address *</label>
-                        <input type="text" class="form-control font-monospace" id="deviceMac" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="deviceIp" class="form-label">Endereço IP *</label>
-                        <input type="text" class="form-control font-monospace" id="deviceIp" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="deviceLocation" class="form-label">Localização</label>
-                        <input type="text" class="form-control" id="deviceLocation">
-                    </div>
-                    <div class="mb-3">
-                        <label for="deviceFirmware" class="form-label">Versão do Firmware</label>
-                        <input type="text" class="form-control" id="deviceFirmware" value="v2.1.0">
-                    </div>
-                    <div class="mb-3">
-                        <label for="deviceDescription" class="form-label">Descrição</label>
-                        <input type="text" class="form-control" id="deviceDescription">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="saveDevice()">Salvar</button>
-            </div>
+
+            <form method="POST" action="{% url 'users:user_delete' %}">
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Exclusão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    Tem certeza que deseja excluir este usuário? Esta ação é irreversível.
+                </div>
+
+                <input type="hidden" id="deleteUserId" name="user_id">
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Excluir</button>
+                </div>
+
+            </form>
+
         </div>
     </div>
 </div>
 
-<!-- Modal Confirmação Exclusão -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Excluir</button>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
 
+<!-- Modal Editar Usuario -->
 
-
-{% block script %}
-
-<script>
-    // Verificar se Bootstrap está carregado
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('DOM carregado - Bootstrap:', typeof bootstrap !== 'undefined');
-        
-        // Forçar renderização inicial após 100ms (garantir que tudo carregou)
-        setTimeout(function() {
-            if (typeof renderUsers === 'function') {
-                renderUsers();
-                renderDevices();
-                updateStats();
-            }
-        }, 100);
-    });
-</script>
-
-<script src="{% static 'js/user_management.js' %}"></script>
 {% endblock %}

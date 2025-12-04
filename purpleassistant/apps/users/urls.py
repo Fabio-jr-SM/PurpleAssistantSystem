@@ -9,4 +9,8 @@ urlpatterns = [
 
     #admin url
     path('user_management/',views.user_management,name='user_management'),
+    path('create/', views.user_create, name="user_create"),
+    path('delete/', views.user_delete, name="user_delete"),
+    path("toggle-status/<int:user_id>/", views.user_toggle_status, name="user_toggle_status"),
+    path("edit/<int:user_id>/", views.user_edit, name="user_edit"),
 ]
