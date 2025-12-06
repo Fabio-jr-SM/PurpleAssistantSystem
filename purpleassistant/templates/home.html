@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PurpleAssistant - Dashboard Inteligente</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    
+    <!-- Font Awesome (para mais ícones) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --secondary-color: #ec4899;
+            --dark-bg: #0f172a;
+            --darker-bg: #0a0f1e;
+            --light-bg: #f8fafc;
+            --text-light: #e2e8f0;
+            --text-dark: #1e293b;
+            --border-color: rgba(124, 58, 237, 0.2);
+        }
+        
+        [data-theme="light"] {
+            --bg-color: var(--light-bg);
+            --text-color: var(--text-dark);
+            --card-bg: #ffffff;
+            --border-color: rgba(124, 58, 237, 0.1);
+        }
+        
+        [data-theme="dark"] {
+            --bg-color: var(--dark-bg);
+            --text-color: var(--text-light);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --border-color: rgba(124, 58, 237, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(to right, rgba(79, 79, 79, 0.18) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(79, 79, 79, 0.18) 1px, transparent 1px);
+            background-size: 14px 24px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background-color: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+            padding: 0.75rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(to bottom right, #7c3aed, #a855f7, #ec4899);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.3);
+        }
+        
+        .brand-logo svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+        
+        .brand-highlight {
+            color: #c4b5fd;
+        }
+        
+        .nav-link {
+            color: #cbd5e1 !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+        }
+        
+        .nav-link:hover {
+            color: #a78bfa !important;
+        }
+        
+        .theme-toggle, .mobile-menu-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-toggle:hover, .mobile-menu-btn:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(to right, #7c3aed, #a855f7, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            background: linear-gradient(to right, #6d28d9, #9333ea, #db2777);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.4);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            padding-top: 120px;
+            padding-bottom: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg-effect {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: -2;
+        }
+        
+        .pulse-circle-1 {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom right, rgba(124, 58, 237, 0.2), transparent, transparent);
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: pulse 4s infinite;
+        }
+        
+        .pulse-circle-2 {
+            position: absolute;
+            bottom: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top left, rgba(124, 58, 237, 0.2), transparent, transparent);
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: pulse 4s infinite 1s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        .hero-grid-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(to right, rgba(79, 79, 79, 0.18) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(79, 79, 79, 0.18) 1px, transparent 1px);
+            background-size: 14px 24px;
+            mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, #000 70%, transparent 110%);
+            z-index: -1;
+        }
+        
+        .badge-custom {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            backdrop-filter: blur(10px);
+            color: #c4b5fd;
+            border-radius: 50px;
+            font-size: 0.875rem;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #7c3aed;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(to right, #a78bfa, #f472b6, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-description {
+            font-size: 1.125rem;
+            color: #94a3b8;
+            max-width: 500px;
+            margin-bottom: 2rem;
+        }
+        
+        .btn-secondary-custom {
+            background-color: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            color: white;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary-custom:hover {
+            background-color: rgba(30, 41, 59, 0.7);
+            color: white;
+        }
+        
+        .stats-card {
+            background-color: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #a78bfa;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stats-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        .dashboard-mockup {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .dashboard-mockup img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .dashboard-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top right, rgba(124, 58, 237, 0.2), rgba(236, 72, 153, 0.2));
+        }
+        
+        .floating-badge {
+            position: absolute;
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .online-badge {
+            top: 1rem;
+            right: 1rem;
+            animation: float-up 3s infinite;
+        }
+        
+        .django-badge {
+            bottom: 1rem;
+            left: 1rem;
+            animation: float-down 3s infinite 0.5s;
+        }
+        
+        @keyframes float-up {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes float-down {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+        
+        /* Sections */
+        .section-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+        
+        .feature-card {
+            background-color: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.2);
+        }
+        
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+        }
+        
+        .icon-purple {
+            background-color: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            color: #a78bfa;
+        }
+        
+        .icon-blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+        }
+        
+        .icon-green {
+            background-color: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+        
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-description {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        /* Profile Cards */
+        .profile-card {
+            background-color: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 2px solid;
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .profile-card-primary {
+            border-color: #7c3aed;
+            box-shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.2);
+        }
+        
+        .profile-card-secondary {
+            border-color: rgba(124, 58, 237, 0.2);
+        }
+        
+        .profile-badge {
+            position: absolute;
+            top: -0.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(to right, #7c3aed, #6d28d9);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.3);
+        }
+        
+        .profile-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .icon-gradient-purple {
+            background: linear-gradient(to bottom right, #7c3aed, #6d28d9);
+        }
+        
+        .icon-gradient-blue {
+            background: linear-gradient(to bottom right, #3b82f6, #1d4ed8);
+        }
+        
+        .feature-list-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .feature-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.125rem;
+        }
+        
+        .check-purple {
+            background-color: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+        
+        .check-blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Tech Cards */
+        .tech-card {
+            background-color: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 20px -5px rgba(124, 58, 237, 0.2);
+        }
+        
+        .tech-logo {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            color: #94a3b8;
+        }
+        
+        .tech-card:hover .tech-logo {
+            color: #a78bfa;
+        }
+        
+        .tech-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .tech-category {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        /* Architecture */
+        .architecture-card {
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .architecture-card-center {
+            background: linear-gradient(to bottom right, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+        }
+        
+        .flow-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+        }
+        
+        /* Documentation */
+        .docs-card {
+            background-color: rgba(248, 250, 252, 0.1);
+            border: 1px solid rgba(203, 213, 225, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .docs-card:hover {
+            box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.1);
+            border-color: #7c3aed;
+        }
+        
+        .docs-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .docs-icon-purple {
+            background-color: rgba(124, 58, 237, 0.1);
+            color: #7c3aed;
+        }
+        
+        .docs-icon-blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        
+        .docs-icon-green {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        
+        .github-card {
+            background: linear-gradient(to bottom right, #7c3aed, #3b82f6);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .github-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.4);
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(to bottom right, #7c3aed, #6d28d9, #3b82f6);
+            padding: 5rem 0;
+        }
+        
+        .cta-icon {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+        }
+        
+        .cta-title {
+            color: white;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+        
+        .cta-description {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+        }
+        
+        .btn-light-custom {
+            background-color: white;
+            color: #7c3aed;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-light-custom:hover {
+            background-color: #f1f5f9;
+            color: #6d28d9;
+        }
+        
+        .btn-outline-light-custom {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-light-custom:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(124, 58, 237, 0.2);
+            padding: 3rem 0;
+        }
+        
+        .footer-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        
+        .footer-link:hover {
+            color: #a78bfa;
+        }
+        
+        .footer-divider {
+            border-top: 1px solid rgba(124, 58, 237, 0.2);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2.25rem;
+            }
+            
+            .cta-title {
+                font-size: 2.25rem;
+            }
+        }
+        
+        /* Light Theme */
+        body[data-theme="light"] .navbar {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+        }
+        
+        body[data-theme="light"] .navbar-brand {
+            color: #1e293b;
+        }
+        
+        body[data-theme="light"] .nav-link {
+            color: #64748b !important;
+        }
+        
+        body[data-theme="light"] .nav-link:hover {
+            color: #7c3aed !important;
+        }
+        
+        body[data-theme="light"] .hero-description {
+            color: #64748b;
+        }
+        
+        body[data-theme="light"] .feature-card,
+        body[data-theme="light"] .profile-card,
+        body[data-theme="light"] .tech-card {
+            background-color: rgba(255, 255, 255, 0.7);
+            border-color: rgba(124, 58, 237, 0.1);
+        }
+        
+        body[data-theme="light"] .feature-description,
+        body[data-theme="light"] .tech-category {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" x2="12" y1="19" y2="22" />
+                    </svg>
+                </div>
+                Purple<span class="brand-highlight">Assistant</span>
+            </a>
+            
+            <button class="navbar-toggler mobile-menu-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="bi bi-list"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#inicio">Início</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#recursos">Recursos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tecnologias">Tecnologias</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#arquitetura">Arquitetura</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#documentacao">Documentação</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contato">Contato</a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center gap-2">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="bi bi-moon-fill d-none" id="darkIcon"></i>
+                        <i class="bi bi-sun-fill" id="lightIcon"></i>
+                    </button>
+                    <a href="{% url 'users:login_page' %}" class="btn btn-primary-custom">Acessar o Sistema</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="inicio">
+        <div class="hero-bg-effect">
+            <div class="pulse-circle-1"></div>
+            <div class="pulse-circle-2"></div>
+        </div>
+        <div class="hero-grid-bg"></div>
+        
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <div class="badge-custom mb-4">
+                        <div class="pulse-dot"></div>
+                        <span>Sistema Web Desenvolvido em Django</span>
+                    </div>
+                    
+                    <h1 class="hero-title">
+                        PurpleAssistant<br>
+                        <span class="gradient-text">Dashboard Inteligente</span><br>
+                        Construído com Django
+                    </h1>
+                    
+                    <p class="hero-description">
+                        Dashboard moderno e completo desenvolvido com Django framework.
+                        Gerencie usuários, monitore atividades e controle todos os aspectos
+                        do sistema com uma interface intuitiva e responsiva.
+                    </p>
+                    
+                    <div class="d-flex flex-column flex-sm-row gap-3 mb-5">
+                        <a href="{% url 'users:login_page' %}" class="btn btn-primary-custom d-flex align-items-center justify-content-center gap-2">
+                            Começar Agora <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <button class="btn btn-secondary-custom d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-play-circle"></i> Ver Demonstração
+                        </button>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <div class="stats-card">
+                                <div class="stats-value">100%</div>
+                                <div class="stats-label">Responsivo</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stats-card">
+                                <div class="stats-value">Django</div>
+                                <div class="stats-label">Full-Stack</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stats-card">
+                                <div class="stats-value">Admin</div>
+                                <div class="stats-label">Integrado</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="dashboard-mockup">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop" alt="Dashboard do PurpleAssistant">
+                        <div class="dashboard-overlay"></div>
+                        
+                        <div class="floating-badge online-badge">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle" style="width: 8px; height: 8px; background-color: #10b981;"></div>
+                                <span class="text-white">Sistema Online</span>
+                            </div>
+                        </div>
+                        
+                        <div class="floating-badge django-badge">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: rgba(124, 58, 237, 0.1); border: 1px solid rgba(124, 58, 237, 0.2);">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" style="width: 16px; height: 16px; color: #a78bfa;">
+                                        <rect x="7" y="3" width="3" height="18" rx="1" />
+                                        <rect x="14" y="7" width="3" height="14" rx="1" />
+                                    </svg>
+                                </div>
+                                <span class="text-white">Django Ativo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5" id="recursos">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Recursos Poderosos</h2>
+                <p class="section-subtitle">
+                    Uma plataforma completa que une o melhor da inteligência artificial,
+                    IoT e design moderno em um único sistema.
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-purple">
+                            <i class="bi bi-mic-fill fs-4"></i>
+                        </div>
+                        <h3 class="feature-title">Entrada de Áudio</h3>
+                        <p class="feature-description">
+                            Gravação pelo navegador para enviar perguntas ao ChatGPT.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-blue">
+                            <i class="bi bi-activity fs-4"></i>
+                        </div>
+                        <h3 class="feature-title">Processamento em Tempo Real</h3>
+                        <p class="feature-description">
+                            Mostra todas as etapas da geração da resposta.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-green">
+                            <i class="bi bi-plug-fill fs-4"></i>
+                        </div>
+                        <h3 class="feature-title">Gestão IoT</h3>
+                        <p class="feature-description">
+                            Gerenciamento de dispositivos ESP32, status e rede Wi-Fi.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-purple">
+                            <i class="bi bi-shield-lock-fill fs-4"></i>
+                        </div>
+                        <h3 class="feature-title">Autenticação Avançada</h3>
+                        <p class="feature-description">
+                            Perfis de usuário e administrador, rotas protegidas.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-blue">
+                            <i class="bi bi-phone-fill fs-4"></i>
+                        </div>
+                        <h3 class="feature-title">Responsivo</h3>
+                        <p class="feature-description">
+                            Totalmente adaptado para qualquer dispositivo.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon icon-purple">
+                            <i class="bi bi-moon-stars-fill fs-4"></i>
+                        </div>
+                        <h3 class="feature-title">Dark/Light Mode</h3>
+                        <p class="feature-description">
+                            Alternância automática e manual.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profiles Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Perfis de Usuário</h2>
+                <p class="section-subtitle">
+                    Dois perfis completos com controle de acesso baseado em contexto React
+                    e proteção de rotas.
+                </p>
+            </div>
+            
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-6">
+                    <div class="profile-card profile-card-primary">
+                        <div class="profile-badge">Recomendado</div>
+                        <div class="profile-icon icon-gradient-purple">
+                            <i class="bi bi-crown-fill fs-4 text-white"></i>
+                        </div>
+                        <h3 class="feature-title mb-3">Administrador</h3>
+                        <p class="feature-description mb-4">Acesso total ao sistema</p>
+                        
+                        <div class="mb-4">
+                            <div class="feature-list-item">
+                                <div class="feature-check check-purple">
+                                    <i class="bi bi-check" style="color: #a78bfa; font-size: 12px;"></i>
+                                </div>
+                                <span>Acesso total</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-purple">
+                                    <i class="bi bi-check" style="color: #a78bfa; font-size: 12px;"></i>
+                                </div>
+                                <span>Configurar ESP32</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-purple">
+                                    <i class="bi bi-check" style="color: #a78bfa; font-size: 12px;"></i>
+                                </div>
+                                <span>Gerenciar usuários</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-purple">
+                                    <i class="bi bi-check" style="color: #a78bfa; font-size: 12px;"></i>
+                                </div>
+                                <span>Relatórios avançados</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-purple">
+                                    <i class="bi bi-check" style="color: #a78bfa; font-size: 12px;"></i>
+                                </div>
+                                <span>Logs detalhados</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-purple">
+                                    <i class="bi bi-check" style="color: #a78bfa; font-size: 12px;"></i>
+                                </div>
+                                <span>Configurações do sistema</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary-custom w-100">Começar com Administrador</button>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="profile-card profile-card-secondary">
+                        <div class="profile-icon icon-gradient-blue">
+                            <i class="bi bi-person-fill fs-4 text-white"></i>
+                        </div>
+                        <h3 class="feature-title mb-3">Usuário</h3>
+                        <p class="feature-description mb-4">Acesso padrão ao sistema</p>
+                        
+                        <div class="mb-4">
+                            <div class="feature-list-item">
+                                <div class="feature-check check-blue">
+                                    <i class="bi bi-check" style="color: #60a5fa; font-size: 12px;"></i>
+                                </div>
+                                <span>Dashboard do ChatGPT</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-blue">
+                                    <i class="bi bi-check" style="color: #60a5fa; font-size: 12px;"></i>
+                                </div>
+                                <span>Histórico de interações</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-blue">
+                                    <i class="bi bi-check" style="color: #60a5fa; font-size: 12px;"></i>
+                                </div>
+                                <span>Relatórios</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-blue">
+                                    <i class="bi bi-check" style="color: #60a5fa; font-size: 12px;"></i>
+                                </div>
+                                <span>Perfil próprio</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-blue">
+                                    <i class="bi bi-check" style="color: #60a5fa; font-size: 12px;"></i>
+                                </div>
+                                <span>Gravação de áudio</span>
+                            </div>
+                            <div class="feature-list-item">
+                                <div class="feature-check check-blue">
+                                    <i class="bi bi-check" style="color: #60a5fa; font-size: 12px;"></i>
+                                </div>
+                                <span>Visualização de status</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-secondary-custom w-100">Começar com Usuário</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technologies Section -->
+    <section class="py-5" id="tecnologias">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Tecnologias Utilizadas</h2>
+                <p class="section-subtitle">
+                    Desenvolvido com Django e tecnologias sólidas para um sistema robusto e escalável.
+                </p>
+            </div>
+            
+            <div class="row g-3">
+                <!-- Tecnologias serão adicionadas via JavaScript -->
+            </div>
+            
+            <div class="text-center mt-5">
+                <div class="badge-custom fs-6">
+                    <span>Stack Django Full-Stack: Backend + Frontend + Database</span>
+                </div>
+            </div>
+            
+            <div class="row g-4 mt-4">
+                <div class="col-md-4">
+                    <div class="stats-card text-center">
+                        <div class="fs-1 mb-3">🔒</div>
+                        <h4 class="feature-title mb-3">Segurança</h4>
+                        <p class="feature-description">
+                            Proteção contra SQL injection, XSS, CSRF e clickjacking
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-card text-center">
+                        <div class="fs-1 mb-3">⚡</div>
+                        <h4 class="feature-title mb-3">Rapidez</h4>
+                        <p class="feature-description">
+                            ORM otimizado, cache integrado e processamento eficiente
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-card text-center">
+                        <div class="fs-1 mb-3">📈</div>
+                        <h4 class="feature-title mb-3">Escalável</h4>
+                        <p class="feature-description">
+                            Arquitetura preparada para crescimento e alta demanda
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="py-5" id="arquitetura">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Arquitetura do Sistema</h2>
+                <p class="section-subtitle">
+                    Uma arquitetura Django robusta e monolítica que integra frontend e backend
+                    em uma solução completa e eficiente.
+                </p>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="architecture-card mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="feature-icon icon-purple me-3">
+                                <i class="bi bi-globe fs-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="feature-title mb-0">Interface Web</h3>
+                                <p class="feature-description mb-0">Django Templates + Static Files</p>
+                            </div>
+                        </div>
+                        <p class="feature-description mb-0">
+                            Interface responsiva com HTML, CSS e JavaScript
+                        </p>
+                    </div>
+                    
+                    <div class="text-center my-4">
+                        <i class="bi bi-arrow-down text-purple fs-4"></i>
+                    </div>
+                    
+                    <div class="architecture-card architecture-card-center mb-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="profile-icon icon-gradient-purple me-3">
+                                <i class="bi bi-cloud-arrow-up-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="feature-title mb-0">Django Application</h3>
+                                <p class="text-purple mb-0">Framework Full-Stack</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <div class="stats-card text-center py-2">
+                                    <i class="bi bi-server text-purple fs-5 mb-2"></i>
+                                    <p class="feature-description mb-0">Views & URLs</p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stats-card text-center py-2">
+                                    <i class="bi bi-database text-purple fs-5 mb-2"></i>
+                                    <p class="feature-description mb-0">Models (ORM)</p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stats-card text-center py-2">
+                                    <i class="bi bi-shield-lock text-purple fs-5 mb-2"></i>
+                                    <p class="feature-description mb-0">Auth & Admin</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p class="feature-description mb-0">
+                            Lógica de negócios, autenticação, ORM, templates, e administração
+                        </p>
+                    </div>
+                    
+                    <div class="text-center my-4">
+                        <i class="bi bi-arrow-down text-purple fs-4"></i>
+                    </div>
+                    
+                    <div class="architecture-card">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="feature-icon icon-blue me-3">
+                                <i class="bi bi-database fs-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="feature-title mb-0">Banco de Dados</h3>
+                                <p class="feature-description mb-0">SQLite / PostgreSQL</p>
+                            </div>
+                        </div>
+                        <p class="feature-description mb-0">
+                            Armazenamento persistente de usuários, configurações e histórico
+                        </p>
+                    </div>
+                    
+                    <div class="architecture-card mt-5">
+                        <h3 class="feature-title text-center mb-4">
+                            <i class="bi bi-lightning-charge text-purple me-2"></i>
+                            Fluxo de Dados
+                        </h3>
+                        
+                        <div class="row text-center">
+                            <div class="col-md-4 mb-3">
+                                <div class="flow-number">1</div>
+                                <p class="feature-description">
+                                    Usuário acessa a interface web do Django
+                                </p>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="flow-number">2</div>
+                                <p class="feature-description">
+                                    Django processa requisições e consulta o banco de dados
+                                </p>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="flow-number">3</div>
+                                <p class="feature-description">
+                                    Resposta renderizada e exibida para o usuário
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documentation Section -->
+    <section class="py-5 bg-white" id="documentacao" data-theme-section="light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title text-dark">Documentação Completa</h2>
+                <p class="text-muted max-w-2xl mx-auto">
+                    Tudo o que você precisa para começar a desenvolver e integrar
+                    com o PurpleAssistant.
+                </p>
+            </div>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-4">
+                    <div class="docs-card">
+                        <div class="docs-icon docs-icon-purple">
+                            <i class="bi bi-journal-bookmark-fill fs-4"></i>
+                        </div>
+                        <h3 class="text-dark mb-3">Arquitetura</h3>
+                        <p class="text-muted mb-0">
+                            Entenda como o sistema foi estruturado
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="docs-card">
+                        <div class="docs-icon docs-icon-blue">
+                            <i class="bi bi-code-square fs-4"></i>
+                        </div>
+                        <h3 class="text-dark mb-3">Componentes</h3>
+                        <p class="text-muted mb-0">
+                            Documentação de todos os componentes React
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="docs-card">
+                        <div class="docs-icon docs-icon-green">
+                            <i class="bi bi-file-text fs-4"></i>
+                        </div>
+                        <h3 class="text-dark mb-3">API</h3>
+                        <p class="text-muted mb-0">
+                            Referência completa da API REST
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="docs-card">
+                        <div class="docs-icon docs-icon-purple">
+                            <i class="bi bi-gear-fill fs-4"></i>
+                        </div>
+                        <h3 class="text-dark mb-3">Setup</h3>
+                        <p class="text-muted mb-0">
+                            Guia de instalação e configuração
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="docs-card">
+                        <div class="docs-icon docs-icon-blue">
+                            <i class="bi bi-flask fs-4"></i>
+                        </div>
+                        <h3 class="text-dark mb-3">Testes</h3>
+                        <p class="text-muted mb-0">
+                            Como executar e escrever testes
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4">
+                    <div class="github-card">
+                        <div class="docs-icon bg-white/20 me-3 d-inline-flex">
+                            <i class="bi bi-github fs-4 text-white"></i>
+                        </div>
+                        <h3 class="text-white mb-3">Código Aberto</h3>
+                        <p class="text-white/90 mb-0">
+                            Acesse o código-fonte completo no GitHub
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <a href="#docs" class="btn btn-primary-custom d-inline-flex align-items-center gap-2">
+                    Acessar Documentação <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="contato">
+        <div class="container">
+            <div class="text-center">
+                <div class="cta-icon mb-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 40px; height: 40px; color: white;">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" x2="12" y1="19" y2="22" />
+                    </svg>
+                </div>
+                
+                <h2 class="cta-title mb-4">
+                    Pronto para testar o PurpleAssistant?
+                </h2>
+                
+                <p class="cta-description mb-5">
+                    Comece a usar o assistente de voz mais moderno e integrado do mercado.
+                    Integração completa com ChatGPT, ESP32 e muito mais.
+                </p>
+                
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center mb-5">
+                    <a href="{% url 'users:login_page' %}" class="btn btn-light-custom d-flex align-items-center justify-content-center gap-2">
+                        Acessar o Sistema <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a href="#contato-form" class="btn btn-outline-light-custom d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-envelope"></i> Entrar em Contato
+                    </a>
+                </div>
+                
+                <div class="row justify-content-center pt-4 border-top border-white/20">
+                    <div class="col-4 col-md-3">
+                        <div class="text-white text-3xl mb-2">100%</div>
+                        <div class="text-white/80 text-sm">Responsivo</div>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <div class="text-white text-3xl mb-2">24/7</div>
+                        <div class="text-white/80 text-sm">Disponível</div>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <div class="text-white text-3xl mb-2">∞</div>
+                        <div class="text-white/80 text-sm">Possibilidades</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="brand-logo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                <line x1="12" x2="12" y1="19" y2="22" />
+                            </svg>
+                        </div>
+                        <span class="text-white fs-4 fw-bold">
+                            Purple<span class="brand-highlight">Assistant</span>
+                        </span>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Dashboard Web Desenvolvido em Django com integração completa
+                        para gerenciamento de usuários e controle do sistema.
+                    </p>
+                    <div class="d-flex align-items-center gap-2 text-sm text-gray-400">
+                        <span>Made with</span>
+                        <i class="bi bi-heart-fill text-danger"></i>
+                        <span>and</span>
+                        <i class="bi bi-cup-hot-fill text-purple"></i>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
+                    <h5 class="text-white mb-4">Navegação</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#inicio" class="footer-link">Início</a></li>
+                        <li class="mb-2"><a href="#recursos" class="footer-link">Recursos</a></li>
+                        <li class="mb-2"><a href="#tecnologias" class="footer-link">Tecnologias</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-white mb-4">Recursos</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#arquitetura" class="footer-link">Arquitetura</a></li>
+                        <li class="mb-2"><a href="#documentacao" class="footer-link">Documentação</a></li>
+                        <li class="mb-2"><a href="#contato" class="footer-link">Contato</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-divider pt-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                    <p class="text-gray-400 mb-0">
+                        © <span id="currentYear"></span> PurpleAssistant. Todos os direitos reservados.
+                    </p>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="https://github.com/fabio-jr-sm" target="_blank" class="text-gray-400 hover:text-purple-400">
+                            <i class="bi bi-github fs-5"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-top border-purple-500/20">
+                    <p class="text-gray-500 text-center small">
+                        Desenvolvido com Django, Python, PostgreSQL e tecnologias web modernas
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Tema claro/escuro
+        const themeToggle = document.getElementById('themeToggle');
+        const darkIcon = document.getElementById('darkIcon');
+        const lightIcon = document.getElementById('lightIcon');
+        const body = document.body;
+        
+        // Verificar tema salvo
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        body.setAttribute('data-theme', savedTheme);
+        updateThemeIcons(savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcons(newTheme);
+        });
+        
+        function updateThemeIcons(theme) {
+            if (theme === 'dark') {
+                darkIcon.classList.add('d-none');
+                lightIcon.classList.remove('d-none');
+            } else {
+                darkIcon.classList.remove('d-none');
+                lightIcon.classList.add('d-none');
+            }
+        }
+        
+        // Ano atual no footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        
+        // Carregar tecnologias
+        const technologies = [
+            { name: 'Django', category: 'Framework Backend', icon: 'bi-gear-wide-connected' },
+            { name: 'Python', category: 'Language', icon: 'bi-filetype-py' },
+            { name: 'PostgreSQL', category: 'Database', icon: 'bi-database' },
+            { name: 'SQLite', category: 'Database', icon: 'bi-database-fill' },
+            { name: 'Django ORM', category: 'Database Layer', icon: 'bi-diagram-3' },
+            { name: 'Django Admin', category: 'Admin Panel', icon: 'bi-layout-text-window' },
+            { name: 'Django Auth', category: 'Authentication', icon: 'bi-shield-lock' },
+            { name: 'HTML5', category: 'Frontend', icon: 'bi-filetype-html' },
+            { name: 'CSS3', category: 'Styling', icon: 'bi-filetype-css' },
+            { name: 'JavaScript', category: 'Frontend', icon: 'bi-filetype-js' },
+            { name: 'Bootstrap', category: 'CSS Framework', icon: 'bi-bootstrap' },
+            { name: 'Gunicorn', category: 'WSGI Server', icon: 'bi-server' }
+        ];
+        
+        const techContainer = document.querySelector('#tecnologias .row.g-3');
+        
+        technologies.forEach(tech => {
+            const col = document.createElement('div');
+            col.className = 'col-6 col-sm-4 col-lg-3 col-xl-2';
+            
+            col.innerHTML = `
+                <div class="tech-card">
+                    <div class="tech-logo">
+                        <i class="bi ${tech.icon} fs-3"></i>
+                    </div>
+                    <div class="tech-name">${tech.name}</div>
+                    <div class="tech-category">${tech.category}</div>
+                </div>
+            `;
+            
+            techContainer.appendChild(col);
+        });
+        
+        // Smooth scroll para links internos
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Fechar menu mobile se aberto
+                    const navbarCollapse = document.getElementById('navbarNav');
+                    if (navbarCollapse.classList.contains('show')) {
+                        new bootstrap.Collapse(navbarCollapse).toggle();
+                    }
+                }
+            });
+        });
+        
+        // Adicionar classe ativa ao menu conforme scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Adicionar efeito de hover nos cards
+        document.querySelectorAll('.feature-card, .tech-card, .docs-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

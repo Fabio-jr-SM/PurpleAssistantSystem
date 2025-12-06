@@ -2,10 +2,12 @@ from django.contrib import admin
 from django.urls import path,include
 from django.conf import settings
 from django.conf.urls.static import static
+from core import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',include('apps.users.urls',namespace='users')),
+    path('',views.home, name='home'),
+    path('login',include('apps.users.urls',namespace='users')),
     path('dashboard/',include('apps.dashboard.urls',namespace='dashboard')),
     path('history/',include('apps.history.urls',namespace='history')),
     path('networkconfig/',include('apps.networkconfig.urls',namespace='networkconfig')),
