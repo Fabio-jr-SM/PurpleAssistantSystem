@@ -1,68 +1,71 @@
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
 from django.utils import timezone
-from django.conf import settings
 
 from apps.assistantapi.models import ESP32Audio
 from apps.assistantapi.services.chat_service import ask_chatgpt
 from apps.assistantapi.services.tts_service import generate_audio
 from apps.assistantapi.services.esp32_service import notify_esp32
-
 from apps.reportscontent.utils import create_log
+
 import threading
 
 
-# --------------------------
-# CHAT: /assistantapi/ask/
-# --------------------------
+# ======================================================
+#  CHAT DO DASHBOARD (SEM AUTENTICAÇÃO DE SESSÃO)
+# ======================================================
 @api_view(['POST'])
+@permission_classes([AllowAny])   # <— LIBERA API
 def ask_view(request):
 
-    question = request.data.get("question", "")
-    
+    question = request.data.get("question", "").strip()
     if not question:
         return Response({"error": "Pergunta vazia"}, status=400)
 
-    # 1. Obter resposta
+    # 1 — Pede resposta ao ChatGPT
     answer = ask_chatgpt(question)
 
-    # 2. Gerar áudio
+    # 2 — Gera áudio
     audio_path = generate_audio(answer)
 
-    if audio_path:
-        # 3. Registrar no banco
-        esp_file = ESP32Audio.objects.create(
-            text=answer,
-            audio_file=audio_path.replace("media/", "")
-        )
+    if not audio_path:
+        return Response({"error": "Falha ao gerar áudio"}, status=500)
 
-        full_url = request.build_absolute_uri("/media/" + esp_file.audio_file.name)
+    relative_path = audio_path.replace("media/", "")
 
-        # 4. Enviar para ESP32 em uma THREAD pra não travar o Dashboard
-        threading.Thread(
-            target=notify_esp32,
-            args=(full_url, answer),
-            daemon=True
-        ).start()
+    # 3 — Salva no banco
+    esp_file = ESP32Audio.objects.create(
+        text=answer,
+        audio_file=relative_path,
+        user=request.user if request.user.is_authenticated else None
+    )
 
-        # 5. Retorna imediatamente para o dashboard
-        return Response({
-            "question": question,
-            "answer": answer,
-            "audio_url": full_url
-        })
+    full_url = request.build_absolute_uri("/media/" + esp_file.audio_file.name)
 
-    return Response({"error": "Falha ao gerar áudio"}, status=500)
+    # 4 — Envia para o ESP32 em thread separada
+    threading.Thread(
+        target=notify_esp32,
+        args=(full_url, answer),
+        daemon=True
+    ).start()
+
+    return Response({
+        "question": question,
+        "answer": answer,
+        "audio_url": full_url
+    })
 
 
 
-# --------------------------
-# TTS manual: /generate/
-# --------------------------
+# ======================================================
+#  TTS MANUAL (SEM AUTENTICAÇÃO)
+# ======================================================
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def generate_view(request):
-    text = request.data.get("text", "")
 
+    text = request.data.get("text", "").strip()
     if not text:
         return Response({"error": "Texto vazio"}, status=400)
 
@@ -71,18 +74,20 @@ def generate_view(request):
     if not audio_path:
         return Response({"error": "Erro no TTS"}, status=500)
 
-    url = request.build_absolute_uri("/media/" + audio_path.replace("media/", ""))
+    relative_path = audio_path.replace("media/", "")
+    full_url = request.build_absolute_uri("/media/" + relative_path)
 
-    return Response({"url": url})
+    return Response({"url": full_url})
 
 
 
-# -------------------------------------
-# ESP32 busca último áudio disponível
-# GET /esp32/latest-audio/
-# -------------------------------------
+# ======================================================
+#  ESP32 — PÚBLICO
+# ======================================================
 @api_view(['GET'])
+@permission_classes([AllowAny])
 def esp32_latest_audio(request):
+
     try:
         item = ESP32Audio.objects.filter(delivered=False).order_by("-created_at").first()
 
@@ -91,6 +96,7 @@ def esp32_latest_audio(request):
 
         full_url = request.build_absolute_uri("/media/" + item.audio_file.name)
 
+        # Marca como entregue
         item.delivered = True
         item.delivered_at = timezone.now()
         item.save()
@@ -109,10 +115,12 @@ def esp32_latest_audio(request):
         })
 
     except Exception as e:
+
         create_log(
             type="error",
             source="ESP32",
             message="Erro ao buscar áudio",
             details=str(e)
         )
+
         return Response({"error": str(e)}, status=500)

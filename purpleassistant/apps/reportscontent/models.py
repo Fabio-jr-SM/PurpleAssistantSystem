@@ -1,4 +1,7 @@
 from django.db import models
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 class SystemLog(models.Model):
     LOG_TYPES = [
@@ -6,6 +9,8 @@ class SystemLog(models.Model):
         ("warning", "Aviso"),
         ("info", "Informação"),
     ]
+
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="system_logs")
 
     type = models.CharField(max_length=10, choices=LOG_TYPES)
     source = models.CharField(max_length=50)

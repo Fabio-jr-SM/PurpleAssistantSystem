@@ -17,7 +17,7 @@ class InteractionHistory(models.Model):
         ("Geral","Geral"),
     ]
 
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,related_name="history")
     question = models.TextField(blank=True)   # permite salvar sem texto
     response = models.TextField(blank=True)
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)

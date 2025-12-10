@@ -1,11 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ELEMENTOS
     const messageInput = document.getElementById('messageInput');
     const charCount = document.getElementById('charCount');
-    const sendMessageBtn = document.getElementById('sendMessageBtn');
-
-    // ATUALIZA O CONTADOR DE CARACTERES
+    
     function updateCharCount() {
         const count = messageInput.value.length;
         charCount.textContent = `${count}/1000`;
@@ -13,13 +10,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     updateCharCount();
 
-    // MONITORA DIGITAÇÃO
-    messageInput.addEventListener('input', function () {
-        updateCharCount();
-        sendMessageBtn.disabled = !this.value.trim();
-    });
+  
 
-    // PERMITE ENVIAR COM CTRL+ENTER
     messageInput.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.target.form.submit();
@@ -27,7 +19,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 });
-
 
 console.log("Dashboard JS carregado - status ESP32");
 
@@ -53,7 +44,6 @@ async function updateESP32Status() {
     }
 }
 
-// Atualiza a cada 3 segundos
 setInterval(updateESP32Status, 3000);
 updateESP32Status();
 
@@ -65,3 +55,28 @@ if (playBtn) {
         audio.play();
     });
 }
+
+
+// === LOADING AO ENVIAR PERGUNTA ===
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('form');
+    const sendBtn = document.getElementById('sendButton');
+    const processingBadge = document.getElementById('processingBadge');
+
+    if (form && sendBtn && processingBadge) {
+        form.addEventListener('submit', function () {
+            // Ativa badge Loading
+            processingBadge.classList.remove("d-none");
+
+            // Desabilita botão
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Enviando...
+            `;
+
+            // Evita duplo clique
+            sendBtn.classList.add("disabled");
+        });
+    }
+});
