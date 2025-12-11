@@ -11,8 +11,8 @@
 // ===============================
 // CONFIG DJANGO
 // ===============================
-const char* DJANGO_STATUS_URL = "http://192.168.1.4:8000/networkconfig/status/update/";
-const char* DJANGO_LATEST_AUDIO = "http://192.168.1.4:8000/assistantapi/esp32/latest-audio/";
+const char* DJANGO_STATUS_URL = "http://192.168.137.1:8000/networkconfig/status/update/";
+const char* DJANGO_LATEST_AUDIO = "http://192.168.137.1:8000/assistantapi/esp32/latest-audio/";
 
 // ===============================
 // I2S PINOUT
