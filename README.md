@@ -1,4 +1,4 @@
-# 🎙️ PurpleAssistant - Visão de Produto
+# 🎙️ PurpleAssistant - Assitente de Voz Baseado no ChatGPT com ESP32
 
 ## 📋 Visão Geral
 
@@ -7,8 +7,6 @@
 ## 🎯 Propósito e Missão
 
 **Missão**: Democratizar o acesso à inteligência artificial por voz, criando uma ponte acessível entre usuários e tecnologia avançada de IA através de interfaces intuitivas e dispositivos IoT de baixo custo.
-
-**Visão**: Ser a plataforma líder em soluções de assistente de voz personalizável para ambientes domésticos, educacionais e empresariais.
 
 ## 🚀 Proposta de Valor
 
@@ -47,3 +45,18 @@
 - Prototipagem rápida de soluções com voz
 - Projetos maker e hobbyists
 - Startups de tecnologia
+
+## 🖥️ Demonstração do Sistema
+
+### Página Inicial
+<img src="./screenshots/landing_page.png" width="800"/>
+
+### Acesso ao Sistema
+<img src="./screenshots/login.png" width="800"/>
+
+
+### Dashboard Web
+<img src="./screenshots/dashboard.png" width="800"/>
+
+### Histórico de Interações
+<img src="./screenshots/history.png" width="800"/>
