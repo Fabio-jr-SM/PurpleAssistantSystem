@@ -105,3 +105,17 @@ def get_status(request):
         "signal": st.signal,
         "last_seen": st.last_seen.strftime("%Y-%m-%d %H:%M:%S") if st.last_seen else None
     })
+
+
+def device_status_api(request):
+
+    data = list(
+        DeviceStatus.objects.values(
+            "status",
+            "ip",
+            "signal",
+            "last_seen"
+        )
+    )
+
+    return JsonResponse(data, safe=False)

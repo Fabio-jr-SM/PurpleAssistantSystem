@@ -13,4 +13,5 @@ urlpatterns = [
     path('delete/', views.user_delete, name="user_delete"),
     path("toggle-status/<int:user_id>/", views.user_toggle_status, name="user_toggle_status"),
     path("edit/<int:user_id>/", views.user_edit, name="user_edit"),
+    path("api/users/", views.users_api, name="users_api")
 ]

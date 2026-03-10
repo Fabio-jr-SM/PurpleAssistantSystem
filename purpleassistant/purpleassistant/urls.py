@@ -7,7 +7,7 @@ from core import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.home, name='home'),
-    path('login',include('apps.users.urls',namespace='users')),
+    path('login/',include('apps.users.urls',namespace='users')),
     path('dashboard/',include('apps.dashboard.urls',namespace='dashboard')),
     path('history/',include('apps.history.urls',namespace='history')),
     path('networkconfig/',include('apps.networkconfig.urls',namespace='networkconfig')),

@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from .models import InteractionHistory
 from django.db.models import Avg
 import json
-
+from django.http import JsonResponse
 
 @login_required(login_url='users:login_page')
 def history(request):
@@ -58,3 +58,21 @@ def history(request):
     }
 
     return render(request, "history/history.html", context)
+
+def history_api(request):
+    data = list(
+        InteractionHistory.objects.values(
+            "id",
+            "question",
+            "response",
+            "status",
+            "input_type",
+            "duration",
+            "device",
+            "category",
+            "timestamp",
+            "user_id"
+        )
+    )
+
+    return JsonResponse(data, safe=False)

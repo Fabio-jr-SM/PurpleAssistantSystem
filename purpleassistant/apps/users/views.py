@@ -7,6 +7,7 @@ from django.http import HttpResponseForbidden
 from .models import Profile
 from .decorators import admin_required
 from django.db import IntegrityError
+from django.http import JsonResponse
 
 
 # LOGIN
@@ -159,3 +160,18 @@ def user_edit(request, user_id):
         return redirect("users:user_management")
 
     return redirect("users:user_management")
+
+
+def users_api(request):
+    data = list(
+        User.objects.values(
+            "id",
+            "username",
+            "email",
+            "is_active",
+            "date_joined",
+            "last_login"
+        )
+    )
+
+    return JsonResponse(data, safe=False)

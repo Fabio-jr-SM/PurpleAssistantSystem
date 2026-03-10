@@ -28,7 +28,7 @@ class InteractionHistory(models.Model):
     duration = models.FloatField(default=0)  # em segundos
     device = models.CharField(max_length=100, null=True, blank=True)
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, null=True, blank=True)
-    audio_file = models.FileField(upload_to="history_audio/", null=True, blank=True)  # opcional
+    audio_file = models.FileField(upload_to="history_audio/", null=True, blank=True,max_length=500)  # opcional
 
     def __str__(self):
         return f"{(self.question or '')[:50]}..."
