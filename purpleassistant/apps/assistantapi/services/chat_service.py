@@ -2,6 +2,8 @@ from django.conf import settings
 from openai import OpenAI
 from apps.reportscontent.utils import create_log
 
+
+
 def ask_chatgpt(question: str) -> str:
     try:
         client = OpenAI(api_key=settings.OPENAI_API_KEY)
