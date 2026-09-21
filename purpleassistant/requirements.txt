@@ -4,7 +4,7 @@ asgiref==3.10.0
 av==18.1.0
 certifi==2025.11.12
 cffi==2.1.1
-charset-normalizer==4.4.4
+charset-normalizer==3.4.4
 click==8.5.0
 colorama==0.4.6
 cryptography==50.0.1
@@ -27,7 +27,7 @@ huggingface_hub==1.32.0
 idna==3.11
 jiter==0.12.0
 mssql-django==1.7
-numpy==2.5.3
+numpy==2.4.6
 onnxruntime==1.30.0
 openai==2.8.1
 packaging==26.3
