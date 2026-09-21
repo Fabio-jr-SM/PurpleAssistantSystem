@@ -8,9 +8,22 @@ from apps.assistantapi.services.chat_service import ask_chatgpt
 from apps.assistantapi.services.tts_service import generate_audio
 from apps.assistantapi.services.esp32_service import notify_esp32
 from apps.reportscontent.utils import create_log
+from openai import OpenAI
+from django.conf import settings
+
+import os
+import tempfile
 
 import threading
 
+from faster_whisper import WhisperModel
+
+# Modelo carregado uma vez quando o Django inicia
+model = WhisperModel(
+    "base",
+    device="cpu",
+    compute_type="int8"
+)
 
 # ======================================================
 #  CHAT DO DASHBOARD (SEM AUTENTICAÇÃO DE SESSÃO)
@@ -124,3 +137,112 @@ def esp32_latest_audio(request):
         )
 
         return Response({"error": str(e)}, status=500)
+
+
+def transcribe_audio(audio_path):
+    segments, info = model.transcribe(
+        audio_path,
+        language="pt"
+    )
+
+    text = " ".join(
+        segment.text.strip()
+        for segment in segments
+    )
+
+    return text.strip()
+
+
+
+# ======================================================
+# TRANSCREVER ÁUDIO I2S → TEXTO
+# WHISPER LOCAL
+# ======================================================
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def transcribe_view(request):
+
+    audio = request.FILES.get("audio")
+
+    if not audio:
+        return Response(
+            {"error": "Nenhum arquivo de áudio enviado"},
+            status=400
+        )
+
+    temp_path = None
+
+    try:
+
+        # ==========================================
+        # SALVAR ÁUDIO TEMPORARIAMENTE
+        # ==========================================
+
+        suffix = os.path.splitext(audio.name)[1] or ".wav"
+
+        with tempfile.NamedTemporaryFile(
+            delete=False,
+            suffix=suffix
+        ) as temp_file:
+
+            for chunk in audio.chunks():
+                temp_file.write(chunk)
+
+            temp_path = temp_file.name
+
+        # ==========================================
+        # WHISPER LOCAL
+        # ==========================================
+
+        text = transcribe_audio(temp_path)
+
+        if not text:
+            return Response(
+                {
+                    "error": "Não foi possível identificar fala no áudio"
+                },
+                status=400
+            )
+
+        # ==========================================
+        # LOG
+        # ==========================================
+
+        create_log(
+            type="info",
+            source="AssistantAPI",
+            message="Áudio transcrito com sucesso",
+            details=f"Texto: {text}"
+        )
+
+        # ==========================================
+        # RESPOSTA
+        # ==========================================
+
+        return Response({
+            "status": "ok",
+            "text": text
+        })
+
+    except Exception as e:
+
+        create_log(
+            type="error",
+            source="AssistantAPI",
+            message="Erro na transcrição do áudio",
+            details=str(e)
+        )
+
+        return Response(
+            {"error": str(e)},
+            status=500
+        )
+
+    finally:
+
+        # ==========================================
+        # APAGAR ARQUIVO TEMPORÁRIO
+        # ==========================================
+
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)

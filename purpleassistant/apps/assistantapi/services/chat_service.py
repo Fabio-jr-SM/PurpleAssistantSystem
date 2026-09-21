@@ -2,15 +2,30 @@ from django.conf import settings
 from openai import OpenAI
 from apps.reportscontent.utils import create_log
 
-
-
 def ask_chatgpt(question: str) -> str:
     try:
-        client = OpenAI(api_key=settings.OPENAI_API_KEY)
+        client = OpenAI(
+            api_key=settings.GEMINI_API_KEY,
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
+        )
 
         res = client.chat.completions.create(
-            model="gpt-4o",
-            messages=[{"role": "user", "content": question}]
+            model="gemini-3.8-flash",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Você é Purple, um assistente pessoal de voz. "
+                        "Responda em português do Brasil. "
+                        "Seja natural, direto e conciso, pois sua resposta "
+                        "será convertida em áudio."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": question
+                }
+            ]
         )
 
         answer = res.choices[0].message.content
@@ -31,4 +46,5 @@ def ask_chatgpt(question: str) -> str:
             message="Erro ao consultar ChatGPT",
             details=str(e)
         )
+
         return "Erro ao gerar resposta."

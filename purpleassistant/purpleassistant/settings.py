@@ -151,7 +151,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # OPENAI KEY
 
-OPENAI_API_KEY = config("OPENAI_API_KEY")
+GEMINI_API_KEY = config("GEMINI_API_KEY")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

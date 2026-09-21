@@ -14,7 +14,7 @@ env/
 *.pot
 *.pyc
 db.sqlite3
-media/
+#media/
 staticfiles/
 static/
 
