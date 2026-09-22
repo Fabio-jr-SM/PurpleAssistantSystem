@@ -4,7 +4,7 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-client = OpenAI(api_key=settings.OPENAI_API_KEY)
+client = OpenAI(api_key=settings.GEMINI_API_KEY)
 
 def ask_chatgpt(prompt: str) -> str:
     try:

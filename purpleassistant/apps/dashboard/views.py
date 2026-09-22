@@ -87,7 +87,7 @@ def chat_page(request):
             res = requests.post(
                 url,
                 json={"question": pergunta},
-                timeout=60
+                timeout=700
             ).json()
 
             resposta = res.get("answer", "Erro")

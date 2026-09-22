@@ -8,18 +8,14 @@
 #include <AudioOutputI2S.h>
 #include <AudioGeneratorMP3.h>
 
-// ===============================
 // CONFIG DJANGO
-// ===============================
-const char* DJANGO_STATUS_URL = "http://192.168.1.8:8000/networkconfig/status/update/";
-const char* DJANGO_LATEST_AUDIO = "http://192.168.1.8:8000/assistantapi/esp32/latest-audio/";
+const char* DJANGO_STATUS_URL = "http://192.168.137.1/:8000/networkconfig/status/update/";
+const char* DJANGO_LATEST_AUDIO = "http://192.168.137.1:8000/assistantapi/esp32/latest-audio/";
 
-// ===============================
 // I2S PINOUT
-// ===============================
-#define I2S_DOUT 25
+#define I2S_DOUT 32
 #define I2S_BCLK 27
-#define I2S_LRC  26
+#define I2S_LRC  14
 
 AudioGeneratorMP3 *mp3 = nullptr;
 AudioFileSourceHTTPStream *file = nullptr;
@@ -31,9 +27,7 @@ unsigned long lastStatusSend = 0;
 const int statusInterval = 5000;
 
 
-// =======================================================
 // ENVIA STATUS DO ESP32 AO DJANGO
-// =======================================================
 void sendStatus(String status) {
 
     if (WiFi.status() != WL_CONNECTED) return;
@@ -60,9 +54,7 @@ void sendStatus(String status) {
 }
 
 
-// =======================================================
 // REPRODUZ ÁUDIO DO DJANGO
-// =======================================================
 void tocarAudio(String url) {
     Serial.println("🎵 Tocando áudio: " + url);
 
@@ -85,10 +77,7 @@ void tocarAudio(String url) {
     Serial.println("🎵 Áudio finalizado!");
 }
 
-
-// =======================================================
 // SETUP
-// =======================================================
 void setup() {
     Serial.begin(115200);
     delay(500);
@@ -112,10 +101,7 @@ void setup() {
     sendStatus("online");
 }
 
-
-// =======================================================
 // LOOP
-// =======================================================
 void loop() {
 
     // envia status a cada 5s
