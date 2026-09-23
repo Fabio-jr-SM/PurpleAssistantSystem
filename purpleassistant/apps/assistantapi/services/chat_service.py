@@ -19,6 +19,7 @@ def ask_chatgpt(question: str) -> str:
                         "Responda em português do Brasil. "
                         "Seja natural, direto e conciso, pois sua resposta "
                         "será convertida em áudio."
+                        "Você foi criada para auxiliar crianças em sala de aula"
                     )
                 },
                 {
