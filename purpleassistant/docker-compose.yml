@@ -15,9 +15,9 @@ services:
       - .env
 
     volumes:
-      - .:/app
-      - purple_media:/app/media
-      - purple_static:/app/staticfiles
+       - .:/app
+       - ./media:/app/media           # ← bind mount
+       - purple_static:/app/staticfiles
 
     command: python manage.py runserver 0.0.0.0:8000
 

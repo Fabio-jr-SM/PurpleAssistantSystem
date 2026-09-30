@@ -62,18 +62,32 @@
             <div class="actions-container">
 
                 <!-- Info do Usuário -->
-                <div class="user-info text-end me-3 d-flex flex-column align-items-end">
-                    <span class="fw-bold">
-                        {{ request.user.first_name|default:request.user.username }}
-                    </span>
-                    <span class="small text-muted">
-                        {% if request.user.is_superuser %}
-                            Admin
-                        {% else %}
-                            Usuário
-                        {% endif %}
-                    </span>
-                </div>
+               <div class="user-info text-end me-3 d-flex align-items-center gap-2">
+    <div class="d-flex flex-column align-items-end">
+        <span class="fw-bold">
+            {{ request.user.first_name|default:request.user.username }}
+        </span>
+        <span class="small text-muted">
+            {% if request.user.is_superuser %}
+                Admin
+            {% else %}
+                Usuário
+            {% endif %}
+        </span>
+    </div>
+
+    {% if request.user.profile.face_image %}
+        <img src="{{ request.user.profile.face_image.url }}"
+             alt="{{ request.user.first_name }}"
+             class="rounded-circle"
+             style="width: 42px; height: 42px; object-fit: cover;">
+    {% else %}
+        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white fw-bold"
+             style="width: 42px; height: 42px; font-size: 16px;">
+            {{ request.user.first_name|first|upper|default:request.user.username|first|upper }}
+        </div>
+    {% endif %}
+</div>
 
                 <!-- Toggle de Tema -->
                 <button class="theme-toggle" id="themeToggle" aria-label="Alternar para tema escuro">
@@ -161,24 +175,31 @@
                 </div>
                 
                 <hr class="nav-separator">
-                {% if request.user.profile.role == "admin" %}
-                <!-- Seção Administração -->
-                <div class="nav-section">
-                    <h3 class="section-title">Administração</h3>
-                    <div class="nav-items">
+                    {% if request.user.profile.role == "admin" %}
+                        <div class="nav-section">
+                        <h3 class="section-title">Administração</h3>
+                        <div class="nav-items">
 
-                        <button
-                            class="nav-button {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"
-                            onclick="window.location.href='{% url 'users:user_management' %}'">
-                            <i class="bi bi-people nav-icon"></i>
-                            <span class="nav-label text-purple-400">Gerenciar Usuários</span>
-                            <span class="nav-badge">Admin</span>
-                            <i class="bi bi-chevron-right nav-arrow"></i>
-                        </button>
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'users:user_management' %}'">
+                                <i class="bi bi-people nav-icon"></i>
+                                <span class="nav-label text-purple-400">Gerenciar Usuários</span>
+                                <span class="nav-badge">Admin</span>
+                                <i class="bi bi-chevron-right nav-arrow"></i>
+                            </button>
 
-                    </div>
-                </div>
-                {% endif %}
+                            {% comment %} <button
+                                class="nav-button {% if request.resolver_match.url_name == 'face_verification' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'users:face_verification' %}'">
+                                <i class="bi bi-person-badge nav-icon"></i>
+                                <span class="nav-label text-purple-400">Verificação Facial</span>
+                                <i class="bi bi-chevron-right nav-arrow"></i>
+                            </button> {% endcomment %}
+
+                        </div>
+                        </div>
+                    {% endif %} 
             </div>
         </aside>
 

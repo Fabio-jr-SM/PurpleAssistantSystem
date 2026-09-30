@@ -60,13 +60,18 @@ def user_management(request):
 @login_required
 @admin_required
 def user_create(request):
+
     if request.method == "POST":
+
         name = request.POST.get("name")
         email = request.POST.get("email")
         password = request.POST.get("password")
         role = request.POST.get("role")
         department = request.POST.get("department", "")
         status = request.POST.get("status")
+
+        # Pega a imagem enviada pelo formulário
+        face_image = request.FILES.get("face_image")
 
         if not all([name, email, password]):
             messages.error(request, "Preencha todos os campos obrigatórios.")
@@ -80,6 +85,7 @@ def user_create(request):
                 password=password,
                 is_active=(status == "active")
             )
+
         except IntegrityError:
             messages.error(request, "Já existe um usuário com este e-mail.")
             return redirect("users:user_management")
@@ -89,12 +95,15 @@ def user_create(request):
             role=role,
             department=department,
             status=status,
+            face_image=face_image,  # salva a imagem
         )
 
         messages.success(request, "Usuário criado com sucesso!")
         return redirect("users:user_management")
 
     return redirect("users:user_management")
+
+     
 
 
 # EXCLUIR USUÁRIO
