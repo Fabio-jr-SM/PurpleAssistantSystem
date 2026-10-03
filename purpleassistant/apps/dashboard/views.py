@@ -58,8 +58,6 @@ def dashboard(request):
 
     return render(request, "dashboard/dashboard.html", context)
 
-
-
 # ============================
 # CHAT PAGE (POST → envia pergunta)
 # ============================

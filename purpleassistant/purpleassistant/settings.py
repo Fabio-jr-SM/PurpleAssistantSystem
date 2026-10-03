@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'apps.networkconfig',
     'apps.reportscontent',
     'apps.assistantapi',
+    'apps.talk',
 
     'rest_framework',
     'corsheaders',

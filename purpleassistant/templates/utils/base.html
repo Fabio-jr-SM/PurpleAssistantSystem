@@ -127,6 +127,13 @@
                         </button>
 
                         <button
+                            class="nav-button {% if request.resolver_match.url_name == 'talk' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'talk:talk' %}'">
+                            <i class="bi bi-chat-left-dots"></i>
+                            <span class="nav-label text-purple-400" style="margin-left:20px;">Conversar</span>
+                        </button>
+
+                        <button
                             class="nav-button {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
                             onclick="window.location.href='{% url 'history:history' %}'">
                             <i class="bi bi-clock-history nav-icon"></i>
