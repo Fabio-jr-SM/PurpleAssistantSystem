@@ -131,7 +131,7 @@ TIME_ZONE = 'America/Cuiaba'   # ou America/Sao_Paulo
 
 USE_I18N = True
 
-USE_TZ = False   # importante para datas aparecerem corretamente no BR
+USE_TZ = True   # importante para datas aparecerem corretamente no BR
 
 
 # Static files (CSS, JavaScript, Images)

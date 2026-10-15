@@ -86,6 +86,31 @@
     background-color: var(--danger) !important;
 }
 
+.card-purple::before {
+    background-color: var(--purple) !important;
+}
+
+.card-warning::before {
+    background-color: var(--warning) !important;
+}
+
+.text-purple {
+    color: var(--purple) !important;
+}
+
+.chart-container {
+    position: relative;
+    height: 280px;
+}
+
+.chart-container-small {
+    height: 220px;
+}
+
+.response-card {
+    min-height: 120px;
+}
+
 /* Textarea */
 .textarea-custom {
     min-height: 140px;

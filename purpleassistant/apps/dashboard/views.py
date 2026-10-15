@@ -1,10 +1,12 @@
 from django.shortcuts import render, redirect
+from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 import requests
-from apps.assistantapi.services.openai_client import ask_chatgpt
+from django.db.models import Avg, Q
 from apps.history.models import InteractionHistory
-from datetime import date, timedelta
+from datetime import timedelta
 from apps.reportscontent.utils import create_log
+from apps.reportscontent.models import SystemLog
 from apps.networkconfig.models import DeviceStatus
 from django.utils import timezone
 
@@ -14,19 +16,19 @@ from django.utils import timezone
 # ============================
 @login_required(login_url="users:login_page")
 def dashboard(request):
-    today = date.today()
+    create_log("info", "Dashboard", "Dashboard carregado", user=request.user)
+    today = timezone.localdate()
     yesterday = today - timedelta(days=1)
 
-    # Interações do usuário logado
-    interactions_today = InteractionHistory.objects.filter(
-        timestamp__date=today,
-        user=request.user
-    ).count()
+    history_queryset = InteractionHistory.objects.filter(user=request.user)
+    logs_queryset = SystemLog.objects.filter(
+        Q(user=request.user) | Q(user__isnull=True)
+    )
 
-    interactions_yesterday = InteractionHistory.objects.filter(
-        timestamp__date=yesterday,
-        user=request.user
-    ).count()
+    # Interações do usuário logado
+    interactions_today = history_queryset.filter(timestamp__date=today).count()
+
+    interactions_yesterday = history_queryset.filter(timestamp__date=yesterday).count()
 
     growth_percent = (
         ((interactions_today - interactions_yesterday) / interactions_yesterday) * 100
@@ -34,9 +36,7 @@ def dashboard(request):
     )
 
     # Última interação do usuário logado
-    last = InteractionHistory.objects.filter(
-        user=request.user
-    ).order_by("-timestamp").first()
+    last = history_queryset.order_by("-timestamp").first()
 
     audio_url = last.audio_file.url if last and last.audio_file else None
 
@@ -48,12 +48,62 @@ def dashboard(request):
         if (now - esp32_status.last_seen).total_seconds() <= 10:
             esp32_online = True
 
+    total_interactions = history_queryset.count()
+    successful_interactions = history_queryset.filter(status="success").count()
+    failed_interactions = history_queryset.filter(status="error").count()
+    success_rate = round(
+        (successful_interactions / total_interactions) * 100,
+        1,
+    ) if total_interactions else 0
+    average_duration = round(
+        history_queryset.aggregate(avg=Avg("duration"))["avg"] or 0,
+        2,
+    )
+
+    chart_labels = []
+    conversation_counts = []
+    log_counts = []
+    for days_ago in range(6, -1, -1):
+        current_day = today - timedelta(days=days_ago)
+        chart_labels.append(current_day.strftime("%d/%m"))
+        conversation_counts.append(
+            history_queryset.filter(timestamp__date=current_day).count()
+        )
+        log_counts.append(
+            logs_queryset.filter(timestamp__date=current_day).count()
+        )
+
+    chart_data = {
+        "labels": chart_labels,
+        "conversation_counts": conversation_counts,
+        "log_counts": log_counts,
+        "interaction_types": [
+            history_queryset.filter(input_type="text").count(),
+            history_queryset.filter(input_type="audio").count(),
+        ],
+        "log_types": [
+            logs_queryset.filter(type="info").count(),
+            logs_queryset.filter(type="warning").count(),
+            logs_queryset.filter(type="error").count(),
+        ],
+    }
+
     context = {
         "interactions_today": interactions_today,
         "growth_percent": round(growth_percent, 1),
         "last": last,
         "audio_url": audio_url,
         "esp32_online": esp32_online,
+        "total_interactions": total_interactions,
+        "successful_interactions": successful_interactions,
+        "failed_interactions": failed_interactions,
+        "success_rate": success_rate,
+        "average_duration": average_duration,
+        "text_interactions": history_queryset.filter(input_type="text").count(),
+        "audio_interactions": history_queryset.filter(input_type="audio").count(),
+        "total_logs": logs_queryset.count(),
+        "recent_logs": logs_queryset[:8],
+        "chart_data": chart_data,
     }
 
     return render(request, "dashboard/dashboard.html", context)
@@ -63,6 +113,8 @@ def dashboard(request):
 # ============================
 @login_required(login_url="users:login_page")
 def chat_page(request):
+
+    create_log("info", "Dashboard", "View de chat acessada", user=request.user)
 
     if request.method == "POST":
         pergunta = request.POST.get("mensagem", "").strip()
@@ -82,11 +134,15 @@ def chat_page(request):
             url = request.build_absolute_uri("/assistantapi/ask/")
 
             # Envia pergunta normalmente (API agora é pública)
-            res = requests.post(
+            api_response = requests.post(
                 url,
                 json={"question": pergunta},
                 timeout=700
-            ).json()
+            )
+            res = api_response.json()
+
+            if not api_response.ok or "answer" not in res:
+                raise RuntimeError(res.get("error", "A API não retornou uma resposta válida."))
 
             resposta = res.get("answer", "Erro")
             audio_url = res.get("audio_url")
@@ -98,12 +154,16 @@ def chat_page(request):
                     ''
                 )
 
+            input_type = request.POST.get("input_type", "text")
+            if input_type not in {"text", "audio"}:
+                input_type = "text"
+
             # Salvar histórico
             InteractionHistory.objects.create(
                 user=request.user,
                 question=pergunta,
                 response=resposta,
-                input_type="text",
+                input_type=input_type,
                 status="success",
                 duration=0,
                 device="Dashboard",
@@ -118,6 +178,14 @@ def chat_page(request):
                 message="Interação registrada",
                 details=f"Pergunta: {pergunta}"
             )
+
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return JsonResponse({
+                    "status": "success",
+                    "question": pergunta,
+                    "response": resposta,
+                    "audio_url": audio_url,
+                })
 
             return redirect("dashboard:dashboard")
 
@@ -142,6 +210,15 @@ def chat_page(request):
                 category="Geral",
                 audio_file=None
             )
+
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return JsonResponse(
+                    {
+                        "status": "error",
+                        "error": "Não foi possível processar sua mensagem.",
+                    },
+                    status=500,
+                )
 
             return redirect("dashboard:dashboard")
 

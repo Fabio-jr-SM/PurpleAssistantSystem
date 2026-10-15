@@ -51,6 +51,13 @@ def update_status(request):
                 }
             )
 
+            create_log(
+                type="info",
+                source="ESP32",
+                message="Status do dispositivo atualizado",
+                details=f"IP: {data.get('ip')} | Sinal: {data.get('signal')}",
+            )
+
             return JsonResponse({"ok": True})
 
         except Exception as e:
@@ -108,6 +115,8 @@ def get_status(request):
 
 
 def device_status_api(request):
+
+    create_log("info", "NetworkConfig", "API de status do dispositivo consultada", user=request.user if request.user.is_authenticated else None)
 
     data = list(
         DeviceStatus.objects.values(

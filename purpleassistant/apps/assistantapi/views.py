@@ -6,24 +6,13 @@ from django.utils import timezone
 from apps.assistantapi.models import ESP32Audio
 from apps.assistantapi.services.chat_service import ask_chatgpt
 from apps.assistantapi.services.tts_service import generate_audio
+from apps.assistantapi.services.transcription_service import transcribe_audio
 from apps.assistantapi.services.esp32_service import notify_esp32
 from apps.reportscontent.utils import create_log
 from openai import OpenAI
 from django.conf import settings
 
-import os
-import tempfile
-
 import threading
-
-from faster_whisper import WhisperModel
-
-# Modelo carregado uma vez quando o Django inicia
-model = WhisperModel(
-    "base",
-    device="cpu",
-    compute_type="int8"
-)
 
 # ======================================================
 #  CHAT DO DASHBOARD (SEM AUTENTICAÇÃO DE SESSÃO)
@@ -34,7 +23,10 @@ def ask_view(request):
 
     question = request.data.get("question", "").strip()
     if not question:
+        create_log("warning", "AssistantAPI", "Pergunta vazia recebida", "ask/", request.user if request.user.is_authenticated else None)
         return Response({"error": "Pergunta vazia"}, status=400)
+
+    create_log("info", "AssistantAPI", "Processamento de pergunta iniciado", f"Pergunta: {question}", request.user if request.user.is_authenticated else None)
 
     # 1 — Pede resposta ao ChatGPT
     answer = ask_chatgpt(question)
@@ -43,6 +35,7 @@ def ask_view(request):
     audio_path = generate_audio(answer)
 
     if not audio_path:
+        create_log("error", "AssistantAPI", "Falha ao gerar áudio da resposta", "ask/")
         return Response({"error": "Falha ao gerar áudio"}, status=500)
 
     relative_path = audio_path.replace("media/", "")
@@ -63,6 +56,8 @@ def ask_view(request):
         daemon=True
     ).start()
 
+    create_log("info", "AssistantAPI", "Pergunta processada com sucesso", f"Áudio: {esp_file.id}", request.user if request.user.is_authenticated else None)
+
     return Response({
         "question": question,
         "answer": answer,
@@ -80,17 +75,44 @@ def generate_view(request):
 
     text = request.data.get("text", "").strip()
     if not text:
+        create_log("warning", "AssistantAPI", "Texto vazio recebido para TTS", "generate/")
         return Response({"error": "Texto vazio"}, status=400)
 
     audio_path = generate_audio(text)
 
     if not audio_path:
+        create_log("error", "AssistantAPI", "Falha ao gerar áudio via TTS", "generate/")
         return Response({"error": "Erro no TTS"}, status=500)
 
     relative_path = audio_path.replace("media/", "")
     full_url = request.build_absolute_uri("/media/" + relative_path)
 
+    create_log("info", "AssistantAPI", "Áudio TTS gerado com sucesso", f"Texto com {len(text)} caracteres")
     return Response({"url": full_url})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def transcribe_view(request):
+    audio = request.FILES.get("audio")
+    if not audio:
+        create_log("warning", "AssistantAPI", "Nenhum áudio recebido para transcrição", "transcribe/")
+        return Response({"error": "Nenhum arquivo de áudio enviado."}, status=400)
+
+    try:
+        create_log("info", "AssistantAPI", "Transcrição de áudio iniciada", f"Arquivo: {audio.name}")
+        text = transcribe_audio(audio)
+        create_log("info", "AssistantAPI", "Áudio transcrito com sucesso", f"Caracteres: {len(text)}")
+        return Response({"status": "ok", "text": text})
+    except ValueError as error:
+        create_log("warning", "AssistantAPI", "Áudio rejeitado na transcrição", str(error))
+        return Response({"error": str(error)}, status=400)
+    except Exception as error:
+        create_log("error", "AssistantAPI", "Falha na transcrição do áudio", str(error))
+        return Response(
+            {"error": "Não foi possível transcrever o áudio."},
+            status=500,
+        )
 
 
 
@@ -137,112 +159,3 @@ def esp32_latest_audio(request):
         )
 
         return Response({"error": str(e)}, status=500)
-
-
-def transcribe_audio(audio_path):
-    segments, info = model.transcribe(
-        audio_path,
-        language="pt"
-    )
-
-    text = " ".join(
-        segment.text.strip()
-        for segment in segments
-    )
-
-    return text.strip()
-
-
-
-# ======================================================
-# TRANSCREVER ÁUDIO I2S → TEXTO
-# WHISPER LOCAL
-# ======================================================
-@api_view(["POST"])
-@permission_classes([AllowAny])
-def transcribe_view(request):
-
-    audio = request.FILES.get("audio")
-
-    if not audio:
-        return Response(
-            {"error": "Nenhum arquivo de áudio enviado"},
-            status=400
-        )
-
-    temp_path = None
-
-    try:
-
-        # ==========================================
-        # SALVAR ÁUDIO TEMPORARIAMENTE
-        # ==========================================
-
-        suffix = os.path.splitext(audio.name)[1] or ".wav"
-
-        with tempfile.NamedTemporaryFile(
-            delete=False,
-            suffix=suffix
-        ) as temp_file:
-
-            for chunk in audio.chunks():
-                temp_file.write(chunk)
-
-            temp_path = temp_file.name
-
-        # ==========================================
-        # WHISPER LOCAL
-        # ==========================================
-
-        text = transcribe_audio(temp_path)
-
-        if not text:
-            return Response(
-                {
-                    "error": "Não foi possível identificar fala no áudio"
-                },
-                status=400
-            )
-
-        # ==========================================
-        # LOG
-        # ==========================================
-
-        create_log(
-            type="info",
-            source="AssistantAPI",
-            message="Áudio transcrito com sucesso",
-            details=f"Texto: {text}"
-        )
-
-        # ==========================================
-        # RESPOSTA
-        # ==========================================
-
-        return Response({
-            "status": "ok",
-            "text": text
-        })
-
-    except Exception as e:
-
-        create_log(
-            type="error",
-            source="AssistantAPI",
-            message="Erro na transcrição do áudio",
-            details=str(e)
-        )
-
-        return Response(
-            {"error": str(e)},
-            status=500
-        )
-
-    finally:
-
-        # ==========================================
-        # APAGAR ARQUIVO TEMPORÁRIO
-        # ==========================================
-
-        if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)

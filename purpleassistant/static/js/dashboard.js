@@ -8,15 +8,16 @@ document.addEventListener('DOMContentLoaded', function () {
         charCount.textContent = `${count}/1000`;
     }
 
-    updateCharCount();
+    if (messageInput && charCount) {
+        updateCharCount();
 
-  
-
-    messageInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-            e.target.form.submit();
-        }
-    });
+        messageInput.addEventListener('input', updateCharCount);
+        messageInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.target.form.submit();
+            }
+        });
+    }
 
 });
 
