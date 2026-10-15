@@ -16,11 +16,12 @@ services:
 
     volumes:
       - .:/app
-      - purple_media:/app/media
+      - ./media:/app/media
       - purple_static:/app/staticfiles
+      - whisper_cache:/root/.cache/huggingface
 
     command: python manage.py runserver 0.0.0.0:8000
 
 volumes:
-  purple_media:
   purple_static:
+  whisper_cache:

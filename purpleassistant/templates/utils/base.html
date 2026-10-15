@@ -63,11 +63,22 @@
 
                 <!-- Info do Usuário -->
                 <div class="user-info text-end me-3 d-flex flex-column align-items-end">
+                    <span class="header-greeting">
+                        {% if request.user.profile.greeting_enabled %}
+                            Olá, {{ request.user.profile.preferred_name|default:request.user.first_name|default:request.user.username }}!
+                        {% else %}
+                            PurpleAssistant
+                        {% endif %}
+                    </span>
                     <span class="fw-bold">
                         {{ request.user.first_name|default:request.user.username }}
                     </span>
                     <span class="small text-muted">
                         {% if request.user.is_superuser %}
+                            Admin
+                        {% elif request.user.profile.role == "user" %}
+                            Aluno
+                        {% elif request.user.profile.role == "admin" %}
                             Admin
                         {% else %}
                             Usuário
@@ -123,14 +134,21 @@
                             class="nav-button {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
                             onclick="window.location.href='{% url 'dashboard:dashboard' %}'">
                             <i class="bi bi-house nav-icon"></i>
-                            <span class="nav-label text-purple-400">Dashboard</span>
+                            <span class="nav-label text-purple-400">Início</span>
                         </button>
 
                         <button
                             class="nav-button {% if request.resolver_match.url_name == 'talk' %}active{% endif %}"
                             onclick="window.location.href='{% url 'talk:talk' %}'">
-                            <i class="bi bi-chat-left-dots"></i>
-                            <span class="nav-label text-purple-400" style="margin-left:20px;">Conversar</span>
+                            <i class="bi bi-chat-left-dots nav-icon"></i>
+                            <span class="nav-label text-purple-400">Conversar</span>
+                        </button>
+
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'learning' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'dashboard:learning' %}'">
+                            <i class="bi bi-lightbulb nav-icon"></i>
+                            <span class="nav-label text-purple-400">Aprendizagem</span>
                         </button>
 
                         <button
@@ -139,7 +157,14 @@
                             <i class="bi bi-clock-history nav-icon"></i>
                             <span class="nav-label text-purple-400">Histórico</span>
                         </button>
-                        {% if request.user.profile.role == "admin" %}
+                        <button
+                            class="nav-button {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'users:profile' %}'">
+                            <i class="bi bi-person-circle nav-icon"></i>
+                            <span class="nav-label text-purple-400">Meu perfil</span>
+                        </button>
+
+                        {% if request.user.is_superuser or request.user.profile.role == "admin" %}
                         <button
                             class="nav-button {% if request.resolver_match.url_name == 'reportscontent' %}active{% endif %}"
                             onclick="window.location.href='{% url 'reportscontent:reportscontent' %}'">
@@ -157,12 +182,14 @@
                     <h3 class="section-title">Configurações</h3>
                     <div class="nav-items">
 
+                        {% if request.user.is_superuser or request.user.profile.role == "admin" %}
                         <button
                             class="nav-button {% if request.resolver_match.url_name == 'networkconfig' %}active{% endif %}"
                             onclick="window.location.href='{% url 'networkconfig:networkconfig' %}'">
                             <i class="bi bi-wifi nav-icon"></i>
                             <span class="nav-label text-purple-400">Rede Wi-Fi</span>
                         </button>
+                        {% endif %}
 
                     </div>
                 </div>

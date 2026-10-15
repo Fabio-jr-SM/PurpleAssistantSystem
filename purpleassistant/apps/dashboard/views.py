@@ -16,14 +16,17 @@ from django.utils import timezone
 # ============================
 @login_required(login_url="users:login_page")
 def dashboard(request):
-    create_log("info", "Dashboard", "Dashboard carregado", user=request.user)
+    profile = getattr(request.user, "profile", None)
+    is_admin = request.user.is_superuser or getattr(profile, "role", "") == "admin"
+    welcome_audio_url = request.session.pop("welcome_audio_url", None)
+    welcome_message = request.session.pop("welcome_message", None)
     today = timezone.localdate()
     yesterday = today - timedelta(days=1)
 
     history_queryset = InteractionHistory.objects.filter(user=request.user)
     logs_queryset = SystemLog.objects.filter(
         Q(user=request.user) | Q(user__isnull=True)
-    )
+    ) if is_admin else SystemLog.objects.none()
 
     # Interações do usuário logado
     interactions_today = history_queryset.filter(timestamp__date=today).count()
@@ -41,7 +44,7 @@ def dashboard(request):
     audio_url = last.audio_file.url if last and last.audio_file else None
 
     # Status do ESP32
-    esp32_status = DeviceStatus.objects.first()
+    esp32_status = DeviceStatus.objects.first() if is_admin else None
     esp32_online = False
     if esp32_status and esp32_status.last_seen:
         now = timezone.now()
@@ -104,9 +107,21 @@ def dashboard(request):
         "total_logs": logs_queryset.count(),
         "recent_logs": logs_queryset[:8],
         "chart_data": chart_data,
+        "welcome_audio_url": welcome_audio_url,
+        "welcome_message": welcome_message,
+        "is_admin": is_admin,
+        "profile": profile,
+        "recent_interactions": history_queryset.order_by("-timestamp")[:5],
     }
 
     return render(request, "dashboard/dashboard.html", context)
+
+
+@login_required(login_url="users:login_page")
+def learning(request):
+    """Área de aprendizagem que resume as preferências e leva à conversa."""
+    profile = getattr(request.user, "profile", None)
+    return render(request, "dashboard/learning.html", {"profile": profile})
 
 # ============================
 # CHAT PAGE (POST → envia pergunta)
@@ -114,7 +129,6 @@ def dashboard(request):
 @login_required(login_url="users:login_page")
 def chat_page(request):
 
-    create_log("info", "Dashboard", "View de chat acessada", user=request.user)
 
     if request.method == "POST":
         pergunta = request.POST.get("mensagem", "").strip()
@@ -137,6 +151,11 @@ def chat_page(request):
             api_response = requests.post(
                 url,
                 json={"question": pergunta},
+                cookies=request.COOKIES,
+                headers={
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRFToken": request.COOKIES.get("csrftoken", ""),
+                },
                 timeout=700
             )
             res = api_response.json()

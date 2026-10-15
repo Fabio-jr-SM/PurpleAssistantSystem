@@ -197,3 +197,48 @@
         display: none;
     }
 }
+
+/* Header alignment and responsive identity */
+.header {
+    min-height: 4.5rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 3px 16px rgba(37, 16, 68, .05);
+}
+
+.header .container,
+.header-content {
+    min-height: 4.5rem;
+}
+
+.header-greeting {
+    color: #6d28d9;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.logo-text,
+.logo-title {
+    font-family: 'Outfit', sans-serif;
+    color: #251044;
+}
+
+.actions-container {
+    gap: .6rem;
+}
+
+@media (max-width: 575.98px) {
+    .header-content {
+        gap: .5rem;
+    }
+
+    .logo-subtitle,
+    .user-info,
+    .logout-text {
+        display: none !important;
+    }
+
+    .logo-text {
+        font-size: 1rem;
+    }
+}

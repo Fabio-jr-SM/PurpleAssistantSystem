@@ -340,3 +340,131 @@
         overflow: visible;
     }
 }
+
+/* PurpleAssistant navigation refresh */
+.sidebar {
+    top: 4.5rem;
+    width: 16.25rem;
+    height: calc(100vh - 4.5rem);
+    padding: 1.25rem 0.9rem;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    box-shadow: 8px 0 24px rgba(37, 16, 68, 0.04);
+    z-index: 1000;
+    transition: width .2s ease, transform .2s ease;
+}
+
+.sidebar-nav,
+.nav-items {
+    gap: .35rem;
+}
+
+.section-title {
+    margin: 1.25rem .8rem .55rem;
+    color: #94a3b8;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.nav-button {
+    width: 100%;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .7rem .85rem;
+    border: 0;
+    border-radius: .75rem;
+    background: transparent;
+    color: #475569;
+    text-align: left;
+    transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.nav-button .nav-label {
+    color: inherit !important;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.nav-button .nav-icon {
+    width: 1.25rem;
+    flex: 0 0 1.25rem;
+    color: inherit;
+    font-size: 1.05rem;
+    text-align: center;
+}
+
+.nav-button:hover {
+    background: #f5f0ff;
+    color: #6d28d9;
+    transform: translateX(2px);
+}
+
+.nav-button.active {
+    background: #6d28d9;
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(109, 40, 217, .2);
+}
+
+.nav-button.active .nav-label,
+.nav-button.active .nav-icon {
+    color: #ffffff !important;
+}
+
+.nav-separator {
+    margin: 1rem .65rem;
+    border-color: #e2e8f0;
+    opacity: 1;
+}
+
+.main-content {
+    min-width: 0;
+    margin-left: 16.25rem;
+    padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .sidebar.collapsed {
+        width: 4.5rem !important;
+    }
+
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .section-title,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .nav-arrow,
+    .sidebar.collapsed .sidebar-header .logo-text {
+        display: none;
+    }
+
+    .sidebar.collapsed .nav-button {
+        justify-content: center;
+        padding-inline: .5rem;
+    }
+
+    .main-content:has(~ .sidebar.collapsed) {
+        margin-left: 4.5rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        width: 16.25rem !important;
+        transform: translateX(-105%);
+    }
+
+    .sidebar:not(.collapsed) {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 1rem;
+    }
+
+    .custom-footer {
+        margin-left: 0 !important;
+    }
+}

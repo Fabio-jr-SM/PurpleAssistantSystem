@@ -18,7 +18,8 @@ flowchart TB
     subgraph infrastructure[Infraestrutura]
         DB[(SQLite)]
         Media[(MEDIA_ROOT)]
-        Gemini[Google Gemini API]
+        Gemini[Google Gemini API: chat e TTS]
+        Whisper[Faster-Whisper local: STT]
         Device[ESP32]
     end
     Templates --> JS
@@ -27,6 +28,7 @@ flowchart TB
     Views --> Services
     Views --> Models
     Services --> Gemini
+    Services --> Whisper
     Services --> Device
     Models --> DB
     Services --> Media

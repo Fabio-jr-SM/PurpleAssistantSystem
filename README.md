@@ -8,15 +8,17 @@ Assistente conversacional web integrado a IA generativa, áudio, ESP32 e robóti
 
 - Conversas por texto na tela **Talk**.
 - Captura de áudio no navegador e envio para transcrição.
-- Transcrição de áudio usando a API Gemini.
+- Transcrição local de áudio com Faster-Whisper, sem enviar o áudio ao Gemini.
 - Geração de resposta textual usando o endpoint compatível com OpenAI da API Gemini.
 - Síntese de voz (TTS) com Gemini e armazenamento em `media/`.
 - Histórico de interações por usuário, com agrupamento por data na tela Talk.
 - Dashboard com estatísticas de interações, áudio, sucesso/erro e logs.
 - Comunicação HTTP com ESP32 para disponibilizar o áudio gerado.
 - Atualização e consulta do status de rede do ESP32.
+- Entrega de saudações e respostas TTS ao ESP32 por fila de áudios pendentes.
 - Registro de logs em banco por meio do modelo `SystemLog`.
 - Administração de usuários e perfis com papéis `admin` e `user`.
+- Saudação de login personalizada com o nome do usuário e reprodução automática no dashboard.
 
 ## Visão rápida da arquitetura
 
@@ -58,6 +60,11 @@ Crie `purpleassistant/.env`:
 
 ```env
 GEMINI_API_KEY=sua_chave_gemini
+WHISPER_MODEL=small
+WHISPER_DEVICE=cpu
+WHISPER_COMPUTE_TYPE=int8
+WHISPER_CPU_THREADS=4
+WHISPER_BEAM_SIZE=5
 ```
 
 Aplique as migrações e crie um administrador:

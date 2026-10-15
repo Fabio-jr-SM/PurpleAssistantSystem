@@ -6,11 +6,9 @@ from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
 from apps.history.models import InteractionHistory
-from apps.reportscontent.utils import create_log
 
 @login_required(login_url="users:login_page")
 def talk(request):
-    create_log("info", "Talk", "Tela de conversas carregada", user=request.user)
     all_history = list(
         InteractionHistory.objects.filter(user=request.user)
         .order_by("timestamp")

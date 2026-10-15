@@ -4,12 +4,9 @@ from .models import InteractionHistory
 from django.db.models import Avg
 import json
 from django.http import JsonResponse
-from apps.reportscontent.utils import create_log
 
 @login_required(login_url='users:login_page')
 def history(request):
-
-    create_log("info", "History", "Histórico de interações carregado", user=request.user)
 
     # 🔒 MOSTRA APENAS INTERAÇÕES DO USUÁRIO LOGADO
     history_queryset = InteractionHistory.objects.filter(
@@ -63,7 +60,6 @@ def history(request):
     return render(request, "history/history.html", context)
 
 def history_api(request):
-    create_log("info", "History", "API de histórico consultada", user=request.user if request.user.is_authenticated else None)
     data = list(
         InteractionHistory.objects.values(
             "id",

@@ -1,0 +1,42 @@
+{% extends 'utils/base.html' %}
+
+{% block title %}Aprendizagem{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container animate-fade-in">
+    <div class="card-custom p-4 mb-4">
+        <span class="text-primary small fw-semibold text-uppercase">Seu percurso</span>
+        <h1 class="h3 mt-2 mb-2">Aprendizagem personalizada</h1>
+        <p class="text-muted mb-0">As preferências do seu perfil ajudam o PurpleAssistant a adaptar explicações, exemplos e exercícios.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-custom p-4 h-100">
+                <h2 class="h5 mb-3">Como o assistente pode ajudar</h2>
+                <div class="d-grid gap-3">
+                    <div class="d-flex gap-3"><i class="bi bi-chat-square-text fs-4 text-primary"></i><div><strong>Converse sobre qualquer tema</strong><p class="text-muted small mb-0">Faça perguntas na tela Conversar e acompanhe tudo no histórico.</p></div></div>
+                    <div class="d-flex gap-3"><i class="bi bi-sliders fs-4 text-primary"></i><div><strong>Defina seu jeito de aprender</strong><p class="text-muted small mb-0">Escolha nível de detalhe, ritmo, linguagem, exemplos e preferências de revisão.</p></div></div>
+                    <div class="d-flex gap-3"><i class="bi bi-arrow-repeat fs-4 text-primary"></i><div><strong>Ajuste quando quiser</strong><p class="text-muted small mb-0">Suas preferências podem ser alteradas em Meu perfil sem bloquear o uso da plataforma.</p></div></div>
+                </div>
+                <div class="mt-4 d-flex flex-wrap gap-2"><a class="btn btn-primary" href="{% url 'talk:talk' %}"><i class="bi bi-chat-dots me-2"></i>Conversar agora</a><a class="btn btn-outline-primary" href="{% url 'users:profile' %}"><i class="bi bi-person me-2"></i>Editar meu perfil</a></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-custom p-4 h-100">
+                <h2 class="h5 mb-3">Preferências atuais</h2>
+                {% if profile and profile.role == 'user' %}
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li class="mb-2"><strong>Formato:</strong> {{ profile.get_learning_format_display|default:'Ainda não definido' }}</li>
+                        <li class="mb-2"><strong>Detalhamento:</strong> {{ profile.get_detail_level_display|default:'Ainda não definido' }}</li>
+                        <li class="mb-2"><strong>Ritmo:</strong> {{ profile.get_learning_pace_display|default:'Ainda não definido' }}</li>
+                        <li><strong>Temas:</strong> {{ profile.subjects_interest|default:'Ainda não definidos' }}</li>
+                    </ul>
+                {% else %}
+                    <p class="text-muted small">Configure suas preferências de interação em Meu perfil.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

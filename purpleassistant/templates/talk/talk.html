@@ -108,6 +108,22 @@
                 <form id="chat-form" method="POST" action="{% url 'dashboard:chat_page' %}">
                     {% csrf_token %}
                     <input type="hidden" id="input-type" name="input_type" value="text">
+                    <div class="recording-panel" id="recording-panel" hidden>
+                        <div class="recording-status" aria-live="polite">
+                            <span class="recording-indicator"></span>
+                            <span id="recording-status-text">Gravando audio...</span>
+                        </div>
+                        <div class="recording-actions">
+                            <button type="button" class="recording-cancel-btn" id="cancel-recording-btn">
+                                <i class="bi bi-x-circle"></i>
+                                Cancelar
+                            </button>
+                            <button type="button" class="recording-send-btn" id="send-recording-btn">
+                                <i class="bi bi-send"></i>
+                                Enviar audio
+                            </button>
+                        </div>
+                    </div>
                     <div class="input-wrapper">
                         <button type="button" class="mic-btn" id="mic-btn" title="Gravar áudio" aria-label="Gravar áudio" data-transcribe-url="{% url 'assistantapi:transcribe' %}">
                             <i class="bi bi-mic"></i>

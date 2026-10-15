@@ -12,14 +12,32 @@
 <div class="container-fluid dashboard-container animate-fade-in">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h1 class="h3 mb-1">Visão geral do sistema</h1>
-            <p class="text-muted mb-0">Acompanhe o uso do PurpleAssistant, as conversas e os logs.</p>
+            {% if is_admin %}
+                <h1 class="h3 mb-1">Visão geral do sistema</h1>
+                <p class="text-muted mb-0">Acompanhe o uso do PurpleAssistant, as conversas e os logs.</p>
+            {% else %}
+                <h1 class="h3 mb-1">Seu painel de aprendizagem</h1>
+                <p class="text-muted mb-0">Veja seu progresso e continue sua jornada com o PurpleAssistant.</p>
+            {% endif %}
         </div>
         <a href="{% url 'talk:talk' %}" class="btn btn-primary">
             <i class="bi bi-chat-dots me-2"></i>Ir para Conversar
         </a>
     </div>
 
+    {% if welcome_audio_url %}
+        <div class="alert alert-primary d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4" id="welcomeGreeting" data-audio="{{ welcome_audio_url }}">
+            <div>
+                <i class="bi bi-volume-up me-2"></i>
+                <span>{{ welcome_message }}</span>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm d-none" id="playWelcomeAudioButton">
+                <i class="bi bi-play-fill me-1"></i>Ouvir saudação
+            </button>
+        </div>
+    {% endif %}
+
+    {% if is_admin %}
     <div class="row g-4 mb-4">
         <div class="col-sm-6 col-xl-3">
             <div class="card-custom card-primary h-100 p-3">
@@ -151,6 +169,103 @@
             {% endif %}
         </div>
     </div>
+    {% else %}
+        <section class="student-welcome-card card-custom p-4 mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center">
+                <div>
+                    <span class="student-kicker">PERFIL DO ALUNO</span>
+                    <h2 class="h4 mb-2">Ola, {{ profile.preferred_name|default:request.user.first_name|default:request.user.username }}!</h2>
+                    <p class="text-muted mb-0">Este e o seu espaco para acompanhar conversas, objetivos e evolucao.</p>
+                </div>
+                <a href="{% url 'users:profile' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-person-gear me-2"></i>Completar meu perfil
+                </a>
+            </div>
+            <div class="student-profile-facts mt-4">
+                <span><i class="bi bi-mortarboard me-1"></i>{{ profile.class_level|default:'Turma nao informada' }}</span>
+                <span><i class="bi bi-building me-1"></i>{{ profile.institution|default:'Instituicao nao informada' }}</span>
+                <span><i class="bi bi-book me-1"></i>{{ profile.subjects_interest|default:'Escolha suas disciplinas de interesse' }}</span>
+            </div>
+        </section>
+
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Total de interacoes</p>
+                    <span class="h2 mb-0">{{ total_interactions }}</span>
+                    <small class="text-muted d-block mt-2">{{ interactions_today }} hoje</small>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Taxa de sucesso</p>
+                    <span class="h2 mb-0">{{ success_rate }}%</span>
+                    <small class="text-muted d-block mt-2">{{ successful_interactions }} respostas concluidas</small>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Mensagens de texto</p>
+                    <span class="h2 mb-0">{{ text_interactions }}</span>
+                    <small class="text-muted d-block mt-2">Perguntas digitadas</small>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Mensagens de audio</p>
+                    <span class="h2 mb-0">{{ audio_interactions }}</span>
+                    <small class="text-muted d-block mt-2">Perguntas faladas</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card-custom h-100 p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Ultimas conversas</h2>
+                            <p class="text-muted small mb-0">Continue de onde voce parou.</p>
+                        </div>
+                        <a href="{% url 'talk:talk' %}" class="btn btn-sm btn-primary">Conversar</a>
+                    </div>
+                    <div class="student-conversations">
+                        {% for interaction in recent_interactions %}
+                            <a class="student-conversation-item" href="{% url 'talk:talk' %}#interaction-{{ interaction.id }}">
+                                <span class="student-conversation-icon"><i class="bi bi-chat-left-text"></i></span>
+                                <span class="student-conversation-content">
+                                    <strong>{{ interaction.question|default:'Interacao sem pergunta'|truncatechars:64 }}</strong>
+                                    <small>{{ interaction.timestamp|date:'d/m/Y H:i' }} - {{ interaction.status|title }}</small>
+                                </span>
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        {% empty %}
+                            <div class="student-empty-state">
+                                <i class="bi bi-chat-square-heart"></i>
+                                <p>Voce ainda nao iniciou uma conversa.</p>
+                                <a href="{% url 'talk:talk' %}">Fazer minha primeira pergunta</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card-custom h-100 p-3">
+                    <h2 class="h5 mb-1">Seus objetivos</h2>
+                    <p class="text-muted small">Preferencias que ajudam o assistente a ensinar melhor.</p>
+                    <div class="student-goal-block">
+                        <span>Temas de interesse</span>
+                        <p>{{ profile.learning_topics|default:'Ainda nao informado.' }}</p>
+                    </div>
+                    <div class="student-goal-block">
+                        <span>Objetivo de curto prazo</span>
+                        <p>{{ profile.short_term_goals|default:'Defina um objetivo no seu perfil.' }}</p>
+                    </div>
+                    <a href="{% url 'users:profile' %}" class="small text-decoration-none">Editar preferencias de aprendizagem <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 </div>
 
 {{ chart_data|json_script:"dashboard-chart-data" }}
@@ -158,6 +273,7 @@
 
 {% block script %}
 <script src="{% static 'js/dashboard.js' %}"></script>
+{% if is_admin %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const data = JSON.parse(document.getElementById('dashboard-chart-data').textContent);
@@ -195,4 +311,5 @@
         });
     });
 </script>
+{% endif %}
 {% endblock %}

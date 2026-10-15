@@ -154,5 +154,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 GEMINI_API_KEY = config("GEMINI_API_KEY")
 
+# Transcrição local com Faster-Whisper
+WHISPER_MODEL = config("WHISPER_MODEL", default="small")
+WHISPER_DEVICE = config("WHISPER_DEVICE", default="cpu")
+WHISPER_COMPUTE_TYPE = config("WHISPER_COMPUTE_TYPE", default="int8")
+WHISPER_CPU_THREADS = config("WHISPER_CPU_THREADS", cast=int, default=4)
+WHISPER_BEAM_SIZE = config("WHISPER_BEAM_SIZE", cast=int, default=5)
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

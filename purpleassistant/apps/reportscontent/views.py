@@ -18,7 +18,6 @@ def is_admin(user):
 @user_passes_test(is_admin, login_url="users:login_page")
 def reportscontent(request):
 
-    create_log("info", "ReportsContent", "Página de logs carregada", user=request.user)
 
     logs = SystemLog.objects.all().order_by("-timestamp")
 

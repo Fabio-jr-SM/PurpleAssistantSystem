@@ -29,7 +29,10 @@ def ask_view(request):
     create_log("info", "AssistantAPI", "Processamento de pergunta iniciado", f"Pergunta: {question}", request.user if request.user.is_authenticated else None)
 
     # 1 — Pede resposta ao ChatGPT
-    answer = ask_chatgpt(question)
+    answer = ask_chatgpt(
+        question,
+        user=request.user if request.user.is_authenticated else None,
+    )
 
     # 2 — Gera áudio
     audio_path = generate_audio(answer)
@@ -109,8 +112,11 @@ def transcribe_view(request):
         return Response({"error": str(error)}, status=400)
     except Exception as error:
         create_log("error", "AssistantAPI", "Falha na transcrição do áudio", str(error))
+        error_message = "Não foi possível transcrever o áudio."
+        if settings.DEBUG:
+            error_message = f"{error_message} Detalhes: {error}"
         return Response(
-            {"error": "Não foi possível transcrever o áudio."},
+            {"error": error_message},
             status=500,
         )
 

@@ -6,6 +6,8 @@
 2. Informe usuário e senha.
 3. Após autenticar, use o menu para acessar Dashboard, Talk, Histórico e Rede.
 
+Após o login, o sistema gera uma saudação personalizada com o nome cadastrado, por exemplo: “Olá, Ana. Seja bem-vinda de volta ao PurpleAssistant. Estou pronta para conversar com você. O que você gostaria de fazer hoje?”. O áudio é reproduzido ao abrir o dashboard. Se o navegador bloquear a reprodução automática, clique em **Ouvir saudação**.
+
 Usuários com perfil `admin` também acessam a tela de logs e gerenciamento de usuários.
 
 ## Conversar por texto
@@ -23,9 +25,10 @@ A barra lateral agrupa as interações por data. O histórico pertence ao usuár
 2. Pressione o botão de microfone.
 3. Fale e solte o botão para finalizar.
 4. O navegador envia `gravacao.webm` para `/assistantapi/transcribe/`.
-5. O texto reconhecido é inserido na conversa e enviado para processamento.
+5. O backend transcreve o arquivo localmente com Faster-Whisper.
+6. O texto reconhecido é inserido na conversa e enviado para processamento.
 
-Se a transcrição falhar, consulte a mensagem exibida e os logs em `/reportscontent/`. Verifique especialmente `GEMINI_API_KEY`, conexão com a API e permissão de microfone.
+Se a transcrição falhar, consulte a mensagem exibida e os logs em `/reportscontent/`. Verifique a permissão do microfone, o espaço disponível para o modelo local e os parâmetros `WHISPER_*`.
 
 ## Dashboard
 

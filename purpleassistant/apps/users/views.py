@@ -8,7 +8,12 @@ from .models import Profile
 from .decorators import admin_required
 from django.db import IntegrityError
 from django.http import JsonResponse
+from django.conf import settings
+from django.db import transaction
 from apps.reportscontent.utils import create_log
+from apps.assistantapi.services.tts_service import generate_audio
+from apps.assistantapi.models import ESP32Audio
+from .forms import ProfileForm
 
 
 # LOGIN
@@ -36,7 +41,65 @@ def login_page(request):
 
         login(request, user)
         create_log("info", "Users", "Login realizado com sucesso", user=user)
-        return redirect("dashboard:dashboard")
+
+        profile, _ = Profile.objects.get_or_create(user=user)
+        if request.POST.get("greeting_preference_touched") == "1":
+            profile.greeting_enabled = request.POST.get("greeting_enabled") == "on"
+            profile.save(update_fields=["greeting_enabled"])
+        request.session.pop("welcome_audio_url", None)
+        request.session.pop("welcome_message", None)
+
+        if profile.greeting_enabled:
+            display_name = (profile.preferred_name or user.get_full_name() or user.username).strip()
+            welcome_text = (
+                f"Olá, {display_name}. Seja bem-vinda de volta ao PurpleAssistant. "
+                "Estou pronta para conversar com você. O que você gostaria de fazer hoje?"
+            )
+
+            try:
+                welcome_audio = generate_audio(welcome_text)
+                if welcome_audio:
+                    relative_audio = welcome_audio.removeprefix("media/")
+                    ESP32Audio.objects.create(
+                        user=user,
+                        text=welcome_text,
+                        audio_file=relative_audio,
+                    )
+                    create_log(
+                        "info",
+                        "ESP32",
+                        "Saudação de login enfileirada para o dispositivo",
+                        f"Arquivo: {relative_audio}",
+                        user,
+                    )
+                    request.session["welcome_audio_url"] = request.build_absolute_uri(
+                        f"{settings.MEDIA_URL}{relative_audio}"
+                    )
+                    request.session["welcome_message"] = welcome_text
+                else:
+                    create_log(
+                        "warning",
+                        "Users",
+                        "Login concluído, mas a saudação não foi gerada",
+                        user=user,
+                    )
+            except Exception as error:
+                create_log(
+                    "error",
+                    "Users",
+                    "Erro ao gerar saudação de login",
+                    str(error),
+                    user,
+                )
+
+        response = redirect("dashboard:dashboard")
+        response.set_cookie(
+            "greeting_enabled",
+            "1" if profile.greeting_enabled else "0",
+            max_age=60 * 60 * 24 * 365,
+            samesite="Lax",
+        )
+        return response
 
     return render(request, "users/auth/login_page.html")
 
@@ -44,15 +107,56 @@ def login_page(request):
 # LOGOUT
 def logout_view(request):
     create_log("info", "Users", "Logout realizado", user=request.user if request.user.is_authenticated else None)
+    greeting_enabled = getattr(getattr(request.user, "profile", None), "greeting_enabled", True)
     logout(request)
-    return redirect("users:login_page")
+    response = redirect("users:login_page")
+    response.set_cookie(
+        "greeting_enabled",
+        "1" if greeting_enabled else "0",
+        max_age=60 * 60 * 24 * 365,
+        samesite="Lax",
+    )
+    return response
+
+
+@login_required(login_url="users:login_page")
+def profile_view(request):
+    """Exibe e salva o perfil da própria conta autenticada."""
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        form = ProfileForm(request.user, request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            create_log("info", "Users", "Perfil pessoal atualizado", user=request.user)
+            messages.success(request, "Suas preferências foram salvas com sucesso.")
+            return redirect("users:profile")
+        create_log("warning", "Users", "Falha de validação ao atualizar perfil", user=request.user)
+    else:
+        form = ProfileForm(request.user, instance=profile)
+
+    is_student = profile.role == "user" and not request.user.is_superuser
+    completion_fields = [
+        profile.preferred_name,
+        profile.class_level,
+        profile.institution,
+        profile.subjects_interest,
+        profile.learning_format,
+    ] if is_student else [profile.preferred_name]
+    completion = round(sum(bool(value) for value in completion_fields) / len(completion_fields) * 100)
+
+    return render(request, "users/profile.html", {
+        "form": form,
+        "profile": profile,
+        "is_student": is_student,
+        "profile_completion": completion,
+    })
 
 
 # PAINEL ADMINISTRATIVO
 @login_required
 @admin_required
 def user_management(request):
-    create_log("info", "Users", "Painel de usuários carregado", user=request.user)
     users = User.objects.select_related("profile").all()
 
     return render(request, "users/admin/user_management.html", {
@@ -67,39 +171,49 @@ def user_management(request):
 @login_required
 @admin_required
 def user_create(request):
-    create_log("info", "Users", "View de criação de usuário acessada", user=request.user)
     if request.method == "POST":
-        name = request.POST.get("name")
-        email = request.POST.get("email")
+        name = request.POST.get("name", "").strip()
+        email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password")
-        role = request.POST.get("role")
-        department = request.POST.get("department", "")
-        status = request.POST.get("status")
+        role = request.POST.get("role") or "user"
+        department = request.POST.get("department", "").strip()
+        status = request.POST.get("status") or "active"
 
         if not all([name, email, password]):
             create_log("warning", "Users", "Criação de usuário sem campos obrigatórios", user=request.user)
             messages.error(request, "Preencha todos os campos obrigatórios.")
             return redirect("users:user_management")
 
+        valid_roles = {choice[0] for choice in Profile.ROLE_CHOICES}
+        valid_statuses = {choice[0] for choice in Profile.STATUS_CHOICES}
+        if role not in valid_roles or status not in valid_statuses:
+            messages.error(request, "A função ou o status informado é inválido.")
+            return redirect("users:user_management")
+
         try:
-            user = User.objects.create_user(
-                username=email,
-                first_name=name,
-                email=email,
-                password=password,
-                is_active=(status == "active")
-            )
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=email,
+                    first_name=name,
+                    email=email,
+                    password=password,
+                    is_active=(status == "active")
+                )
+
+                # O sinal post_save do User já cria o Profile. Atualize-o
+                # em vez de tentar inserir um segundo registro OneToOne.
+                Profile.objects.update_or_create(
+                    user=user,
+                    defaults={
+                        "role": role,
+                        "department": department,
+                        "status": status,
+                    },
+                )
         except IntegrityError:
             create_log("warning", "Users", "Tentativa de criar usuário duplicado", f"E-mail: {email}", request.user)
             messages.error(request, "Já existe um usuário com este e-mail.")
             return redirect("users:user_management")
-
-        Profile.objects.create(
-            user=user,
-            role=role,
-            department=department,
-            status=status,
-        )
 
         create_log("info", "Users", "Usuário criado com sucesso", f"E-mail: {email}", request.user)
 
@@ -113,7 +227,6 @@ def user_create(request):
 @login_required
 @admin_required
 def user_delete(request):
-    create_log("info", "Users", "View de exclusão de usuário acessada", user=request.user)
     if request.method == "POST":
         user_id = request.POST.get("user_id")
 
@@ -135,7 +248,6 @@ def user_delete(request):
 @login_required
 @admin_required
 def user_toggle_status(request, user_id):
-    create_log("info", "Users", "View de alteração de status acessada", f"Usuário ID: {user_id}", request.user)
     user = get_object_or_404(User, id=user_id)
 
     if request.user.id == user.id:
@@ -155,14 +267,14 @@ def user_toggle_status(request, user_id):
 @login_required
 @admin_required
 def user_edit(request, user_id):
-    create_log("info", "Users", "View de edição de usuário acessada", f"Usuário ID: {user_id}", request.user)
     user = get_object_or_404(User, id=user_id)
     profile = user.profile
 
     if request.method == "POST":
         user.first_name = request.POST.get("name")
         user.email = request.POST.get("email")
-        profile.role = request.POST.get("role")
+        if user.id != request.user.id:
+            profile.role = request.POST.get("role")
         profile.department = request.POST.get("department")
 
         # Ativo / Inativo
@@ -185,7 +297,6 @@ def user_edit(request, user_id):
 
 
 def users_api(request):
-    create_log("info", "Users", "API de usuários consultada", user=request.user if request.user.is_authenticated else None)
     data = list(
         User.objects.values(
             "id",
