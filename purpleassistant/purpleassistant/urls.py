@@ -13,4 +13,5 @@ urlpatterns = [
     path('networkconfig/',include('apps.networkconfig.urls',namespace='networkconfig')),
     path('reportscontent/',include('apps.reportscontent.urls',namespace='reportscontent')),
     path('assistantapi/',include('apps.assistantapi.urls',namespace='assistantapi')),
+    path('reconhecimento/',include('apps.reconhecimento.urls',namespace='reconhecimento'))
 ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

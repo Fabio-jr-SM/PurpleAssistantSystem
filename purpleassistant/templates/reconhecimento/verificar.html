@@ -1,0 +1,93 @@
+<!-- apps/reconhecimento/templates/reconhecimento/verificar.html -->
+{% extends 'utils/base.html' %}
+{% load static %}
+
+{% block title %}Reconhecimento Facial{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <h2 class="text-center mb-4">Verificação de Identidade</h2>
+
+            {% if resultado %}
+                {% if resultado.sucesso %}
+                    <div class="alert alert-success">
+                        <h4>✅ Bem-vindo(a), {{ resultado.nome }}!</h4>
+                        <p>Confiança: {{ resultado.distancia }}</p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-danger">
+                        <h4>❌ {{ resultado.mensagem }}</h4>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <div class="camera-container">
+                <video id="camera" autoplay playsinline class="w-100 rounded border" 
+                       style="min-height: 70vh; max-height: 85vh; object-fit: cover; background: #000;">
+                </video>
+            </div>
+
+            <div class="d-flex gap-2 mt-3 justify-content-center">
+                <button type="button" class="btn btn-primary btn-lg px-5" id="captureBtn">📸 Verificar Identidade</button>
+            </div>
+
+            <form id="formReconhecimento" method="POST" enctype="multipart/form-data" style="display: none;">
+                {% csrf_token %}
+                <input type="file" id="imagemInput" name="imagem_capturada">
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .camera-container {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+    }
+    .camera-container video {
+        display: block;
+        width: 100%;
+    }
+    @media (max-width: 768px) {
+        .camera-container video {
+            min-height: 60vh;
+            max-height: 70vh;
+        }
+    }
+</style>
+
+<script>
+    const camera = document.getElementById('camera');
+    const captureBtn = document.getElementById('captureBtn');
+    const formReconhecimento = document.getElementById('formReconhecimento');
+    const imagemInput = document.getElementById('imagemInput');
+
+    // abre a câmera assim que a página carrega
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+        .then(stream => {
+            camera.srcObject = stream;
+        })
+        .catch(err => {
+            alert('Não foi possível acessar a câmera: ' + err.message);
+        });
+
+    captureBtn.addEventListener('click', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = camera.videoWidth;
+        canvas.height = camera.videoHeight;
+        canvas.getContext('2d').drawImage(camera, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob((blob) => {
+            const file = new File([blob], 'verificacao.jpg', { type: 'image/jpeg' });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            imagemInput.files = dataTransfer.files;
+
+            formReconhecimento.submit();  // envia automaticamente após capturar
+        }, 'image/jpeg', 0.90);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+FROM serengil/deepface:latest
+
+# Mantém o WORKDIR original da imagem base
+WORKDIR /app/deepface/api/src
+
+# Copia os arquivos do microserviço para o WORKDIR correto
+COPY requirements-api.txt .
+COPY api.py .
+
+# Instala apenas o Flask
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+# NÃO sobrescreve o ENTRYPOINT (deixa o entrypoint.sh da imagem base)
+# Apenas define o CMD para rodar nosso api.py
+CMD ["python", "api.py"]

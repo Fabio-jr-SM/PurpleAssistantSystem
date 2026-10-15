@@ -15,11 +15,41 @@ services:
       - .env
 
     volumes:
-       - .:/app
-       - ./media:/app/media           # ← bind mount
-       - purple_static:/app/staticfiles
+      - .:/app
+      - ./media:/app/media
+      - purple_static:/app/staticfiles
 
     command: python manage.py runserver 0.0.0.0:8000
+
+    depends_on:
+      - deepface-api
+
+    environment:
+      - DEEPFACE_API_URL=http://deepface-api:5001
+
+  deepface-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.deepface
+
+    container_name: deepface-api
+
+    restart: unless-stopped
+
+    ports:
+      - "5001:5001"
+
+    volumes:
+      - ./media:/app/media
+
+    # Opcional: se quiser usar GPU, descomente o bloco abaixo
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
 
 volumes:
   purple_media:

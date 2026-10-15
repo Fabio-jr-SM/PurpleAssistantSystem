@@ -188,14 +188,13 @@
                                 <span class="nav-badge">Admin</span>
                                 <i class="bi bi-chevron-right nav-arrow"></i>
                             </button>
-
-                            {% comment %} <button
-                                class="nav-button {% if request.resolver_match.url_name == 'face_verification' %}active{% endif %}"
-                                onclick="window.location.href='{% url 'users:face_verification' %}'">
-                                <i class="bi bi-person-badge nav-icon"></i>
-                                <span class="nav-label text-purple-400">Verificação Facial</span>
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'verificar' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'reconhecimento:verificar' %}'">
+                                <i class="bi bi-camera nav-icon"></i>
+                                <span class="nav-label text-purple-400">Verificar Identidade</span>
                                 <i class="bi bi-chevron-right nav-arrow"></i>
-                            </button> {% endcomment %}
+                            </button>
 
                         </div>
                         </div>
