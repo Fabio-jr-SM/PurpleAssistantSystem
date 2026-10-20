@@ -242,3 +242,141 @@
         font-size: 1rem;
     }
 }
+
+/* Identidade e hierarquia do cabeçalho */
+.header {
+    min-height: 4.5rem;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(14px);
+}
+
+.header-content {
+    padding-inline: .25rem;
+}
+
+.logo-wrapper {
+    gap: .85rem;
+}
+
+.logo-icon-inner {
+    display: grid;
+    width: 2.65rem;
+    height: 2.65rem;
+    padding: 0;
+    place-items: center;
+    border-radius: .8rem;
+}
+
+.logo-icon-inner i {
+    font-size: 1.05rem;
+}
+
+.logo-text {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: -.02em;
+}
+
+.logo-subtitle {
+    margin-top: .1rem;
+    font-size: .7rem;
+}
+
+.user-summary {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+    margin-right: .35rem;
+}
+
+.user-copy {
+    display: flex;
+    min-width: 0;
+    align-items: flex-end;
+    flex-direction: column;
+    gap: .12rem;
+}
+
+.header-greeting {
+    max-width: 14rem;
+    overflow: hidden;
+    color: #251044;
+    font-size: .84rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-role {
+    color: #64748b;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.user-avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex: 0 0 2.6rem;
+    object-fit: cover;
+    border: 2px solid #ede9fe;
+    border-radius: 50%;
+}
+
+.user-avatar-initial {
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed, #c026d3);
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+.actions-container {
+    gap: .75rem;
+}
+
+.theme-toggle {
+    width: 2.35rem;
+    height: 2.35rem;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.logout-button {
+    min-height: 2.35rem;
+    border-color: #e2e8f0;
+    background: #fff;
+}
+
+.logout-button a {
+    color: #475569 !important;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .header-content {
+        padding-inline: 0;
+    }
+
+    .logo-subtitle,
+    .user-copy,
+    .logout-text {
+        display: none !important;
+    }
+
+    .user-summary {
+        margin-right: 0;
+    }
+
+    .user-avatar {
+        width: 2.35rem;
+        height: 2.35rem;
+        flex-basis: 2.35rem;
+    }
+
+    .logout-button {
+        padding: .45rem .6rem;
+    }
+}

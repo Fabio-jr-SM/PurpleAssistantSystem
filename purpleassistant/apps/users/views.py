@@ -101,7 +101,13 @@ def login_page(request):
         )
         return response
 
-    return render(request, "users/auth/login_page.html")
+    greeting_cookie = request.COOKIES.get("greeting_enabled")
+    greeting_enabled = greeting_cookie != "0"
+    return render(
+        request,
+        "users/auth/login_page.html",
+        {"greeting_enabled": greeting_enabled},
+    )
 
 
 # LOGOUT
@@ -208,13 +214,24 @@ def user_create(request):
             messages.error(request, "Já existe um usuário com este e-mail.")
             return redirect("users:user_management")
 
-        Profile.objects.create(
+        # O sinal post_save de User já cria o Profile. Atualize o registro
+        # existente para evitar violação do OneToOneField durante o cadastro.
+        profile, _ = Profile.objects.update_or_create(
             user=user,
-            role=role,
-            department=department,
-            status=status,
-            face_image=face_image,  # salva a imagem
+            defaults={
+                "role": role,
+                "department": department,
+                "status": status,
+            },
         )
+
+        # A imagem é salva depois da criação do usuário. Assim, o arquivo é
+        # tratado pelo ImageField e o sinal de Profile pode gerar o embedding
+        # sem tentar inserir um segundo perfil.
+        if face_image:
+            profile.face_image = face_image
+            profile.face_embedding = None
+            profile.save()
 
         messages.success(request, "Usuário criado com sucesso!")
         return redirect("users:user_management")

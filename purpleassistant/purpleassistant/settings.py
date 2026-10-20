@@ -30,11 +30,8 @@ INSTALLED_APPS = [
     'apps.networkconfig',
     'apps.reportscontent',
     'apps.assistantapi',
-<<<<<<< HEAD
     'apps.reconhecimento',
-=======
     'apps.talk',
->>>>>>> origin/feature/respostas-personalizadas-purpleassistant
 
     'rest_framework',
     'corsheaders',
@@ -91,6 +88,9 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            'timeout': 30,
+        },
     }
 }
 """

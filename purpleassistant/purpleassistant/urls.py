@@ -13,6 +13,6 @@ urlpatterns = [
     path('networkconfig/',include('apps.networkconfig.urls',namespace='networkconfig')),
     path('reportscontent/',include('apps.reportscontent.urls',namespace='reportscontent')),
     path('assistantapi/',include('apps.assistantapi.urls',namespace='assistantapi')),
-    path('reconhecimento/',include('apps.reconhecimento.urls',namespace='reconhecimento'))
+    path('reconhecimento/',include('apps.reconhecimento.urls',namespace='reconhecimento')),
     path('talk/',include('apps.talk.urls',namespace='talk')),
 ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -62,54 +62,20 @@
             <div class="actions-container">
 
                 <!-- Info do Usuário -->
-               <div class="user-info text-end me-3 d-flex align-items-center gap-2">
-    <div class="d-flex flex-column align-items-end">
-        <span class="fw-bold">
-            {{ request.user.first_name|default:request.user.username }}
-        </span>
-        <span class="small text-muted">
-            {% if request.user.is_superuser %}
-                Admin
-            {% else %}
-                Usuário
-            {% endif %}
-        </span>
-    </div>
-
-    {% if request.user.profile.face_image %}
-        <img src="{{ request.user.profile.face_image.url }}"
-             alt="{{ request.user.first_name }}"
-             class="rounded-circle"
-             style="width: 42px; height: 42px; object-fit: cover;">
-    {% else %}
-        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white fw-bold"
-             style="width: 42px; height: 42px; font-size: 16px;">
-            {{ request.user.first_name|first|upper|default:request.user.username|first|upper }}
-        </div>
-    {% endif %}
-</div>
-                <div class="user-info text-end me-3 d-flex flex-column align-items-end">
-                    <span class="header-greeting">
+                <div class="user-summary">
+                    <div class="user-copy">
                         {% if request.user.profile.greeting_enabled %}
-                            Olá, {{ request.user.profile.preferred_name|default:request.user.first_name|default:request.user.username }}!
-                        {% else %}
-                            PurpleAssistant
+                            <span class="header-greeting">Olá, {{ request.user.profile.preferred_name|default:request.user.first_name|default:request.user.username }}!</span>
                         {% endif %}
-                    </span>
-                    <span class="fw-bold">
-                        {{ request.user.first_name|default:request.user.username }}
-                    </span>
-                    <span class="small text-muted">
-                        {% if request.user.is_superuser %}
-                            Admin
-                        {% elif request.user.profile.role == "user" %}
-                            Aluno
-                        {% elif request.user.profile.role == "admin" %}
-                            Admin
-                        {% else %}
-                            Usuário
-                        {% endif %}
-                    </span>
+                        <span class="user-role">
+                            {% if request.user.is_superuser or request.user.profile.role == "admin" %}Administrador{% elif request.user.profile.role == "user" %}Aluno{% else %}Usuário{% endif %}
+                        </span>
+                    </div>
+                    {% if request.user.profile.face_image %}
+                        <img src="{{ request.user.profile.face_image.url }}" alt="Foto de perfil" class="user-avatar">
+                    {% else %}
+                        <span class="user-avatar user-avatar-initial" aria-hidden="true">{{ request.user.profile.preferred_name|default:request.user.first_name|default:request.user.username|first|upper }}</span>
+                    {% endif %}
                 </div>
 
                 <!-- Toggle de Tema -->

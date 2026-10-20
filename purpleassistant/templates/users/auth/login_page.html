@@ -37,105 +37,8 @@
                 <span><i class="bi bi-check-lg"></i> IA conversacional</span>
                 <span><i class="bi bi-check-lg"></i> Perfil de aprendizagem</span>
                 <span><i class="bi bi-check-lg"></i> Robô conectado</span>
-    <!-- Main Container -->
-    <div class="main-container">
-        <div class="container d-flex align-items-center justify-content-center" style="height: 100%;">
-            <div class="row align-items-center w-100 justify-content-center">
-                
-                <!-- Right Side - Login Form -->
-                <div class="col-12 col-md-8 col-lg-6 mx-auto animate-slide-in-right">
-  
-                    <!-- Login Card -->
-                    <div class="login-card-wrapper">
-                        <div class="login-card">
-                            <!-- Header -->
-                            <div class="text-center mb-3">
-                                <h2 class="text-white fw-bold mb-2">Bem-vindo de volta</h2>
-                                <p class="text-white text-gray-400">Entre para acessar seu assistente de IA</p>
-                            </div>
-                            
-                            <!-- Form -->
-                            <form id="loginForm" method="post" action="{% url 'users:login_page' %}">
-                                {% csrf_token %}
-                                <!-- Email Field -->
-                                <div class="mb-3">
-                                    <label for="email" class="form-label">E-mail</label>
-                                    <div class="input-wrapper">
-                                        <i class="bi bi-envelope input-icon"></i>
-                                        <input 
-                                            type="email" 
-                                            class="form-control form-control-custom" 
-                                            id="email" 
-                                            placeholder="seu@email.com" 
-                                            name="username"
-                                            required
-                                        >
-                                    </div>
-                                </div>
-                                
-                                <!-- Password Field -->
-                                <div class="mb-3">
-                                    <label for="password" class="form-label">Senha</label>
-                                    <div class="input-wrapper">
-                                        <i class="bi bi-lock input-icon"></i>
-                                        <input 
-                                            type="password" 
-                                            name="password" 
-                                            class="form-control form-control-custom" 
-                                            id="password" 
-                                            placeholder="••••••••" 
-                                            required
-                                        >
-                                    </div>
-                                </div>
-
-                                <div class="form-check mb-3">
-                                    <input type="hidden" name="greeting_preference_touched" id="greetingPreferenceTouched" value="0">
-                                    <input class="form-check-input" type="checkbox" name="greeting_enabled" value="on" id="greetingEnabled" checked>
-                                    <label class="form-check-label text-white" for="greetingEnabled">
-                                        Mostrar saudação personalizada ao entrar
-                                    </label>
-                                    <div class="small text-white-50 ms-4">Você poderá alterar essa preferência em Meu perfil.</div>
-                                </div>
-                                
-                                <!-- Forgot Password Link -->
-                                <div class="d-flex justify-content-end mb-3">
-                                    <a href="#" class="text-purple-400 text-decoration-none" id="forgotPassword">
-                                        Esqueceu sua senha?
-                                    </a>
-                                </div>
-
-                                <!-- Login Button -->
-                                <button type="submit" class="btn btn-login mb-0" id="loginButton">
-                                    <span class="d-flex align-items-center justify-content-center gap-2">
-                                        <span>Entrar no PurpleAssistant</span>
-                                        <i class="bi bi-arrow-right btn-arrow"></i>
-                                    </span>
-                                </button>
-
-                                {% if messages %}
-                                    <div class="alert alert-danger mt-2">
-                                        {% for message in messages %}
-                                        {{ message }}
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                            </form>
-                        </div>
-                    </div>
-                    
-                    <!-- Footer Info - Mobile -->
-                    <div class="d-lg-none mt-3 text-center">
-                        <div class="d-flex align-items-center justify-content-center gap-2 text-purple-400">
-                            <i class="bi bi-stars animate-pulse"></i>
-                            <span class="fw-medium" style="color:#ffff;">Powered by AI</span>
-                            <i class="bi bi-stars animate-pulse"></i>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
-
     </section>
 
     <!-- Seção direita: Formulário -->
@@ -157,7 +60,6 @@
                 <p>Use suas credenciais institucionais para acessar seu espaço.</p>
             </div>
 
-            <!-- ===================== FORM ===================== -->
             <form id="loginForm" method="post" action="{% url 'users:login_page' %}">
                 {% csrf_token %}
 
@@ -203,6 +105,15 @@
                     </div>
                 </div>
 
+                <div class="form-check mb-3">
+                    <input type="hidden" name="greeting_preference_touched" id="greetingPreferenceTouched" value="0">
+                    <input class="form-check-input" type="checkbox" name="greeting_enabled" value="on" id="greetingEnabled" {% if greeting_enabled %}checked{% endif %}>
+                    <label class="form-check-label" for="greetingEnabled">
+                        Mostrar saudação personalizada ao entrar
+                    </label>
+                    <div class="small text-muted ms-4">Você poderá alterar essa preferência em Meu perfil.</div>
+                </div>
+
                 <!-- Forgot Password Link -->
                 <div class="d-flex justify-content-end mb-3">
                     <a href="#" class="text-purple-400 text-decoration-none" id="forgotPassword">
@@ -219,15 +130,13 @@
                 </button>
 
                 {% if messages %}
-                    <div class="alert alert-danger mt-2">
+                                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-danger{% endif %} mt-2">
                         {% for message in messages %}
                         {{ message }}
                         {% endfor %}
                     </div>
                 {% endif %}
             </form>
-            <!-- =================== FIM DO FORM =================== -->
-
             <!-- Divisor -->
             <div class="divider">ou</div>
 
@@ -288,6 +197,12 @@
     const eyeIcon = document.getElementById('eyeIcon');
     const forgotPasswordBtn = document.getElementById('forgotPassword');
     const loginButton = document.getElementById('loginButton');
+    const greetingEnabled = document.getElementById('greetingEnabled');
+    const greetingPreferenceTouched = document.getElementById('greetingPreferenceTouched');
+
+    greetingEnabled?.addEventListener('change', function () {
+        if (greetingPreferenceTouched) greetingPreferenceTouched.value = '1';
+    });
 
     // ===== Toggle de senha =====
     togglePasswordBtn?.addEventListener('click', function () {
