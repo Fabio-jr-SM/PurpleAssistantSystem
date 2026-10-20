@@ -1,0 +1,144 @@
+{% extends 'utils/base.html' %}
+{% load static %}
+
+{% block title %}Conversar{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/talk.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="app-container animate-fade-in">
+    <header class="main-header">
+        <div class="header-title">
+            <h1>Conversar com PurpleAssistant</h1>
+            <p>Todo o seu histórico de conversas fica organizado por data.</p>
+        </div>
+        <div class="status-badge"><span class="dot"></span> Sessão ativa</div>
+    </header>
+
+    <main class="talk-layout">
+        <aside class="conversation-sidebar" aria-label="Histórico de conversas">
+            <div class="conversation-sidebar-header">
+                <div>
+                    <h2>Conversas</h2>
+                    <span>{{ conversation_count }} interações</span>
+                </div>
+                <button type="button" class="new-conversation-btn" id="new-conversation-btn" title="Ir para uma nova mensagem">
+                    <i class="bi bi-pencil-square"></i>
+                </button>
+            </div>
+
+            <nav class="conversation-list" id="conversation-list">
+                {% for group in conversation_groups %}
+                    <section class="conversation-date-group">
+                        <h3>{{ group.label }}</h3>
+                        {% for interaction in group.items %}
+                            <a class="conversation-link{% if forloop.first and forloop.parentloop.first %} active{% endif %}"
+                               href="#interaction-{{ interaction.id }}"
+                               data-target="interaction-{{ interaction.id }}">
+                                <i class="bi bi-chat-left-text"></i>
+                                <span>{{ interaction.question|default:'Interação sem pergunta'|truncatechars:42 }}</span>
+                                <time>{{ interaction.timestamp|date:'H:i' }}</time>
+                            </a>
+                        {% endfor %}
+                    </section>
+                {% empty %}
+                    <div class="empty-conversations">
+                        <i class="bi bi-chat-square-dots"></i>
+                        <p>Nenhuma conversa ainda.</p>
+                        <small>Envie sua primeira mensagem ao PurpleAssistant.</small>
+                    </div>
+                {% endfor %}
+            </nav>
+        </aside>
+
+        <section class="chat-window">
+            <div class="chat-header">
+                <div class="bot-info">
+                    <div class="bot-avatar"><i class="bi bi-robot"></i></div>
+                    <div class="bot-details">
+                        <h2>PurpleAssistant</h2>
+                        <p>Assistente pessoal · áudio disponível</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages" aria-live="polite">
+                {% for interaction in all_history %}
+                    <article class="conversation-turn" id="interaction-{{ interaction.id }}">
+                        {% if interaction.question %}
+                            <div class="message user-message">
+                                <div class="bubble">
+                                    <span class="sender-name">Você</span>
+                                    <p>{{ interaction.question|linebreaksbr }}</p>
+                                    <time datetime="{{ interaction.timestamp|date:'c' }}">{{ interaction.timestamp|date:'d/m/Y H:i' }}</time>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if interaction.response %}
+                            <div class="message bot-message">
+                                <div class="bubble">
+                                    <span class="sender-name">PurpleAssistant</span>
+                                    <p>{{ interaction.response|linebreaksbr }}</p>
+                                    <div class="message-meta">
+                                        <time datetime="{{ interaction.timestamp|date:'c' }}">{{ interaction.timestamp|date:'d/m/Y H:i' }}</time>
+                                        {% if interaction.audio_file %}
+                                            <button type="button" class="audio-btn" data-audio="{{ interaction.audio_file.url }}">
+                                                <i class="bi bi-volume-up"></i> Ouvir resposta
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <div class="message bot-message" id="welcome-message">
+                        <div class="bubble">
+                            <span class="sender-name">PurpleAssistant</span>
+                            <p>Olá! Sou o PurpleAssistant. Como posso ajudar você hoje?</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="chat-input-area">
+                <form id="chat-form" method="POST" action="{% url 'dashboard:chat_page' %}">
+                    {% csrf_token %}
+                    <input type="hidden" id="input-type" name="input_type" value="text">
+                    <div class="recording-panel" id="recording-panel" hidden>
+                        <div class="recording-status" aria-live="polite">
+                            <span class="recording-indicator"></span>
+                            <span id="recording-status-text">Gravando audio...</span>
+                        </div>
+                        <div class="recording-actions">
+                            <button type="button" class="recording-cancel-btn" id="cancel-recording-btn">
+                                <i class="bi bi-x-circle"></i>
+                                Cancelar
+                            </button>
+                            <button type="button" class="recording-send-btn" id="send-recording-btn">
+                                <i class="bi bi-send"></i>
+                                Enviar audio
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-wrapper">
+                        <button type="button" class="mic-btn" id="mic-btn" title="Gravar áudio" aria-label="Gravar áudio" data-transcribe-url="{% url 'assistantapi:transcribe' %}">
+                            <i class="bi bi-mic"></i>
+                        </button>
+                        <input type="text" id="message-input" name="mensagem" placeholder="Digite sua mensagem..." autocomplete="off" required>
+                        <button type="submit" class="send-btn" id="send-btn">Enviar</button>
+                    </div>
+                </form>
+                <p class="disclaimer">Cada mensagem enviada é registrada no seu histórico.</p>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/talk.js' %}"></script>
+{% endblock %}

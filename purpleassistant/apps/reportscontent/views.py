@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import SystemLog
+from .utils import create_log
 import csv
 import json
 
@@ -16,6 +17,7 @@ def is_admin(user):
 @login_required(login_url="users:login_page")
 @user_passes_test(is_admin, login_url="users:login_page")
 def reportscontent(request):
+
 
     logs = SystemLog.objects.all().order_by("-timestamp")
 
@@ -48,6 +50,7 @@ def reportscontent(request):
 @login_required(login_url="users:login_page")
 @user_passes_test(is_admin, login_url="users:login_page")
 def export_csv(request):
+    create_log("info", "ReportsContent", "Exportação de logs em CSV iniciada", user=request.user)
     logs = SystemLog.objects.all().order_by("-timestamp")
 
     response = HttpResponse(content_type="text/csv")
@@ -75,6 +78,7 @@ def export_csv(request):
 @login_required(login_url="users:login_page")
 @user_passes_test(is_admin, login_url="users:login_page")
 def export_pdf(request):
+    create_log("info", "ReportsContent", "Exportação de logs em PDF solicitada", user=request.user)
     # estrutura padrão para depois implementar o PDF real
     response = HttpResponse("PDF em construção...", content_type="text/plain")
     response["Content-Disposition"] = "attachment; filename=logs.pdf"

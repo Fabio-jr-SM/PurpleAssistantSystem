@@ -1,0 +1,98 @@
+{% extends 'utils/base.html' %}
+{% load static %}
+
+{% block title %}Meu perfil{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page container-fluid">
+    <div class="profile-heading">
+        <div>
+            <span class="profile-eyebrow"><i class="bi bi-person-circle"></i> Conta e preferências</span>
+            <h1>Meu perfil</h1>
+            <p>Personalize como o PurpleAssistant conversa e apoia sua aprendizagem.</p>
+        </div>
+        <div class="profile-role-badge"><i class="bi bi-shield-check"></i> {{ profile.get_role_display }}</div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="profile-grid">
+        <aside class="profile-summary card-custom">
+            <div class="profile-avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</div>
+            <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <p>{{ form.email.value }}</p>
+            {% if is_student %}
+                <div class="completion-label"><span>Perfil preenchido</span><strong>{{ profile_completion }}%</strong></div>
+                <div class="completion-track"><span style="width: {{ profile_completion }}%"></span></div>
+                <small>Complete os campos aos poucos. Eles são opcionais e podem ser atualizados depois.</small>
+            {% else %}
+                <small>As preferências de interface também ficam salvas para administradores.</small>
+            {% endif %}
+        </aside>
+
+        <form method="post" class="profile-form card-custom" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+            <section class="profile-section">
+                <div class="section-heading"><i class="bi bi-person"></i><div><h2>Informações básicas</h2><p>Dados vinculados à sua conta autenticada.</p></div></div>
+                <div class="form-grid">
+                    <div class="profile-field">{{ form.full_name.label_tag }}{{ form.full_name }}{{ form.full_name.errors }}</div>
+                    <div class="profile-field">{{ form.email.label_tag }}{{ form.email }}<small>{{ form.email.help_text }}</small></div>
+                    <div class="profile-field">{{ form.preferred_name.label_tag }}{{ form.preferred_name }}{{ form.preferred_name.errors }}</div>
+                    {% if is_student %}
+                        <div class="profile-field">{{ form.class_level.label_tag }}{{ form.class_level }}{{ form.class_level.errors }}</div>
+                        <div class="profile-field">{{ form.institution.label_tag }}{{ form.institution }}{{ form.institution.errors }}</div>
+                        <div class="profile-field full-width">{{ form.subjects_interest.label_tag }}{{ form.subjects_interest }}{{ form.subjects_interest.errors }}</div>
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if is_student %}
+                <section class="profile-section">
+                    <div class="section-heading"><i class="bi bi-book"></i><div><h2>Preferências de aprendizagem</h2><p>Use somente o que ajudar o assistente a adaptar as respostas.</p></div></div>
+                    <div class="form-grid">
+                        {% for field in form %}
+                            {% if field.name == 'learning_format' or field.name == 'detail_level' or field.name == 'learning_pace' or field.name == 'explanation_style' or field.name == 'examples_preference' %}
+                                <div class="profile-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                            {% endif %}
+                        {% endfor %}
+                        {% for field in form %}
+                            {% if field.name == 'wants_exercises' or field.name == 'wants_hints' or field.name == 'wants_analogies' %}
+                                <label class="check-field">{{ field }}<span>{{ field.label }}</span></label>
+                            {% endif %}
+                        {% endfor %}
+                        {% for field in form %}
+                            {% if field.name == 'learning_topics' or field.name == 'short_term_goals' or field.name == 'skills_to_develop' or field.name == 'deep_dive_topics' or field.name == 'learning_notes' or field.name == 'learning_observations' %}
+                                <div class="profile-field full-width">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            <section class="profile-section">
+                <div class="section-heading"><i class="bi bi-sliders"></i><div><h2>Preferências de interação</h2><p>Você pode alterar estas opções quando quiser.</p></div></div>
+                <div class="form-grid">
+                    <div class="profile-field">{{ form.response_tone.label_tag }}{{ form.response_tone }}{{ form.response_tone.errors }}</div>
+                    <div class="profile-field">{{ form.preferred_language.label_tag }}{{ form.preferred_language }}{{ form.preferred_language.errors }}</div>
+                    <label class="check-field full-width greeting-option">{{ form.greeting_enabled }}<span><strong>Mostrar saudação personalizada ao entrar</strong><small>Ao fazer login, o dashboard poderá exibir e reproduzir uma saudação com seu nome.</small></span></label>
+                    <label class="check-field">{{ form.comprehension_questions }}<span>{{ form.comprehension_questions.label }}</span></label>
+                    <label class="check-field">{{ form.final_summary }}<span>{{ form.final_summary.label }}</span></label>
+                    <label class="check-field">{{ form.numbered_steps }}<span>{{ form.numbered_steps.label }}</span></label>
+                </div>
+            </section>
+
+            <div class="profile-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-2"></i>Salvar alterações</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

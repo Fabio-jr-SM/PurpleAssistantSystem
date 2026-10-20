@@ -1,5 +1,30 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    const welcomeGreeting = document.getElementById('welcomeGreeting');
+    const playWelcomeButton = document.getElementById('playWelcomeAudioButton');
+
+    if (welcomeGreeting) {
+        const welcomeAudio = new Audio(welcomeGreeting.dataset.audio);
+        welcomeAudio.preload = 'auto';
+
+        const showManualWelcomeButton = () => {
+            if (playWelcomeButton) {
+                playWelcomeButton.classList.remove('d-none');
+                playWelcomeButton.addEventListener('click', () => {
+                    welcomeAudio.play().catch((error) => {
+                        console.error('Não foi possível reproduzir a saudação:', error);
+                    });
+                }, { once: true });
+            }
+        };
+
+        window.setTimeout(() => {
+            welcomeAudio.play().catch(() => {
+                showManualWelcomeButton();
+            });
+        }, 250);
+    }
+
     const messageInput = document.getElementById('messageInput');
     const charCount = document.getElementById('charCount');
     
@@ -8,27 +33,29 @@ document.addEventListener('DOMContentLoaded', function () {
         charCount.textContent = `${count}/1000`;
     }
 
-    updateCharCount();
+    if (messageInput && charCount) {
+        updateCharCount();
 
-  
-
-    messageInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-            e.target.form.submit();
-        }
-    });
+        messageInput.addEventListener('input', updateCharCount);
+        messageInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.target.form.submit();
+            }
+        });
+    }
 
 });
 
 console.log("Dashboard JS carregado - status ESP32");
 
 async function updateESP32Status() {
+    const espStatusEl = document.getElementById("esp32Status");
+    const espCard = document.getElementById("esp32Card");
+    if (!espStatusEl || !espCard) return;
+
     try {
         const res = await fetch("/networkconfig/status/get/");
         const data = await res.json();
-
-        const espStatusEl = document.getElementById("esp32Status");
-        const espCard = document.getElementById("esp32Card");
 
         if (data.status === "online") {
             espStatusEl.innerHTML = '<i class="bi bi-wifi"></i> Online';

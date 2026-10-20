@@ -30,7 +30,11 @@ INSTALLED_APPS = [
     'apps.networkconfig',
     'apps.reportscontent',
     'apps.assistantapi',
+<<<<<<< HEAD
     'apps.reconhecimento',
+=======
+    'apps.talk',
+>>>>>>> origin/feature/respostas-personalizadas-purpleassistant
 
     'rest_framework',
     'corsheaders',
@@ -131,7 +135,7 @@ TIME_ZONE = 'America/Cuiaba'   # ou America/Sao_Paulo
 
 USE_I18N = True
 
-USE_TZ = False   # importante para datas aparecerem corretamente no BR
+USE_TZ = True   # importante para datas aparecerem corretamente no BR
 
 
 # Static files (CSS, JavaScript, Images)
@@ -156,3 +160,9 @@ GEMINI_API_KEY = config("GEMINI_API_KEY")
 
 MEDIA_URL = "/media/"   
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# Transcrição local com Faster-Whisper
+WHISPER_MODEL = config("WHISPER_MODEL", default="small")
+WHISPER_DEVICE = config("WHISPER_DEVICE", default="cpu")
+WHISPER_COMPUTE_TYPE = config("WHISPER_COMPUTE_TYPE", default="int8")
+WHISPER_CPU_THREADS = config("WHISPER_CPU_THREADS", cast=int, default=4)
+WHISPER_BEAM_SIZE = config("WHISPER_BEAM_SIZE", cast=int, default=5)

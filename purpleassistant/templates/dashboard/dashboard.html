@@ -5,269 +5,311 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 {% endblock %}
 
-
 {% block content %}
-        <div class="container-fluid animate-fade-in">
-            <!-- Stats Cards -->
-            <div class="row g-4 mb-5">
+<div class="container-fluid dashboard-container animate-fade-in">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            {% if is_admin %}
+                <h1 class="h3 mb-1">Visão geral do sistema</h1>
+                <p class="text-muted mb-0">Acompanhe o uso do PurpleAssistant, as conversas e os logs.</p>
+            {% else %}
+                <h1 class="h3 mb-1">Seu painel de aprendizagem</h1>
+                <p class="text-muted mb-0">Veja seu progresso e continue sua jornada com o PurpleAssistant.</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'talk:talk' %}" class="btn btn-primary">
+            <i class="bi bi-chat-dots me-2"></i>Ir para Conversar
+        </a>
+    </div>
 
-                <!--
-                <div class="col-md-4">
-                    <div class="card-custom card-success">
-                        <div class="card-gradient-bg"></div>
-                        <div class="card-body position-relative" style="padding: 5px;">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <p class="text-muted small fw-medium mb-1">Status do Sistema</p>
-                                    <p class="h4 fw-bold text-success d-flex align-items-center gap-2">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        {{ context.system_status }}
-                                    </p>
-                                </div>
-                                <div class="icon-container icon-success">
-                                    <i class="bi bi-activity animate-pulse"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    {% if welcome_audio_url %}
+        <div class="alert alert-primary d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4" id="welcomeGreeting" data-audio="{{ welcome_audio_url }}">
+            <div>
+                <i class="bi bi-volume-up me-2"></i>
+                <span>{{ welcome_message }}</span>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm d-none" id="playWelcomeAudioButton">
+                <i class="bi bi-play-fill me-1"></i>Ouvir saudação
+            </button>
+        </div>
+    {% endif %}
+
+    {% if is_admin %}
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-custom card-primary h-100 p-3">
+                <p class="text-muted small mb-1">Interações hoje</p>
+                <div class="d-flex justify-content-between align-items-end">
+                    <span class="h2 mb-0">{{ interactions_today }}</span>
+                    <i class="bi bi-chat-dots fs-2 text-primary"></i>
                 </div>
-                
-                -->
-
-                <!-- Interações Hoje -->
-                <div class="col-md-4">
-                    <div class="card-custom card-primary">
-                        <div class="card-gradient-bg"></div>
-                        <div class="card-body position-relative" style="padding: 5px;">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <p class="text-muted small fw-medium mb-1">Interações Hoje</p>
-                                    <p class="h4 fw-bold d-flex align-items-center gap-2">
-                                        {{ interactions_today }}
-                                        <span class="badge badge-custom border border-primary text-primary">
-                                            <i class="bi bi-graph-up-arrow me-1"></i>
-                                            {{ growth_percent }}%
-                                        </span>
-                                    </p>
-                                </div>
-                                <div class="icon-container icon-primary">
-                                    <i class="bi bi-chat-dots"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <small class="text-muted">{{ growth_percent }}% em relação a ontem</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-custom card-purple h-100 p-3">
+                <p class="text-muted small mb-1">Total de conversas</p>
+                <div class="d-flex justify-content-between align-items-end">
+                    <span class="h2 mb-0">{{ total_interactions }}</span>
+                    <i class="bi bi-chat-square-text fs-2 text-purple"></i>
                 </div>
+                <small class="text-muted">{{ text_interactions }} texto · {{ audio_interactions }} áudio</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-custom card-success h-100 p-3">
+                <p class="text-muted small mb-1">Taxa de sucesso</p>
+                <div class="d-flex justify-content-between align-items-end">
+                    <span class="h2 mb-0">{{ success_rate }}%</span>
+                    <i class="bi bi-check-circle fs-2 text-success"></i>
+                </div>
+                <small class="text-muted">{{ successful_interactions }} sucesso · {{ failed_interactions }} erro</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-custom card-warning h-100 p-3">
+                <p class="text-muted small mb-1">Logs registrados</p>
+                <div class="d-flex justify-content-between align-items-end">
+                    <span class="h2 mb-0">{{ total_logs }}</span>
+                    <i class="bi bi-journal-text fs-2 text-warning"></i>
+                </div>
+                <small class="text-muted">Tempo médio: {{ average_duration }}s</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-custom {% if esp32_online %}card-success{% else %}card-danger{% endif %} h-100 p-3" id="esp32Card">
+                <p class="text-muted small mb-1">Dispositivo ESP32</p>
+                <div class="d-flex justify-content-between align-items-end">
+                    <span class="h2 mb-0" id="esp32Status">
+                        {% if esp32_online %}<i class="bi bi-wifi"></i> Online{% else %}<i class="bi bi-wifi-off"></i> Offline{% endif %}
+                    </span>
+                    <i class="bi bi-cpu fs-2 text-info"></i>
+                </div>
+                <small class="text-muted">Atualização automática</small>
+            </div>
+        </div>
+    </div>
 
-                <!-- ESP32 -->
-                <div class="col-md-4">
-                    <div class="card-custom {% if esp32_online %}card-success{% else %}card-danger{% endif %}" id="esp32Card">
-                        <div class="card-gradient-bg"></div>
-                        <div class="card-body position-relative" style="padding: 5px;">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <p class="text-muted small fw-medium mb-1">ESP32</p>
-                                    <p class="h4 fw-bold d-flex align-items-center gap-2" id="esp32Status">
-                                        {% if esp32_online %}
-                                            <i class="bi bi-wifi"></i>
-                                            Online
-                                        {% else %}
-                                            <i class="bi bi-wifi-off"></i>
-                                            Offline
-                                        {% endif %}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <div class="card-custom h-100 p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h5 mb-1">Uso nos últimos 7 dias</h2>
+                        <p class="text-muted small mb-0">Conversas e logs por dia</p>
                     </div>
+                    <i class="bi bi-graph-up-arrow fs-4 text-primary"></i>
+                </div>
+                <div class="chart-container"><canvas id="usageChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card-custom h-100 p-3">
+                <h2 class="h5 mb-1">Tipo de entrada</h2>
+                <p class="text-muted small">Como as mensagens chegam ao sistema</p>
+                <div class="chart-container chart-container-small"><canvas id="interactionTypeChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="card-custom h-100 p-3">
+                <h2 class="h5 mb-1">Distribuição dos logs</h2>
+                <p class="text-muted small">Informações, avisos e erros</p>
+                <div class="chart-container chart-container-small"><canvas id="logTypeChart"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card-custom h-100 p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h5 mb-1">Atividade recente</h2>
+                        <p class="text-muted small mb-0">Últimos registros do sistema</p>
+                    </div>
+                    <a href="{% url 'history:history' %}" class="small text-decoration-none">Ver histórico</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Tipo</th><th>Origem</th><th>Mensagem</th><th>Data</th></tr></thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                                <tr>
+                                    <td><span class="badge text-bg-{% if log.type == 'error' %}danger{% elif log.type == 'warning' %}warning{% else %}success{% endif %}">{{ log.type|title }}</span></td>
+                                    <td>{{ log.source }}</td>
+                                    <td class="text-truncate" style="max-width: 220px">{{ log.message }}</td>
+                                    <td class="text-nowrap">{{ log.timestamp|date:'d/m H:i' }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center text-muted py-4">Nenhum log registrado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Main Interaction Card -->
-            <div class="position-relative mb-5">
-                <div class="card card-custom main-interaction-card">
-                    <div class="card-header card-header-custom">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="logo-icon">
-                                    <div class="logo-icon-inner">
-                                        <i class="bi bi-robot text-white"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <h2 class="h5 mb-1 gradient-text d-flex align-items-center gap-2">
-                                        Conversar com ChatGPT
-                                        <i class="bi bi-stars text-primary animate-pulse"></i>
-                                    </h2>
-                                    <p class="text-muted small mb-0">
-                                        Digite sua pergunta ou grave um áudio para o assistente IA
-                                    </p>
-                                </div>
-                            </div>
-                            <span class="badge badge-custom bg-primary bg-opacity-10 text-primary border-primary border-opacity-20 d-none" id="processingBadge">
-                                <i class="bi bi-activity me-1 animate-spin"></i>
-                                Processando...
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div class="card-body pt-4">
-                        <div class="tabs-container mb-4" id="tabsList">
-                            <button class="tab-trigger active" data-tab="text">
-                                <i class="bi bi-type"></i>
-                                <span>Texto</span>
-                            </button>
-                            <!--
-                            *****
-                            FUNCIONALIDADE A IMPLEMENTAR
-                            *****
-                            <button class="tab-trigger" data-tab="audio">
-                                <i class="bi bi-mic"></i>
-                                <span>Áudio</span>
-                            </button>
-                            -->
-                        </div>
-                        <form method="POST" action="{% url 'dashboard:chat_page' %}">
-                            {% csrf_token %}
-                            <div class="tab-content active" id="textTab">
-                                <div class="mb-4 position-relative">
-                                    <textarea 
-                                        class="form-control textarea-custom" 
-                                        id="messageInput"
-                                        placeholder="Digite sua mensagem aqui... (ex: Como funciona a inteligência artificial?)"
-                                        rows="5"
-                                        name="mensagem"
-                                    ></textarea>
-                                    <div class="position-absolute bottom-0 end-0 d-flex align-items-center gap-3" style="margin: 6.5px;">
-                                        <span class="text-muted small" id="charCount">0/1000</span>
-                                        <span class="text-muted small d-none d-sm-block">Ctrl+Enter para enviar</span>
-                                    </div>
-                                </div>
-                                <div class="d-flex justify-content-end">
-                                    <button type="submit" class="btn btn-primary" id="sendButton">
-                                        <i class="bi bi-send me-2"></i>
-                                        Enviar Pergunta
-                                    </button>
-                                </div>
+    <div class="card-custom response-card p-3 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h2 class="h5 mb-1"><i class="bi bi-volume-up text-success me-2"></i>Última resposta</h2>
+                <p class="text-muted small mb-2">
+                    {% if last %}{{ last.timestamp|date:'d/m/Y H:i' }} · {{ last.input_type|title }}{% else %}Nenhuma conversa iniciada{% endif %}
+                </p>
+                <p class="mb-0">{% if last %}{{ last.response }}{% else %}Acesse Conversar para iniciar uma interação.{% endif %}</p>
+            </div>
+            {% if audio_url %}
+                <button class="btn btn-outline-success align-self-start" id="playAudioBtn" data-audio="{{ audio_url }}">
+                    <i class="bi bi-play me-2"></i>Reproduzir áudio
+                </button>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+        <section class="student-welcome-card card-custom p-4 mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center">
+                <div>
+                    <span class="student-kicker">PERFIL DO ALUNO</span>
+                    <h2 class="h4 mb-2">Ola, {{ profile.preferred_name|default:request.user.first_name|default:request.user.username }}!</h2>
+                    <p class="text-muted mb-0">Este e o seu espaco para acompanhar conversas, objetivos e evolucao.</p>
+                </div>
+                <a href="{% url 'users:profile' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-person-gear me-2"></i>Completar meu perfil
+                </a>
+            </div>
+            <div class="student-profile-facts mt-4">
+                <span><i class="bi bi-mortarboard me-1"></i>{{ profile.class_level|default:'Turma nao informada' }}</span>
+                <span><i class="bi bi-building me-1"></i>{{ profile.institution|default:'Instituicao nao informada' }}</span>
+                <span><i class="bi bi-book me-1"></i>{{ profile.subjects_interest|default:'Escolha suas disciplinas de interesse' }}</span>
+            </div>
+        </section>
 
-                            </div>
-                        </form>
-                        
-                        <!--
-                        <div class="tab-content" id="audioTab">
-                            <div class="audio-recorder-container">
-                                <div class="audio-recorder">
-                                    <button class="record-button" id="recordButton">
-                                        <i class="bi bi-mic fs-5"></i>
-                                    </button>
-                                    <p class="text-muted text-center mb-0">
-                                        Clique para gravar um áudio
-                                    </p>
-                                    <div class="d-none" id="recordingInfo">
-                                        <p class="text-danger mb-2">Gravando... <span id="recordingTime">0s</span></p>
-                                        <button class="btn btn-sm btn-danger" id="stopRecording">
-                                            Parar Gravação
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        -->
-                    </div>
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Total de interacoes</p>
+                    <span class="h2 mb-0">{{ total_interactions }}</span>
+                    <small class="text-muted d-block mt-2">{{ interactions_today }} hoje</small>
                 </div>
             </div>
-
-            <!-- Response Card -->
-            <div class="card card-custom response-card mb-5">
-                <div class="card-header response-header">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-container icon-success">
-                                <i class="bi bi-volume-up"></i>
-                            </div>
-
-                            <div>
-                                <h3 class="h5 mb-1">Última Resposta</h3>
-
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="badge badge-custom border border-secondary text-secondary">
-                                        <i class="bi {% if last and last.input_type == 'audio' %}bi-mic{% else %}bi-type{% endif %} me-1"></i>
-
-                                        {% if last %}
-                                            Entrada por {{ last.input_type|title }}
-                                        {% else %}
-                                            Nenhuma entrada
-                                        {% endif %}
-                                    </span>
-
-                                    <span class="text-muted small d-flex align-items-center gap-1">
-                                        <i class="bi bi-clock"></i>
-                                        {% if last %}
-                                            {{ last.timestamp|date:"d/m/Y H:i" }}
-                                        {% else %}
-                                            Nunca
-                                        {% endif %}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        
-                        {% if audio_url %}
-                        <button class="btn btn-outline-success btn-sm" id="playAudioBtn" data-audio="{{ audio_url }}">
-                            <i class="bi bi-play me-2"></i>
-                            Reproduzir Áudio
-                        </button>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="card-body pt-4">
-                    <div class="response-content">
-                        <p class="mb-0" id="lastResponse">
-                            {% if last %}
-                                {{ last.response }}
-                            {% else %}
-                                Nenhuma conversa iniciada!
-                            {% endif %}
-                        </p>
-                    </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Taxa de sucesso</p>
+                    <span class="h2 mb-0">{{ success_rate }}%</span>
+                    <small class="text-muted d-block mt-2">{{ successful_interactions }} respostas concluidas</small>
                 </div>
             </div>
-
-            <!-- Processing History -->
-             <!--
-            <div class="card card-custom">
-                <div class="card-header">
-                    <h3 class="h5 mb-0">Histórico de Processamento</h3>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Mensagens de texto</p>
+                    <span class="h2 mb-0">{{ text_interactions }}</span>
+                    <small class="text-muted d-block mt-2">Perguntas digitadas</small>
                 </div>
-                <div class="card-body">
-                    <div id="processingHistory">
-                        <p class="text-muted text-center py-4" id="emptyHistory">
-                            Nenhuma interação processada ainda.
-                        </p>
-                    </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-custom student-stat-card h-100 p-3">
+                    <p class="text-muted small mb-1">Mensagens de audio</p>
+                    <span class="h2 mb-0">{{ audio_interactions }}</span>
+                    <small class="text-muted d-block mt-2">Perguntas faladas</small>
                 </div>
-            </div>-->
+            </div>
         </div>
 
-        <!-- Processing Modal 
-        <div class="modal-overlay d-none" id="processingModal">
-            <div class="modal-content">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Processando sua solicitação</h5>
-                    <button type="button" class="btn-close" id="closeModal"></button>
-                </div>
-                <div class="card-body">
-                    <div id="processingSteps">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card-custom h-100 p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Ultimas conversas</h2>
+                            <p class="text-muted small mb-0">Continue de onde voce parou.</p>
+                        </div>
+                        <a href="{% url 'talk:talk' %}" class="btn btn-sm btn-primary">Conversar</a>
+                    </div>
+                    <div class="student-conversations">
+                        {% for interaction in recent_interactions %}
+                            <a class="student-conversation-item" href="{% url 'talk:talk' %}#interaction-{{ interaction.id }}">
+                                <span class="student-conversation-icon"><i class="bi bi-chat-left-text"></i></span>
+                                <span class="student-conversation-content">
+                                    <strong>{{ interaction.question|default:'Interacao sem pergunta'|truncatechars:64 }}</strong>
+                                    <small>{{ interaction.timestamp|date:'d/m/Y H:i' }} - {{ interaction.status|title }}</small>
+                                </span>
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        {% empty %}
+                            <div class="student-empty-state">
+                                <i class="bi bi-chat-square-heart"></i>
+                                <p>Voce ainda nao iniciou uma conversa.</p>
+                                <a href="{% url 'talk:talk' %}">Fazer minha primeira pergunta</a>
+                            </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
-        </div>-->
+            <div class="col-lg-5">
+                <div class="card-custom h-100 p-3">
+                    <h2 class="h5 mb-1">Seus objetivos</h2>
+                    <p class="text-muted small">Preferencias que ajudam o assistente a ensinar melhor.</p>
+                    <div class="student-goal-block">
+                        <span>Temas de interesse</span>
+                        <p>{{ profile.learning_topics|default:'Ainda nao informado.' }}</p>
+                    </div>
+                    <div class="student-goal-block">
+                        <span>Objetivo de curto prazo</span>
+                        <p>{{ profile.short_term_goals|default:'Defina um objetivo no seu perfil.' }}</p>
+                    </div>
+                    <a href="{% url 'users:profile' %}" class="small text-decoration-none">Editar preferencias de aprendizagem <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
 
+{{ chart_data|json_script:"dashboard-chart-data" }}
 {% endblock %}
 
 {% block script %}
-    <script src="{% static 'js/dashboard.js' %}" ></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% if is_admin %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const data = JSON.parse(document.getElementById('dashboard-chart-data').textContent);
+        const colors = {
+            primary: '#6366f1',
+            purple: '#8b5cf6',
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444',
+            muted: '#94a3b8'
+        };
+
+        new Chart(document.getElementById('usageChart'), {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [
+                    { label: 'Conversas', data: data.conversation_counts, borderColor: colors.primary, backgroundColor: 'rgba(99,102,241,.12)', fill: true, tension: .35 },
+                    { label: 'Logs', data: data.log_counts, borderColor: colors.warning, backgroundColor: 'rgba(245,158,11,.08)', fill: true, tension: .35 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        new Chart(document.getElementById('interactionTypeChart'), {
+            type: 'doughnut',
+            data: { labels: ['Texto', 'Áudio'], datasets: [{ data: data.interaction_types, backgroundColor: [colors.primary, colors.purple], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        new Chart(document.getElementById('logTypeChart'), {
+            type: 'bar',
+            data: { labels: ['Informação', 'Aviso', 'Erro'], datasets: [{ label: 'Quantidade', data: data.log_types, backgroundColor: [colors.success, colors.warning, colors.danger], borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    });
+</script>
+{% endif %}
 {% endblock %}

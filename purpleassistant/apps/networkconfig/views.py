@@ -8,23 +8,18 @@ import json
 
 from .models import DeviceStatus, WifiConfig
 from apps.reportscontent.utils import create_log
+from apps.users.decorators import admin_required
 
 
 # -------------------------------------------------------------------
 # Página de configuração de rede (APENAS USUÁRIO LOGADO)
 # -------------------------------------------------------------------
 @login_required(login_url="users:login_page")
+@admin_required
 def networkconfig(request):
     cfg = WifiConfig.objects.first()
     status = DeviceStatus.objects.first()
 
-    create_log(
-        type="info",
-        source="NetworkConfig",
-        message="Página de configuração carregada",
-        details=f"SSID atual: {cfg.ssid if cfg else 'Nenhum'}",
-        user=request.user
-    )
 
     return render(request, "networkconfig/networkconfig.html", {
         "config": cfg,
@@ -70,6 +65,7 @@ def update_status(request):
 # GET /networkconfig/status/
 # -------------------------------------------------------------------
 @login_required(login_url="users:login_page")
+@admin_required
 def get_status(request):
     st = DeviceStatus.objects.first()
 
@@ -107,7 +103,10 @@ def get_status(request):
     })
 
 
+@login_required(login_url="users:login_page")
+@admin_required
 def device_status_api(request):
+
 
     data = list(
         DeviceStatus.objects.values(

@@ -18,6 +18,7 @@ services:
       - .:/app
       - ./media:/app/media
       - purple_static:/app/staticfiles
+      - whisper_cache:/root/.cache/huggingface
 
     command: python manage.py runserver 0.0.0.0:8000
 
@@ -52,5 +53,5 @@ services:
     #           capabilities: [gpu]
 
 volumes:
-  purple_media:
   purple_static:
+  whisper_cache:

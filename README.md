@@ -1,339 +1,157 @@
-<div align="center">
+# PurpleAssistant
 
-<img src="./screenshots/robo.png" alt="PurpleAssistant + InMoov" width="300px"/>
+Assistente conversacional web integrado a IA generativa, áudio, ESP32 e robótica. O sistema oferece uma interface Django para autenticação, conversas por texto e voz, histórico, dashboard de uso, logs operacionais e entrega de áudio ao dispositivo.
 
-# 🟣 PurpleAssistant
+> Estado atual: projeto em desenvolvimento. A integração de atuadores do robô ainda não faz parte do fluxo implementado.
 
-**Assistente de voz inteligente com IA, IoT e Robótica**
+## O que já está implementado
 
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Django](https://img.shields.io/badge/Django-4.x-092E20?style=for-the-badge&logo=django&logoColor=white)](https://djangoproject.com)
-[![ESP32](https://img.shields.io/badge/ESP32-IoT-E7352C?style=for-the-badge&logo=espressif&logoColor=white)](https://espressif.com)
-[![OpenAI](https://img.shields.io/badge/ChatGPT-API-412991?style=for-the-badge&logo=openai&logoColor=white)](https://platform.openai.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-orange?style=for-the-badge)]()
+- Conversas por texto na tela **Talk**.
+- Captura de áudio no navegador e envio para transcrição.
+- Transcrição local de áudio com Faster-Whisper, sem enviar o áudio ao Gemini.
+- Geração de resposta textual usando o endpoint compatível com OpenAI da API Gemini.
+- Síntese de voz (TTS) com Gemini e armazenamento em `media/`.
+- Histórico de interações por usuário, com agrupamento por data na tela Talk.
+- Dashboard com estatísticas de interações, áudio, sucesso/erro e logs.
+- Comunicação HTTP com ESP32 para disponibilizar o áudio gerado.
+- Atualização e consulta do status de rede do ESP32.
+- Entrega de saudações e respostas TTS ao ESP32 por fila de áudios pendentes.
+- Registro de logs em banco por meio do modelo `SystemLog`.
+- Administração de usuários e perfis com papéis `admin` e `user`.
+- Saudação de login personalizada com o nome do usuário e reprodução automática no dashboard.
 
-> 🤖 Módulo de inteligência por voz do robô humanoide open source **[InMoov](https://inmoov.fr/)** — combinando IA, IoT e robótica em uma arquitetura modular e expansível.
+## Visão rápida da arquitetura
 
-</div>
-
----
-
-## 📌 Índice
-
-- [Sobre o Projeto](#-sobre-o-projeto)
-- [Funcionalidades](#-funcionalidades)
-- [Demonstração](#-demonstração)
-- [Arquitetura](#-arquitetura-do-sistema)
-- [Tecnologias](#-tecnologias-utilizadas)
-- [Pré-requisitos](#-pré-requisitos)
-- [Instalação](#-instalação-e-configuração)
-- [Como Usar](#-como-usar)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
-- [Integração com o InMoov](#-integração-com-o-robô-inmoov)
-- [Roadmap](#-roadmap)
-- [Contribuindo](#-contribuindo)
-- [Autores](#-autores)
-- [Licença](#-licença)
-
----
-
-## 💡 Sobre o Projeto
-
-O **PurpleAssistant** é um assistente de voz inteligente que conecta **Inteligência Artificial**, **dispositivos IoT com ESP32** e um **dashboard web em Django**. O sistema permite que usuários interajam via texto ou voz com um modelo de linguagem natural (ChatGPT), cujas respostas são processadas e distribuídas ao hardware embarcado.
-
-O projeto foi concebido com um objetivo maior: **servir como o "cérebro conversacional" do robô humanoide open source InMoov**, interpretando comandos, comunicando-se com o hardware e fornecendo respostas inteligentes em tempo real.
-
-### 🎯 Objetivos
-
-- ✅ Criar um assistente de voz acessível e modular
-- ✅ Integrar ESP32 com um backend web robusto
-- ✅ Explorar IA aplicada à robótica open source
-- 🔜 Servir de base para controle físico do robô InMoov
-
----
-
-## ✨ Funcionalidades
-
-| Funcionalidade | Status |
-|---|---|
-| 🎤 Envio de perguntas por texto | ✅ Disponível |
-| 🧠 Processamento via ChatGPT API | ✅ Disponível |
-| 📊 Dashboard web de monitoramento | ✅ Disponível |
-| 📚 Histórico completo de interações | ✅ Disponível |
-| 🔌 Comunicação com ESP32 via Wi-Fi | ✅ Disponível |
-| 🔐 Sistema de autenticação | ✅ Disponível |
-| 🔊 Text-to-Speech (TTS) | 🔜 Em breve |
-| 🎙️ Speech-to-Text (STT) | 🔜 Em breve |
-| 🦾 Controle de atuadores do InMoov | 🔜 Em breve |
-
----
-
-## 🖥️ Demonstração
-
-<details>
-<summary><strong>📸 Ver capturas de tela</strong></summary>
-
-### Página Inicial
-<img src="./screenshots/landing_page.png" width="800"/>
-
-### Login
-<img src="./screenshots/login.png" width="800"/>
-
-### Dashboard Web
-<img src="./screenshots/dashboard.png" width="800"/>
-
-### Histórico de Interações
-<img src="./screenshots/history.png" width="800"/>
-
-</details>
-
----
-
-## 🏗️ Arquitetura do Sistema
-
-```
-┌─────────────────────┐        ┌─────────────────────┐
-│   Dashboard Web     │◄──────►│   Backend Django     │
-│  (HTML, CSS, JS)    │  HTTP  │  - Auth & Histórico  │
-└─────────────────────┘        │  - Regras de negócio │
-                                └──────────┬──────────┘
-                                           │
-                                    Wi-Fi / REST
-                                           │
-                                ┌──────────▼──────────┐
-                                │       ESP32          │
-                                │  - Recebe comandos   │
-                                │  - Executa ações     │
-                                │  - Retorna status    │
-                                └──────────┬──────────┘
-                                           │
-                                    API Request
-                                           │
-                                ┌──────────▼──────────┐
-                                │    ChatGPT API       │
-                                │  Processamento NLP   │
-                                └─────────────────────┘
+```mermaid
+flowchart LR
+    U[Usuário] --> WEB[Templates Django + JavaScript]
+    WEB --> DJ[Django]
+    DJ --> DB[(SQLite)]
+    DJ --> GEM[Google Gemini]
+    DJ --> ESP[ESP32 via HTTP]
+    DJ --> MEDIA[(media/)]
+    ESP --> DJ
 ```
 
----
+Para a arquitetura detalhada, consulte [`docs/arquitetura.md`](docs/arquitetura.md). Para o fluxo de cada usuário, consulte [`docs/guia-do-usuario.md`](docs/guia-do-usuario.md).
 
-## 🛠️ Tecnologias Utilizadas
+## Requisitos
 
-### 🐍 Backend
-- **Python 3.10+** — Linguagem principal
-- **Django 4.x** — Framework web e lógica do sistema
-- **Django REST Framework** — API para comunicação com dispositivos
-- **SQLite** — Banco de dados para desenvolvimento
+- Python 3.10 ou superior.
+- Git.
+- Uma chave `GEMINI_API_KEY`.
+- Docker e Docker Compose, opcionalmente.
+- ESP32, opcionalmente, para o fluxo de entrega de áudio.
 
-### 🌐 Frontend
-- **HTML5 / CSS3 / JavaScript** — Interface do dashboard
-- **Django Templates** — Renderização server-side
+As versões atualmente fixadas estão em [`purpleassistant/requirements.txt`](purpleassistant/requirements.txt).
 
-### 🔧 IoT / Hardware
-- **ESP32** — Microcontrolador principal
-- **Wi-Fi** — Comunicação com o backend
-- **Microfone** — Captura de áudio *(planejado)*
-- **Alto-falante** — Resposta por voz *(planejado)*
+## Instalação local
 
-### 🤖 Inteligência Artificial
-- **ChatGPT API (OpenAI)** — Processamento de linguagem natural
-- **TTS / STT** — Conversão texto ↔ áudio *(planejado)*
+No Windows PowerShell:
 
----
-
-## ⚙️ Pré-requisitos
-
-Antes de começar, certifique-se de ter instalado:
-
-- [Python 3.10+](https://python.org/downloads/)
-- [Git](https://git-scm.com/)
-- Uma chave de API válida da [OpenAI](https://platform.openai.com/api-keys)
-- Hardware ESP32 *(opcional para uso do módulo IoT)*
-
----
-
-## 🚀 Instalação e Configuração
-
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/SilvaTayane/purpleassistant.git
+```powershell
 cd purpleassistant
-```
-
-### 2. Crie e ative um ambiente virtual
-
-```bash
-# Linux / macOS
-python -m venv venv
-source venv/bin/activate
-
-# Windows
-python -m venv venv
-venv\Scripts\activate
-```
-
-### 3. Instale as dependências
-
-```bash
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 4. Configure as variáveis de ambiente
-
-Crie um arquivo `.env` na raiz do projeto:
+Crie `purpleassistant/.env`:
 
 ```env
-SECRET_KEY=sua_secret_key_django
-DEBUG=True
-OPENAI_API_KEY=sua_chave_openai_aqui
-ALLOWED_HOSTS=localhost,127.0.0.1
+GEMINI_API_KEY=sua_chave_gemini
+WHISPER_MODEL=small
+WHISPER_DEVICE=cpu
+WHISPER_COMPUTE_TYPE=int8
+WHISPER_CPU_THREADS=4
+WHISPER_BEAM_SIZE=5
 ```
 
-### 5. Aplique as migrações do banco de dados
+Aplique as migrações e crie um administrador:
 
-```bash
+```powershell
 python manage.py migrate
-```
-
-### 6. Crie um superusuário (opcional)
-
-```bash
 python manage.py createsuperuser
-```
-
-### 7. Inicie o servidor de desenvolvimento
-
-```bash
 python manage.py runserver
 ```
 
-Acesse o sistema em: **[http://localhost:8000](http://localhost:8000)**
+Acesse `http://127.0.0.1:8000/` e entre por `http://127.0.0.1:8000/login/`.
 
----
+## Execução com Docker
 
-## 📖 Como Usar
-
-1. **Acesse o dashboard** em `http://localhost:8000`
-2. **Faça login** com suas credenciais
-3. **Digite ou fale** um comando no campo de entrada
-4. O sistema processa a entrada via **ChatGPT API**
-5. A resposta é exibida no dashboard e enviada ao **ESP32** (se conectado)
-6. O **histórico** de todas as interações fica salvo na aba de histórico
-
----
-
-## 📁 Estrutura do Projeto
-
-```
-purpleassistant/
-│
-├── core/                   # Configurações globais do Django
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-│
-├── apps/
-│   ├── users/              # Autenticação e gerenciamento de usuários
-│   ├── dashboard/          # Interface web principal
-│   ├── iot/                # Comunicação com ESP32
-│   └── history/            # Histórico de interações
-│
-├── templates/              # Templates HTML globais
-├── static/                 # Arquivos estáticos (CSS, JS, imagens)
-├── screenshots/            # Capturas de tela do sistema
-│
-├── .env.example            # Exemplo de variáveis de ambiente
-├── requirements.txt        # Dependências do projeto
-├── manage.py               # CLI do Django
-└── db.sqlite3              # Banco de dados SQLite
+```powershell
+cd purpleassistant
+docker compose up --build
 ```
 
----
+O serviço ficará disponível em `http://127.0.0.1:8000/`. O arquivo [`docker-compose.yml`](purpleassistant/docker-compose.yml) carrega as variáveis do arquivo `.env` e persiste `media/` e `staticfiles/` em volumes Docker.
 
-## 🦾 Integração com o Robô InMoov
+## Principais rotas
 
-O PurpleAssistant foi projetado para ser o módulo de inteligência conversacional do [InMoov](https://inmoov.fr/), o primeiro robô humanoide open source do mundo.
+| Rota | Uso |
+|---|---|
+| `/` | Página inicial |
+| `/login/` | Login e logout |
+| `/dashboard/` | Métricas e visão geral |
+| `/talk/` | Conversas e envio de texto/áudio |
+| `/history/` | Histórico detalhado |
+| `/networkconfig/` | Configuração e status da rede |
+| `/reportscontent/` | Logs do sistema para administradores |
+| `/assistantapi/ask/` | Processa pergunta e gera áudio |
+| `/assistantapi/transcribe/` | Transcreve arquivo de áudio |
+| `/assistantapi/generate/` | Gera TTS a partir de texto |
+| `/assistantapi/esp32/latest-audio/` | ESP32 busca áudio pendente |
 
-**Responsabilidades do módulo:**
+Os contratos HTTP completos estão em [`docs/api.md`](docs/api.md).
 
-- 🎤 Interpretação de comandos por voz
-- 🧠 Processamento de linguagem natural via ChatGPT
-- 📡 Envio de comandos ao microcontrolador (ESP32/Arduino)
-- 🔊 Retorno de respostas inteligentes em áudio
+## Estrutura do repositório
 
-> A integração com servos, motores e sensores do InMoov será expandida futuramente através de módulos adicionais conectados ao ESP32/Arduino Mega.
+```text
+PurpleAssistantSystem/
+├── docs/                         # Documentação técnica e de usuário
+├── screenshots/                  # Imagens do sistema
+├── arduino code/                 # Sketches e testes do ESP32/Arduino
+└── purpleassistant/
+    ├── apps/
+    │   ├── assistantapi/         # API, Gemini, TTS, transcrição e ESP32
+    │   ├── dashboard/            # Dashboard e fluxo legado de chat
+    │   ├── history/              # Histórico de interações
+    │   ├── networkconfig/        # Status de rede e dispositivo
+    │   ├── reportscontent/       # Logs e relatórios
+    │   ├── talk/                 # Tela principal de conversas
+    │   └── users/                # Login, perfis e administração
+    ├── core/                     # Página inicial do projeto
+    ├── purpleassistant/          # Configurações, URLs, ASGI e WSGI
+    ├── templates/                # HTML server-side
+    ├── static/                   # CSS, JavaScript e imagens
+    ├── media/                    # Áudios gerados e enviados
+    ├── manage.py
+    ├── requirements.txt
+    └── docker-compose.yml
+```
 
-**Referências do hardware:**
-- [InMoov – Site Oficial](https://inmoov.fr/)
-- [InMoov Head – Thingiverse](https://www.thingiverse.com/thing:6030262)
+## Documentação
 
----
+- [`docs/README.md`](docs/README.md) — índice da documentação.
+- [`docs/arquitetura.md`](docs/arquitetura.md) — componentes, camadas e fluxos Mermaid.
+- [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md) — entidades e diagrama de classes.
+- [`docs/api.md`](docs/api.md) — rotas, payloads e respostas.
+- [`docs/guia-do-usuario.md`](docs/guia-do-usuario.md) — uso do sistema por perfil.
+- [`docs/desenvolvimento.md`](docs/desenvolvimento.md) — ambiente, testes e manutenção.
+- [`docs/configuracao.md`](docs/configuracao.md) — variáveis, segurança e infraestrutura.
+- [`docs/hardware-esp32.md`](docs/hardware-esp32.md) — integração com ESP32.
 
-## 🗺️ Roadmap
+## Segurança e configuração
 
-- [x] Dashboard web funcional
-- [x] Integração com ChatGPT API
-- [x] Comunicação com ESP32 via Wi-Fi
-- [x] Sistema de autenticação
-- [x] Histórico de interações
-- [ ] Integração de Text-to-Speech (TTS)
-- [ ] Integração de Speech-to-Text (STT)
-- [ ] Comunicação direta com módulos do InMoov
-- [ ] Controle físico de atuadores (servos/motores)
-- [ ] Suporte a múltiplos idiomas
-- [ ] Deploy em produção
+As configurações atuais estão em [`purpleassistant/purpleassistant/settings.py`](purpleassistant/purpleassistant/settings.py). Antes de publicar o sistema:
 
----
+- mova `SECRET_KEY` para variável de ambiente;
+- defina `DEBUG=False`;
+- substitua `ALLOWED_HOSTS=['*']` por hosts explícitos;
+- restrinja `CORS_ALLOW_ALL_ORIGINS`;
+- não versione arquivos `.env`, banco local ou áudio privado;
+- use HTTPS e autenticação adequada para dispositivos em produção.
 
-## 🤝 Contribuindo
+## Licença e contribuição
 
-Contribuições são bem-vindas! Para contribuir:
-
-1. Faça um **fork** do repositório
-2. Crie uma branch para sua feature: `git checkout -b feature/minha-feature`
-3. Commit suas mudanças: `git commit -m 'feat: adiciona minha feature'`
-4. Push para a branch: `git push origin feature/minha-feature`
-5. Abra um **Pull Request**
-
-Por favor, siga as boas práticas de commits e documente suas alterações.
-
----
-
-## 👥 Autores
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/SilvaTayane">
-        <img src="https://github.com/SilvaTayane.png" width="80px" alt="Tayane Silva"/><br/>
-        <sub><b>Tayane Emanuely</b></sub>
-      </a><br/>
-      <sub>Autora & Desenvolvedora</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/fabio-jr-sm">
-        <img src="https://github.com/fabio-jr-sm.png" width="80px" alt="Fábio Júnior"/><br/>
-        <sub><b>Fábio Júnior</b></sub>
-      </a><br/>
-      <sub>Colaborador</sub>
-    </td>
-  </tr>
-</table>
-
----
-
-## 📄 Licença
-
-Este projeto está licenciado sob a **Licença MIT**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
-
----
-
-<div align="center">
-
-Feito com 💜 por [Tayane Silva](https://github.com/SilvaTayane) & [Fábio Júnior](https://github.com/fabio-jr-sm)
-
-⭐ Se este projeto foi útil para você, considere deixar uma estrela no repositório!
-
-</div>
+Consulte a licença presente no repositório antes de distribuir o projeto. Para contribuir, crie uma branch, documente a alteração, execute as verificações disponíveis e abra um pull request.
