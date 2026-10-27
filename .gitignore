@@ -17,7 +17,8 @@ db.sqlite3
 #media/
 staticfiles/
 static/
-
+media/faces/
+media/tmp_reconhecimento/
 # --- Environment Variables ---
 .env
 .env.*
