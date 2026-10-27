@@ -101,11 +101,41 @@ document.addEventListener('DOMContentLoaded', function() {
     
     const sidebar = document.getElementById('sidebar');
     const menuButton = document.getElementById('menuButton');
+    const sidebarToggle = document.getElementById('sidebarToggle');
     
     // Verificar se elementos existem
-    if (!sidebar || !menuButton) {
+    if (!sidebar) {
         console.error('Elementos do sidebar não encontrados');
         return;
+    }
+
+    function updateToggleButton() {
+        const isCollapsed = sidebar.classList.contains('collapsed');
+
+        if (sidebarToggle) {
+            const icon = sidebarToggle.querySelector('i');
+            sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
+            sidebarToggle.setAttribute(
+                'aria-label',
+                isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'
+            );
+            sidebarToggle.setAttribute(
+                'title',
+                isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'
+            );
+            if (icon) {
+                icon.classList.toggle('bi-chevron-left', !isCollapsed);
+                icon.classList.toggle('bi-chevron-right', isCollapsed);
+            }
+        }
+
+        if (menuButton) {
+            menuButton.setAttribute('aria-expanded', String(!isCollapsed));
+            menuButton.setAttribute(
+                'aria-label',
+                isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'
+            );
+        }
     }
     
     // Verificar estado salvo do collapse
@@ -117,17 +147,25 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         sidebar.classList.remove('collapsed');
     }
-    
+    updateToggleButton();
+
     // Toggle do sidebar
-    menuButton.addEventListener('click', function() {
+    function toggleSidebar() {
         sidebar.classList.toggle('collapsed');
-        
-        // Salvar estado no localStorage
+
         const isNowCollapsed = sidebar.classList.contains('collapsed');
         localStorage.setItem('sidebarCollapsed', isNowCollapsed);
-        
+        updateToggleButton();
+
         console.log('Sidebar collapsed:', isNowCollapsed);
-    });
+    }
+
+    if (menuButton) {
+        menuButton.addEventListener('click', toggleSidebar);
+    }
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', toggleSidebar);
+    }
     
     // Fechar sidebar ao clicar em um link (apenas mobile)
     const navButtons = document.querySelectorAll('.nav-button');
@@ -155,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 sidebar.classList.remove('collapsed');
             }
         }
+        updateToggleButton();
         console.log('Resize handled - sidebar collapsed:', sidebar.classList.contains('collapsed'));
     }
     

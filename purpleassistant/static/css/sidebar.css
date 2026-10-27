@@ -472,6 +472,10 @@
 /* Navegação compacta e consistente */
 .sidebar-header {
     padding: 1.1rem .8rem 1.25rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .sidebar-header .logo-container {
@@ -493,6 +497,45 @@
     margin-top: .2rem;
     color: #94a3b8;
     font-size: .68rem;
+}
+
+.sidebar-toggle {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    border: 1px solid #e2e8f0;
+    border-radius: .6rem;
+    color: #64748b;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.sidebar-toggle:hover {
+    border-color: #c4b5fd;
+    color: #6d28d9;
+    background: #f5f0ff;
+}
+
+.sidebar.collapsed .sidebar-header {
+    min-height: 6.25rem;
+    padding: .75rem .5rem;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-header .logo-container {
+    justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-toggle {
+    position: absolute;
+    top: .65rem;
+    right: .65rem;
+    width: 1.9rem;
+    height: 1.9rem;
 }
 
 .sidebar-nav {
