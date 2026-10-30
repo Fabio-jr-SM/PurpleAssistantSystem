@@ -62,7 +62,26 @@
                         <p>Assistente pessoal · áudio disponível</p>
                     </div>
                 </div>
+                <button type="button" class="live-talk-btn" id="live-talk-btn"
+                        data-token-url="{% url 'assistantapi:live_token' %}"
+                        aria-pressed="false">
+                    <i class="bi bi-mic-fill"></i>
+                    <span>🎙️ Conversar em tempo real</span>
+                </button>
             </div>
+
+            <section class="live-talk-panel" id="live-talk-panel" hidden aria-live="polite">
+                <div class="live-talk-visualizer" id="live-talk-visualizer" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div>
+                    <strong id="live-talk-status">Iniciar conversa</strong>
+                    <p id="live-talk-hint">Permita o acesso ao microfone para falar com o Purple.</p>
+                </div>
+                <button type="button" class="live-talk-stop-btn" id="live-talk-stop-btn" hidden>
+                    <i class="bi bi-stop-circle"></i> Encerrar conversa
+                </button>
+            </section>
 
             <div class="chat-messages" id="chat-messages" aria-live="polite">
                 {% for interaction in all_history %}

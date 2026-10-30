@@ -1,6 +1,32 @@
 from django.conf import settings
+from google import genai
+from google.genai import types
 from openai import OpenAI
 from apps.reportscontent.utils import create_log
+
+
+LIVE_MODEL = "gemini-3.8-live"
+
+
+def create_live_ephemeral_token() -> str:
+    """Create a short-lived token for a browser Gemini Live session."""
+    client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    token = client.auth_tokens.create(
+        config=types.CreateAuthTokenConfig(
+            uses=1,
+            live_connect_constraints=types.LiveConnectConstraints(
+                model=LIVE_MODEL,
+                config=types.LiveConnectConfig(
+                    response_modalities=["AUDIO"],
+                    input_audio_transcription={},
+                    output_audio_transcription={},
+                ),
+            ),
+        )
+    )
+    if not token.name:
+        raise RuntimeError("O Gemini não retornou um token Live válido.")
+    return token.name
 
 def _personalization_instructions(user) -> str:
     if not user or not getattr(user, "is_authenticated", False):

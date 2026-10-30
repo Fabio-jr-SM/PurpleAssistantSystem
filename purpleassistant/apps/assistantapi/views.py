@@ -4,7 +4,7 @@ from rest_framework.permissions import AllowAny
 from django.utils import timezone
 
 from apps.assistantapi.models import ESP32Audio
-from apps.assistantapi.services.chat_service import ask_chatgpt
+from apps.assistantapi.services.chat_service import ask_chatgpt, create_live_ephemeral_token
 from apps.assistantapi.services.tts_service import generate_audio
 from apps.assistantapi.services.transcription_service import transcribe_audio
 from apps.assistantapi.services.esp32_service import notify_esp32
@@ -13,6 +13,25 @@ from openai import OpenAI
 from django.conf import settings
 
 import threading
+
+
+@api_view(["POST"])
+def live_token_view(request):
+    """Issue a constrained, single-use token for the browser Live session."""
+    try:
+        return Response({"token": create_live_ephemeral_token()})
+    except Exception as error:
+        create_log(
+            type="error",
+            source="AssistantAPI",
+            message="Falha ao criar token Gemini Live",
+            details=str(error),
+            user=request.user if request.user.is_authenticated else None,
+        )
+        return Response(
+            {"error": "Não foi possível iniciar a conversa em tempo real."},
+            status=503,
+        )
 
 # ======================================================
 #  CHAT DO DASHBOARD (SEM AUTENTICAÇÃO DE SESSÃO)
@@ -109,7 +128,13 @@ def transcribe_view(request):
         return Response({"status": "ok", "text": text})
     except ValueError as error:
         create_log("warning", "AssistantAPI", "Áudio rejeitado na transcrição", str(error))
-        return Response({"error": str(error)}, status=400)
+        return Response(
+            {
+                "error": str(error),
+                "code": "speech_not_detected",
+            },
+            status=422,
+        )
     except Exception as error:
         create_log("error", "AssistantAPI", "Falha na transcrição do áudio", str(error))
         error_message = "Não foi possível transcrever o áudio."

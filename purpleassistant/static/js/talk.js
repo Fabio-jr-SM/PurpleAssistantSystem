@@ -351,6 +351,229 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Gemini Live: o token efêmero é emitido pelo Django; o áudio não passa
+    // pelo servidor, reduzindo a latência e mantendo a chave permanente fora do navegador.
+    const liveButton = document.getElementById('live-talk-btn');
+    const livePanel = document.getElementById('live-talk-panel');
+    const liveStatus = document.getElementById('live-talk-status');
+    const liveHint = document.getElementById('live-talk-hint');
+    const liveStopButton = document.getElementById('live-talk-stop-btn');
+    let liveSocket = null;
+    let liveStream = null;
+    let liveInputContext = null;
+    let liveInputSource = null;
+    let liveProcessor = null;
+    let liveOutputContext = null;
+    let livePlaybackTime = 0;
+    let liveSources = [];
+    let liveStarting = false;
+    let liveCancelled = false;
+
+    function setLiveState(state, hint = '') {
+        const labels = {
+            connecting: 'Conectando',
+            listening: 'Ouvindo',
+            responding: 'Purple está respondendo',
+            ended: 'Iniciar conversa',
+            error: 'Não foi possível iniciar',
+        };
+        if (liveStatus) liveStatus.textContent = labels[state] || state;
+        if (liveHint) liveHint.textContent = hint;
+        livePanel?.classList.toggle('is-active', ['listening', 'responding'].includes(state));
+        if (liveButton) {
+            liveButton.disabled = state === 'connecting';
+            liveButton.setAttribute('aria-pressed', String(state !== 'ended' && state !== 'error'));
+            liveButton.innerHTML = state === 'ended' || state === 'error'
+                ? '<i class="bi bi-mic-fill"></i><span>🎙️ Conversar em tempo real</span>'
+                : '<i class="bi bi-broadcast-pin"></i><span>Conversa em tempo real ativa</span>';
+        }
+        if (liveStopButton) liveStopButton.hidden = !['connecting', 'listening', 'responding'].includes(state);
+    }
+
+    function base64ToBytes(value) {
+        const binary = atob(value);
+        const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        return bytes;
+    }
+
+    function pcmToFloat32(bytes) {
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const samples = new Float32Array(Math.floor(bytes.byteLength / 2));
+        for (let index = 0; index < samples.length; index += 1) {
+            samples[index] = view.getInt16(index * 2, true) / 32768;
+        }
+        return samples;
+    }
+
+    function playLivePcm(base64) {
+        if (!liveOutputContext) liveOutputContext = new AudioContext();
+        const samples = pcmToFloat32(base64ToBytes(base64));
+        const buffer = liveOutputContext.createBuffer(1, samples.length, 24000);
+        buffer.copyToChannel(samples, 0);
+        const source = liveOutputContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(liveOutputContext.destination);
+        livePlaybackTime = Math.max(livePlaybackTime, liveOutputContext.currentTime);
+        source.start(livePlaybackTime);
+        livePlaybackTime += buffer.duration;
+        liveSources.push(source);
+        source.addEventListener('ended', () => {
+            liveSources = liveSources.filter(item => item !== source);
+        }, { once: true });
+    }
+
+    function stopLiveAudio() {
+        liveSources.forEach(source => { try { source.stop(); } catch (_) { /* já terminou */ } });
+        liveSources = [];
+        livePlaybackTime = 0;
+    }
+
+    function downsampleToPcm16(samples, inputRate) {
+        const ratio = inputRate / 16000;
+        const output = new ArrayBuffer(Math.round(samples.length / ratio) * 2);
+        const view = new DataView(output);
+        let outputIndex = 0;
+        for (let inputIndex = 0; inputIndex < samples.length; inputIndex += ratio) {
+            const sample = Math.max(-1, Math.min(1, samples[Math.floor(inputIndex)]));
+            view.setInt16(outputIndex * 2, sample < 0 ? sample * 32768 : sample * 32767, true);
+            outputIndex += 1;
+        }
+        return new Uint8Array(output, 0, outputIndex * 2);
+    }
+
+    function bytesToBase64(bytes) {
+        let binary = '';
+        const step = 0x8000;
+        for (let index = 0; index < bytes.length; index += step) {
+            binary += String.fromCharCode(...bytes.subarray(index, index + step));
+        }
+        return btoa(binary);
+    }
+
+    function startLiveCapture() {
+        liveInputContext = new AudioContext();
+        liveInputSource = liveInputContext.createMediaStreamSource(liveStream);
+        liveProcessor = liveInputContext.createScriptProcessor(4096, 1, 1);
+        liveProcessor.onaudioprocess = event => {
+            if (liveSocket?.readyState !== WebSocket.OPEN) return;
+            const pcm = downsampleToPcm16(event.inputBuffer.getChannelData(0), liveInputContext.sampleRate);
+            if (pcm.length) {
+                liveSocket.send(JSON.stringify({ realtimeInput: {
+                    audio: { data: bytesToBase64(pcm), mimeType: 'audio/pcm;rate=16000' }
+                }}));
+            }
+        };
+        liveInputSource.connect(liveProcessor);
+        const silentGain = liveInputContext.createGain();
+        silentGain.gain.value = 0;
+        liveProcessor.connect(silentGain);
+        silentGain.connect(liveInputContext.destination);
+    }
+
+    function stopLiveCapture() {
+        liveProcessor?.disconnect();
+        liveInputSource?.disconnect();
+        liveInputContext?.close();
+        liveProcessor = null;
+        liveInputSource = null;
+        liveInputContext = null;
+        liveStream?.getTracks().forEach(track => track.stop());
+        liveStream = null;
+    }
+
+    function appendLiveTranscript(type, text) {
+        if (!text) return;
+        const message = addMessage(type === 'user' ? 'user' : 'bot', text);
+        message.classList.add('live-transcript-message');
+    }
+
+    function handleLiveMessage(event) {
+        const response = JSON.parse(event.data);
+        const content = response.serverContent;
+        if (!content) return;
+        if (content.interrupted) stopLiveAudio();
+        if (content.inputTranscription?.text) appendLiveTranscript('user', content.inputTranscription.text);
+        if (content.outputTranscription?.text) appendLiveTranscript('bot', content.outputTranscription.text);
+        content.modelTurn?.parts?.forEach(part => {
+            if (part.inlineData?.data) {
+                setLiveState('responding', 'Reproduzindo a resposta em áudio.');
+                playLivePcm(part.inlineData.data);
+            }
+        });
+        if (content.turnComplete) setLiveState('listening', 'Fale naturalmente; o Purple detecta quando você termina.');
+    }
+
+    async function startLiveConversation() {
+        if (liveStarting || liveSocket) return;
+        liveStarting = true;
+        liveCancelled = false;
+        livePanel.hidden = false;
+        setLiveState('connecting', 'Solicitando acesso ao microfone e conectando ao Gemini Live...');
+        try {
+            liveStream = await navigator.mediaDevices.getUserMedia({ audio: {
+                channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true
+            }});
+            liveOutputContext = new AudioContext();
+            await liveOutputContext.resume();
+            const response = await fetch(liveButton.dataset.tokenUrl, {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'X-CSRFToken': chatForm.querySelector('[name="csrfmiddlewaretoken"]')?.value || '' }
+            });
+            const data = await response.json();
+            if (!response.ok || !data.token) throw new Error(data.error || 'Token Live indisponível.');
+            if (liveCancelled) return;
+            liveSocket = new WebSocket(
+                `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`
+            );
+            liveSocket.onopen = () => {
+                liveSocket.send(JSON.stringify({ setup: {
+                    model: 'gemini-3.8-live',
+                    generationConfig: { responseModalities: ['AUDIO'] },
+                    inputAudioTranscription: {},
+                    outputAudioTranscription: {},
+                    systemInstruction: { parts: [{ text: 'Você é Purple, um assistente pessoal. Responda em português do Brasil, de forma natural, acolhedora e concisa, pois sua resposta será falada.' }] }
+                }}));
+            };
+            liveSocket.onmessage = handleLiveMessage;
+            liveSocket.onerror = () => {
+                setLiveState('error', 'Não foi possível conectar ao Gemini Live.');
+                liveSocket?.close();
+            };
+            liveSocket.onclose = () => {
+                stopLiveCapture();
+                stopLiveAudio();
+                liveSocket = null;
+                if (liveStatus?.textContent !== 'Iniciar conversa') setLiveState('ended', 'Sessão encerrada. Você pode iniciar outra conversa quando quiser.');
+            };
+            startLiveCapture();
+            setLiveState('listening', 'Fale naturalmente; o Purple detecta quando você termina.');
+        } catch (error) {
+            stopLiveCapture();
+            liveSocket?.close();
+            liveSocket = null;
+            setLiveState('error', error.message || 'Verifique a permissão do microfone e tente novamente.');
+        } finally {
+            liveStarting = false;
+        }
+    }
+
+    function endLiveConversation() {
+        liveCancelled = true;
+        stopLiveCapture();
+        stopLiveAudio();
+        if (liveSocket) liveSocket.close(1000, 'Sessão encerrada pelo usuário');
+        liveSocket = null;
+        setLiveState('ended', 'Sessão encerrada. Você pode iniciar outra conversa quando quiser.');
+    }
+
+    liveButton?.addEventListener('click', () => {
+        if (liveSocket || liveStarting) endLiveConversation();
+        else startLiveConversation();
+    });
+    liveStopButton?.addEventListener('click', endLiveConversation);
+    window.addEventListener('beforeunload', endLiveConversation);
+
     scrollToBottom();
     messageInput.focus();
 });

@@ -5,11 +5,33 @@ from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
 
 from .services.transcription_service import transcribe_audio
 
 
 class TranscriptionPersistenceTests(TestCase):
+    @patch("apps.assistantapi.views.transcribe_audio")
+    def test_transcription_without_speech_returns_actionable_status(self, transcribe):
+        transcribe.side_effect = ValueError(
+            "Não foi possível identificar uma fala clara. Tente gravar novamente."
+        )
+        client = APIClient()
+        audio = SimpleUploadedFile(
+            "gravacao.webm",
+            b"audio-data",
+            content_type="audio/webm",
+        )
+
+        response = client.post(
+            "/assistantapi/transcribe/",
+            {"audio": audio},
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.data["code"], "speech_not_detected")
+
     @patch("apps.assistantapi.services.transcription_service._convert_to_wav")
     @patch("apps.assistantapi.services.transcription_service.get_transcription_model")
     def test_uploaded_webm_is_converted_to_wav_inside_media(self, get_model, convert_to_wav):

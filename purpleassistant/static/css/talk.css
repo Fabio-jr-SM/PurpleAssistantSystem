@@ -78,6 +78,49 @@
     background-color: var(--sidebar-bg);
 }
 
+.live-talk-btn,
+.live-talk-stop-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(139, 92, 246, .22);
+}
+
+.live-talk-btn:hover,
+.live-talk-stop-btn:hover { filter: brightness(1.06); }
+
+.live-talk-btn:disabled { cursor: wait; opacity: .7; }
+
+.live-talk-panel {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(139, 92, 246, .08), rgba(236, 72, 153, .06));
+}
+
+.live-talk-panel strong { display: block; color: var(--text-color); font-size: 13px; }
+.live-talk-panel p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+.live-talk-stop-btn { margin-left: auto; background: var(--gray-900); box-shadow: none; }
+
+.live-talk-visualizer { display: flex; align-items: center; gap: 3px; height: 30px; }
+.live-talk-visualizer span { width: 4px; height: 10px; border-radius: 4px; background: var(--purple); }
+.live-talk-panel.is-active .live-talk-visualizer span { animation: live-wave .8s ease-in-out infinite alternate; }
+.live-talk-panel.is-active .live-talk-visualizer span:nth-child(2) { animation-delay: .12s; }
+.live-talk-panel.is-active .live-talk-visualizer span:nth-child(3) { animation-delay: .24s; }
+.live-talk-panel.is-active .live-talk-visualizer span:nth-child(4) { animation-delay: .36s; }
+.live-talk-panel.is-active .live-talk-visualizer span:nth-child(5) { animation-delay: .48s; }
+@keyframes live-wave { to { height: 27px; opacity: .55; } }
+
 .bot-info {
     display: flex;
     align-items: center;
@@ -674,4 +717,9 @@
         flex: 1;
         justify-content: center;
     }
+
+    .chat-header { align-items: flex-start; flex-direction: column; }
+    .live-talk-btn { width: 100%; justify-content: center; }
+    .live-talk-panel { align-items: flex-start; flex-wrap: wrap; }
+    .live-talk-stop-btn { margin-left: 0; }
 }
