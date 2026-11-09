@@ -1070,3 +1070,49 @@ input:focus-visible {
     outline: 3px solid var(--violet-300);
     outline-offset: 2px;
 }
+
+/* Shared PurpleAssistant theme controls. */
+.login-theme-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 10;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    color: var(--pa-text);
+    background: var(--pa-surface);
+    border: 1px solid var(--pa-border);
+    border-radius: 12px;
+    box-shadow: var(--pa-shadow);
+    cursor: pointer;
+}
+
+.login-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 22px;
+    color: var(--pa-text-muted);
+    font-size: .88rem;
+    text-decoration: none;
+    transition: color var(--pa-motion);
+}
+
+.login-home-link:hover { color: var(--pa-brand); }
+html[data-theme="dark"] .form-section { background: var(--pa-surface); color: var(--pa-text); }
+html[data-theme="dark"] .form-control-custom,
+html[data-theme="dark"] .input-wrapper {
+    color: var(--pa-text);
+    background: var(--pa-surface-raised);
+    border-color: var(--pa-border);
+}
+html[data-theme="dark"] .form-control-custom::placeholder { color: var(--pa-text-muted); }
+html[data-theme="dark"] .form-label,
+html[data-theme="dark"] .form-header h2 { color: var(--pa-text); }
+
+@media (max-width: 640px) {
+    .login-theme-toggle { top: 12px; right: 12px; }
+    .login-home-link { margin-top: 18px; }
+}

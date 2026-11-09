@@ -897,3 +897,60 @@
         transition: none !important;
     }
 }
+
+/* Refined conversation shell */
+.app-container { min-height: calc(100dvh - 7rem); gap: 14px; padding-bottom: 16px; }
+.main-header { padding: 2px 2px 0; }
+.header-title h1 { letter-spacing: -.025em; }
+.talk-layout { min-height: 0; flex: 1; }
+.chat-window { min-height: 0; height: min(78dvh, 760px); }
+.chat-window .chat-messages { min-height: 0; max-height: none; flex: 1; }
+.chat-input-area { flex: 0 0 auto; padding: 12px 16px 14px; }
+
+/* Conventional audio recording: compact WhatsApp-like control with real RMS bars. */
+.recording-panel { align-items: center; min-height: 58px; margin-bottom: 10px; padding: 8px 10px; color: var(--text-color); background: var(--background); border-color: rgba(239, 68, 68, .26); }
+.recording-status { flex: 0 0 auto; color: var(--danger); }
+.recording-status time { min-width: 42px; color: var(--text-color); font-variant-numeric: tabular-nums; }
+.recording-waveform { flex: 1; width: min(240px, 32vw); height: 42px; min-width: 90px; }
+.recording-actions { flex: 0 0 auto; }
+
+/* Immersive Live mode: keep transcripts and diagnostics in the DOM for history/logging,
+   but make the sphere and essential controls the only visible experience while active. */
+.chat-window.is-live-mode { background: var(--pa-page); }
+.chat-window.is-live-mode .chat-messages,
+.chat-window.is-live-mode .chat-header .bot-info,
+.chat-window.is-live-mode .live-event-log-panel,
+.chat-window.is-live-mode .live-talk-copy { display: none; }
+.chat-window.is-live-mode .chat-header { justify-content: flex-end; border-bottom: 0; background: transparent; }
+.chat-window.is-live-mode .conversation-tabs { margin-left: auto; }
+.live-talk-panel { flex: 1; min-height: 0; justify-content: center; gap: 0; padding: 20px 24px; border-bottom: 0; background: radial-gradient(circle at center, rgba(139,92,246,.1), transparent 58%); }
+.live-voice-stage { min-height: 0; height: min(54vh, 430px); }
+.live-voice-orb { width: clamp(150px, 22vw, 238px); height: clamp(150px, 22vw, 238px); }
+.live-talk-stop-btn { position: absolute; top: auto; right: auto; bottom: 24px; border: 1px solid var(--border); color: var(--text-color); background: var(--surface, var(--background)); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.live-talk-stop-btn:hover { color: var(--danger); background: var(--background); }
+.chat-window.is-live-mode .chat-input-area { padding-top: 10px; background: transparent; border-top: 0; }
+.chat-window.is-live-mode .disclaimer { display: none; }
+.chat-window.is-live-mode .live-controls-row { min-height: 58px; }
+.chat-window.is-live-mode .live-device-toggle { color: var(--muted); }
+.chat-window.is-live-mode .live-interrupt-btn { position: absolute; bottom: 86px; right: 20px; }
+
+@media (max-width: 900px) {
+    .app-container { min-height: calc(100dvh - 5.5rem); }
+    .talk-layout { grid-template-columns: 220px minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+    .app-container { min-height: 0; }
+    .chat-window { height: calc(100dvh - 13rem); min-height: 520px; }
+    .recording-panel { flex-wrap: wrap; }
+    .recording-waveform { order: 3; flex-basis: 100%; width: 100%; }
+    .chat-window.is-live-mode { height: calc(100dvh - 11rem); min-height: 430px; }
+    .chat-window.is-live-mode .live-voice-stage { height: min(52vh, 360px); }
+    .chat-window.is-live-mode .live-talk-stop-btn { bottom: 18px; }
+}
+@media (max-width: 420px) {
+    .header-title h1 { font-size: 20px; }
+    .chat-window { min-height: 470px; }
+    .live-voice-orb { width: 164px; height: 164px; }
+    .live-talk-panel { padding-inline: 10px; }
+    .live-device-controls { position: absolute; left: 12px; }
+}

@@ -156,8 +156,10 @@
                     <div class="recording-panel" id="recording-panel" hidden>
                         <div class="recording-status" aria-live="polite">
                             <span class="recording-indicator"></span>
-                            <span id="recording-status-text">Gravando audio...</span>
+                            <span id="recording-status-text">Gravando áudio...</span>
+                            <time id="recording-timer" datetime="PT0S">00:00</time>
                         </div>
+                        <canvas class="recording-waveform" id="recording-waveform" width="240" height="42" aria-label="Nível do áudio captado"></canvas>
                         <div class="recording-actions">
                             <button type="button" class="recording-cancel-btn" id="cancel-recording-btn">
                                 <i class="bi bi-x-circle"></i>

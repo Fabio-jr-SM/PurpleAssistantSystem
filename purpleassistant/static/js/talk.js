@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const chatMessages = document.getElementById('chat-messages');
     const chatForm = document.getElementById('chat-form');
+    const chatWindow = document.querySelector('.chat-window');
     const messageInput = document.getElementById('message-input');
     const inputType = document.getElementById('input-type');
     const sendButton = document.getElementById('send-btn');
@@ -14,12 +15,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const recordingStatusText = document.getElementById('recording-status-text');
     const cancelRecordingButton = document.getElementById('cancel-recording-btn');
     const sendRecordingButton = document.getElementById('send-recording-btn');
+    const recordingTimer = document.getElementById('recording-timer');
+    const recordingWaveform = document.getElementById('recording-waveform');
     const conversationList = document.getElementById('conversation-list');
     const newConversationButton = document.getElementById('new-conversation-btn');
     let mediaRecorder = null;
     let mediaStream = null;
     let audioChunks = [];
     let recordingAction = null;
+    let recordingAudioContext = null;
+    let recordingAnalyser = null;
+    let recordingAnimationFrame = null;
+    let recordingStartedAt = 0;
+    let recordingTimerId = null;
 
     function scrollToBottom() {
         chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -128,6 +136,46 @@ document.addEventListener('DOMContentLoaded', () => {
         if (micButton) micButton.disabled = processing || mediaRecorder?.state === 'recording';
     }
 
+    function resetRecordingVisuals() {
+        if (recordingAnimationFrame !== null) cancelAnimationFrame(recordingAnimationFrame);
+        recordingAnimationFrame = null;
+        window.clearInterval(recordingTimerId);
+        recordingTimerId = null;
+        recordingStartedAt = 0;
+        if (recordingTimer) {
+            recordingTimer.textContent = '00:00';
+            recordingTimer.dateTime = 'PT0S';
+        }
+        if (recordingAudioContext) recordingAudioContext.close().catch(() => {});
+        recordingAudioContext = null;
+        recordingAnalyser = null;
+        const context = recordingWaveform?.getContext('2d');
+        if (context) context.clearRect(0, 0, recordingWaveform.width, recordingWaveform.height);
+    }
+
+    function updateRecordingVisuals() {
+        if (!recordingAnalyser || !recordingWaveform) return;
+        const context = recordingWaveform.getContext('2d');
+        const data = new Uint8Array(recordingAnalyser.fftSize);
+        const draw = () => {
+            recordingAnimationFrame = requestAnimationFrame(draw);
+            recordingAnalyser.getByteTimeDomainData(data);
+            let energy = 0;
+            for (const value of data) { const sample = (value - 128) / 128; energy += sample * sample; }
+            const level = Math.min(1, Math.sqrt(energy / data.length) * 4);
+            context.clearRect(0, 0, recordingWaveform.width, recordingWaveform.height);
+            context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--pa-brand').trim() || '#8b5cf6';
+            const bars = 24;
+            const width = recordingWaveform.width / bars;
+            for (let index = 0; index < bars; index += 1) {
+                const modulation = 0.25 + Math.abs(Math.sin(index * 1.7)) * 0.75;
+                const height = Math.max(3, recordingWaveform.height * level * modulation);
+                context.fillRect(index * width + 1, (recordingWaveform.height - height) / 2, Math.max(2, width - 3), height);
+            }
+        };
+        draw();
+    }
+
     function getAudioMimeType() {
         const mimeTypes = [
             'audio/webm;codecs=opus',
@@ -195,6 +243,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 autoGainControl: true
             }
         });
+        recordingAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        await recordingAudioContext.resume();
+        recordingAnalyser = recordingAudioContext.createAnalyser();
+        recordingAnalyser.fftSize = 128;
+        recordingAnalyser.smoothingTimeConstant = 0.72;
+        recordingAudioContext.createMediaStreamSource(mediaStream).connect(recordingAnalyser);
+        recordingStartedAt = performance.now();
+        recordingTimerId = window.setInterval(() => {
+            const elapsed = Math.floor((performance.now() - recordingStartedAt) / 1000);
+            if (recordingTimer) {
+                recordingTimer.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+                recordingTimer.dateTime = `PT${elapsed}S`;
+            }
+        }, 250);
+        updateRecordingVisuals();
         mediaRecorder = new MediaRecorder(
             mediaStream,
             mimeType ? { mimeType, audioBitsPerSecond: 128000 } : undefined
@@ -211,6 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mediaStream?.getTracks().forEach(track => track.stop());
             mediaStream = null;
             mediaRecorder = null;
+            resetRecordingVisuals();
             setRecording(false);
 
             if (action !== 'send') {
@@ -265,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
         recordingAction = null;
         setRecordingPanel(false);
         setRecording(false);
+        resetRecordingVisuals();
     }
 
     if (micButton) {
@@ -274,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (error) {
                 mediaStream?.getTracks().forEach(track => track.stop());
                 mediaStream = null;
+                resetRecordingVisuals();
                 setRecording(false);
                 addMessage('bot', error.message || 'Não foi possível acessar o microfone.');
             }
@@ -484,6 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function selectConversationMode(mode) {
         const isLive = mode === 'live';
+        chatWindow?.classList.toggle('is-live-mode', isLive);
         [textModeTab, liveModeTab].forEach(tab => {
             const selected = tab?.dataset.mode === mode;
             tab?.classList.toggle('is-active', selected);

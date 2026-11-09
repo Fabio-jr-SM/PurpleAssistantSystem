@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
+            localStorage.setItem('purple-theme', newTheme);
             
             // Atualizar ícone
             const themeIcon = themeToggle.querySelector('.theme-icon');
@@ -43,7 +44,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Restaurar tema
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedTheme = localStorage.getItem('purple-theme') || localStorage.getItem('theme') ||
+        (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', savedTheme);
     
     // Atualizar ícone do tema baseado no tema salvo

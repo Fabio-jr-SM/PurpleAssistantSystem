@@ -3,9 +3,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const menu = document.querySelector('.site-nav');
     const year = document.getElementById('currentYear');
     const themeButton = document.querySelector('.theme-toggle');
+    const initialTheme = document.documentElement.dataset.theme || 'light';
+    document.body.classList.toggle('dark-theme', initialTheme === 'dark');
+    themeButton?.setAttribute('aria-pressed', String(initialTheme === 'dark'));
+    if (themeButton) themeButton.textContent = initialTheme === 'dark' ? '☾' : '☼';
     if (year) year.textContent = new Date().getFullYear();
     themeButton?.addEventListener('click', () => {
         const dark = document.body.classList.toggle('dark-theme');
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        localStorage.setItem('purple-theme', dark ? 'dark' : 'light');
         themeButton.setAttribute('aria-pressed', String(dark));
         themeButton.textContent = dark ? '☾' : '☼';
     });
