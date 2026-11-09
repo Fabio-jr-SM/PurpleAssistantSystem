@@ -309,10 +309,10 @@
                                             ${formattedDate}
                                         </span>
                                     </div>
-                                    <p class="fw-medium mb-2">${log.message}</p>
+                                    <p class="fw-medium mb-2">${escapeHtml(log.message)}</p>
                                     ${log.details ? `
                                         <div class="log-details">
-                                            ${log.details}
+                                            ${escapeHtml(log.details)}
                                         </div>
                                     ` : ''}
                                 </div>
@@ -320,6 +320,12 @@
                         </div>
                     </div>
                 `;
+            }
+
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>'"]/g, character => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+                }[character]));
             }
 
             function getTypeIcon(type) {
@@ -334,6 +340,7 @@
             function getSourceIcon(source) {
                 switch (source) {
                     case "ESP32": return "bi-wifi";
+                    case "Gemini Live": return "bi-mic-fill";
                     case "Django": return "bi-activity";
                     case "ChatGPT": return "bi-arrow-repeat";
                     default: return "bi-file-text";

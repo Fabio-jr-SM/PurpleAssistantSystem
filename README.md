@@ -17,6 +17,10 @@ Assistente conversacional web integrado a IA generativa, áudio, ESP32 e robóti
 - Atualização e consulta do status de rede do ESP32.
 - Entrega de saudações e respostas TTS ao ESP32 por fila de áudios pendentes.
 - Registro de logs em banco por meio do modelo `SystemLog`.
+- Live Interaction integrado Ã  tela **Conversar**, sem nova aba ou histÃ³rico separado.
+- Conversa por voz bidirecional com `gemini-3.8-live` via WebSocket.
+- TranscriÃ§Ã£o incremental da fala do usuÃ¡rio e da resposta do Purple.
+- PersistÃªncia dos turnos Live no mesmo modelo `InteractionHistory` do chat textual.
 - Administração de usuários e perfis com papéis `admin` e `user`.
 - Saudação de login personalizada com o nome do usuário e reprodução automática no dashboard.
 
@@ -28,12 +32,66 @@ flowchart LR
     WEB --> DJ[Django]
     DJ --> DB[(SQLite)]
     DJ --> GEM[Google Gemini]
+    WEB -. WebSocket + token efÃªmero .-> GEM
     DJ --> ESP[ESP32 via HTTP]
     DJ --> MEDIA[(media/)]
     ESP --> DJ
 ```
 
 Para a arquitetura detalhada, consulte [`docs/arquitetura.md`](docs/arquitetura.md). Para o fluxo de cada usuário, consulte [`docs/guia-do-usuario.md`](docs/guia-do-usuario.md).
+
+## Live Interaction na tela Conversar
+
+O Live Interaction Ã© uma segunda modalidade da mesma conversa. O botÃ£o de microfone fica integrado ao campo de mensagem; ao ativÃ¡-lo, o campo textual Ã© substituÃ­do temporariamente pelos controles de voz, enquanto o histÃ³rico continua visÃ­vel.
+
+```mermaid
+sequenceDiagram
+    actor Usuario
+    participant Browser as talk.js
+    participant Django as /assistantapi/live/token/
+    participant Gemini as Gemini Live
+    participant Historico as /assistantapi/live/interaction/
+
+    Usuario->>Browser: Clica no microfone
+    Browser->>Browser: Solicita permissao do microfone
+    Browser->>Django: Solicita token efemero autenticado
+    Django-->>Browser: Token de uso unico
+    Browser->>Gemini: Abre WebSocket com gemini-3.8-live
+    Gemini-->>Browser: setupComplete
+    loop Sessao ativa
+        Browser->>Gemini: PCM mono 16 kHz em blocos curtos
+        Gemini-->>Browser: Transcricao parcial/final e PCM 24 kHz
+        Browser->>Browser: Atualiza bolhas e reproduz audio
+    end
+    Browser->>Historico: Persiste pergunta e resposta finalizadas
+    Usuario->>Browser: Encerra e retorna ao texto
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Inativo
+    Inativo --> Conectando: clicar no microfone
+    Conectando --> Ouvindo: setupComplete
+    Conectando --> Erro: permissao ou conexao falha
+    Ouvindo --> Transcrevendo: transcricao parcial
+    Transcrevendo --> Processando: fala finalizada
+    Processando --> Falando: resposta recebida
+    Falando --> Ouvindo: turnComplete
+    Ouvindo --> Encerrado: encerrar
+    Falando --> Encerrado: interromper
+    Erro --> Inativo: tentar novamente
+    Encerrado --> Inativo: retornar ao texto
+```
+
+O navegador conecta diretamente ao Live API depois de receber um token efÃªmero do Django. Isso evita encaminhar cada pacote de Ã¡udio pelo backend e reduz a latÃªncia. A chave permanente `GEMINI_API_KEY` nunca Ã© enviada ao navegador.
+
+Rotas adicionais do Live Interaction:
+
+| Rota | Uso |
+|---|---|
+| `/assistantapi/live/token/` | Emite token efemero restrito ao Gemini Live |
+| `/assistantapi/live/interaction/` | Persiste um turno Live no historico unificado |
+| `/assistantapi/live/event/` | Registra eventos sanitizados de conexão e áudio nos relatórios |
 
 ## Requisitos
 

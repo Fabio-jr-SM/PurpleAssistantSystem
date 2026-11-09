@@ -15,6 +15,8 @@ Material complementar: [Power BI](powerbi.md).
 
 ## Escopo atual
 
+O recurso de voz em tempo real estÃ¡ documentado principalmente em `arquitetura.md`, `api.md` e `guia-do-usuario.md`. O Live Interaction permanece dentro da tela Conversar e compartilha o histÃ³rico com o modo texto.
+
 O PurpleAssistant é uma aplicação Django monolítica modular. O navegador conversa com as views e APIs Django; o backend consulta o Gemini, salva histórico/logs, gera arquivos de áudio e disponibiliza esses arquivos ao ESP32.
 
 Os documentos foram escritos a partir do código atual. Rotas ou recursos descritos como futuros não devem ser considerados implementados.

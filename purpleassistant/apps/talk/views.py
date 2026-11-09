@@ -42,5 +42,13 @@ def talk(request):
             "conversation_groups": list(grouped_history.values())[::-1],
             "conversation_count": len(all_history),
             "all_history": all_history,
+            "live_history": [
+                item
+                for interaction in all_history
+                for item in (
+                    ([{"role": "user", "text": interaction.question}] if interaction.question else [])
+                    + ([{"role": "model", "text": interaction.response}] if interaction.response else [])
+                )
+            ],
         },
     )

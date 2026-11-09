@@ -62,19 +62,26 @@
                         <p>Assistente pessoal · áudio disponível</p>
                     </div>
                 </div>
-                <button type="button" class="live-talk-btn" id="live-talk-btn"
-                        data-token-url="{% url 'assistantapi:live_token' %}"
-                        aria-pressed="false">
-                    <i class="bi bi-mic-fill"></i>
-                    <span>🎙️ Conversar em tempo real</span>
-                </button>
+                <div class="conversation-tabs" role="tablist" aria-label="Modo de conversa">
+                    <button type="button" class="conversation-tab is-active" id="text-mode-tab"
+                            role="tab" aria-selected="true" aria-controls="text-mode-controls" data-mode="text">
+                        <i class="bi bi-chat-left-text"></i> Conversar
+                    </button>
+                    <button type="button" class="conversation-tab" id="live-mode-tab"
+                            role="tab" aria-selected="false" aria-controls="live-mode-controls" data-mode="live">
+                        <i class="bi bi-mic"></i> Tempo real
+                    </button>
+                </div>
             </div>
 
             <section class="live-talk-panel" id="live-talk-panel" hidden aria-live="polite">
-                <div class="live-talk-visualizer" id="live-talk-visualizer" aria-hidden="true">
-                    <span></span><span></span><span></span><span></span><span></span>
+                <div class="live-voice-stage" aria-hidden="true">
+                    <div class="live-voice-orb" id="live-voice-orb" data-live-state="ended" role="img" aria-label="Estado da conversa em tempo real">
+                        <span class="live-voice-orb-glow"></span>
+                        <span class="live-voice-orb-core"></span>
+                    </div>
                 </div>
-                <div>
+                <div class="live-talk-copy">
                     <strong id="live-talk-status">Iniciar conversa</strong>
                     <p id="live-talk-hint">Permita o acesso ao microfone para falar com o Purple.</p>
                 </div>
@@ -82,6 +89,25 @@
                     <i class="bi bi-stop-circle"></i> Encerrar conversa
                 </button>
             </section>
+
+            <section class="live-event-log-panel" id="live-event-log-panel" aria-live="polite">
+                <button type="button" class="live-event-log-toggle" id="live-event-log-toggle" aria-expanded="false" aria-controls="live-event-log-content">
+                    <span><i class="bi bi-terminal"></i> Diagnóstico da sessão</span>
+                    <span class="live-event-log-meta">
+                        <span class="live-event-log-activity" id="live-event-log-activity" hidden>Novos eventos</span>
+                        <i class="bi bi-chevron-down live-event-log-chevron" aria-hidden="true"></i>
+                    </span>
+                </button>
+                <div class="live-event-log-content" id="live-event-log-content" hidden>
+                <div class="live-event-log-header">
+                    <strong><i class="bi bi-activity"></i> Diagnóstico da sessão</strong>
+                    <span>Eventos de conexão e áudio</span>
+                </div>
+                <ol class="live-event-log-list" id="live-event-log-list"></ol>
+                </div>
+            </section>
+
+            {{ live_history|json_script:"live-history-data" }}
 
             <div class="chat-messages" id="chat-messages" aria-live="polite">
                 {% for interaction in all_history %}
@@ -143,12 +169,41 @@
                             </button>
                         </div>
                     </div>
+                    <div class="mode-controls" id="text-mode-controls" role="tabpanel" aria-labelledby="text-mode-tab">
                     <div class="input-wrapper">
-                        <button type="button" class="mic-btn" id="mic-btn" title="Gravar áudio" aria-label="Gravar áudio" data-transcribe-url="{% url 'assistantapi:transcribe' %}">
+                        <button type="button" class="mic-btn" id="mic-btn" title="Gravar áudio para enviar" aria-label="Gravar áudio para enviar" data-transcribe-url="{% url 'assistantapi:transcribe' %}">
                             <i class="bi bi-mic"></i>
                         </button>
                         <input type="text" id="message-input" name="mensagem" placeholder="Digite sua mensagem..." autocomplete="off" required>
                         <button type="submit" class="send-btn" id="send-btn">Enviar</button>
+                    </div>
+                    </div>
+                    <div class="mode-controls live-mode-controls" id="live-mode-controls" role="tabpanel" aria-labelledby="live-mode-tab" hidden>
+                        <div class="live-controls-row">
+                            <div class="live-device-controls">
+                            <button type="button" class="live-device-toggle" id="live-device-toggle" aria-expanded="false" aria-controls="live-device-picker" title="Escolher microfone" aria-label="Escolher microfone">
+                                <i class="bi bi-sliders2"></i>
+                            </button>
+                            <label class="live-device-picker" id="live-device-picker" for="live-input-device" hidden>
+                                <i class="bi bi-mic"></i>
+                                <span>Microfone</span>
+                                <select id="live-input-device" aria-label="Selecionar microfone" disabled>
+                                    <option value="">Padrão do sistema</option>
+                                </select>
+                            </label>
+                            </div>
+                            <button type="button" class="live-talk-btn" id="live-talk-btn"
+                                    data-token-url="{% url 'assistantapi:live_token' %}"
+                                    data-interaction-url="{% url 'assistantapi:live_interaction' %}"
+                                    data-event-url="{% url 'assistantapi:live_event' %}"
+                                    aria-pressed="false" title="Iniciar conversa em tempo real">
+                                <i class="bi bi-mic-fill"></i>
+                                <span class="live-talk-label">Iniciar conversa</span>
+                            </button>
+                            <button type="button" class="live-interrupt-btn" id="live-interrupt-btn" hidden>
+                                <i class="bi bi-pause-circle"></i> Interromper resposta
+                            </button>
+                        </div>
                     </div>
                 </form>
                 <p class="disclaimer">Cada mensagem enviada é registrada no seu histórico.</p>

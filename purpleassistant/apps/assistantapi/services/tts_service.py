@@ -66,10 +66,17 @@ def generate_audio(text: str):
         # GEMINI TTS
         # ==================================================
 
+        tts_prompt = (
+            "Generate audio only. Do not return text or explanations. "
+            "Read the following transcript exactly in Brazilian Portuguese. "
+            "TRANSCRIPT:\n"
+            f"{text}"
+        )
+
         response = client.models.generate_content(
             model="gemini-2.5-flash-preview-tts",
 
-            contents=text,
+            contents=tts_prompt,
 
             config=types.GenerateContentConfig(
                 response_modalities=["AUDIO"],

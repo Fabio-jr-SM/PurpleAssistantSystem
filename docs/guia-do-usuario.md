@@ -19,7 +19,7 @@ Usuários com perfil `admin` também acessam a tela de logs e gerenciamento de u
 
 A barra lateral agrupa as interações por data. O histórico pertence ao usuário logado.
 
-## Conversar por voz
+## Gravação de voz para enviar
 
 1. Permita acesso ao microfone quando o navegador solicitar.
 2. Pressione o botão de microfone.
@@ -29,6 +29,18 @@ A barra lateral agrupa as interações por data. O histórico pertence ao usuár
 6. O texto reconhecido é inserido na conversa e enviado para processamento.
 
 Se a transcrição falhar, consulte a mensagem exibida e os logs em `/reportscontent/`. Verifique a permissão do microfone, o espaço disponível para o modelo local e os parâmetros `WHISPER_*`.
+
+## Live Interaction
+
+1. Abra `/talk/` e clique no botÃ£o de microfone integrado ao campo de mensagem.
+2. Autorize o uso do microfone.
+3. Aguarde o estado **Ouvindo**.
+4. Fale naturalmente; nÃ£o Ã© necessÃ¡rio clicar novamente a cada frase.
+5. A transcriÃ§Ã£o parcial aparece enquanto vocÃª fala e Ã© consolidada quando o turno termina.
+6. A resposta do Purple aparece Ã  esquerda e Ã© reproduzida progressivamente em Ã¡udio.
+7. Clique em **Encerrar conversa** para voltar ao modo texto.
+
+As interaÃ§Ãµes concluÃ­das sÃ£o salvas no mesmo histÃ³rico da conversa textual. Se o navegador bloquear o microfone, use HTTPS ou `localhost`, verifique a permissÃ£o do site e tente novamente. O Live usa `gemini-3.8-live`; a gravaÃ§Ã£o curta continua usando Faster-Whisper.
 
 ## Dashboard
 

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
 from .services.transcription_service import transcribe_audio
@@ -60,3 +61,85 @@ class TranscriptionPersistenceTests(TestCase):
                 self.assertTrue(saved_path.exists())
                 self.assertEqual(saved_path.read_bytes(), b"fake-wav-content")
                 self.assertFalse((Path(media_root) / "gravacao.webm").exists())
+
+
+class LiveInteractionPersistenceTests(TestCase):
+    def test_live_endpoints_require_authentication(self):
+        client = APIClient()
+        self.assertEqual(client.post("/assistantapi/live/token/").status_code, 403)
+        self.assertEqual(client.post("/assistantapi/live/event/").status_code, 403)
+        self.assertEqual(
+            client.post(
+                "/assistantapi/live/interaction/",
+                {"question": "teste", "response": "teste"},
+                format="json",
+            ).status_code,
+            403,
+        )
+
+    def test_live_event_is_written_to_system_logs(self):
+        user = get_user_model().objects.create_user(
+            username="event-user",
+            password="test-password",
+        )
+        client = APIClient()
+        client.force_authenticate(user=user)
+
+        response = client.post(
+            "/assistantapi/live/event/",
+            {
+                "event": "WebSocket fechado",
+                "level": "warning",
+                "phase": "websocket",
+                "details": "Código 1006; access_token=nao-deve-ser-enviado",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        from apps.reportscontent.models import SystemLog
+
+        log = SystemLog.objects.get(source="Gemini Live")
+        self.assertEqual(log.type, "warning")
+        self.assertIn("WebSocket fechado", log.message)
+        self.assertNotIn("nao-deve-ser-enviado", log.details)
+
+    @patch("apps.assistantapi.views.create_live_ephemeral_token", return_value="ephemeral-token")
+    def test_live_token_requires_authenticated_user(self, create_token):
+        user = get_user_model().objects.create_user(
+            username="token-user",
+            password="test-password",
+        )
+        client = APIClient()
+        client.force_authenticate(user=user)
+
+        response = client.post("/assistantapi/live/token/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["token"], "ephemeral-token")
+        create_token.assert_called_once_with()
+
+    def test_completed_live_turn_uses_shared_history(self):
+        user = get_user_model().objects.create_user(
+            username="live-user",
+            password="test-password",
+        )
+        client = APIClient()
+        client.force_authenticate(user=user)
+
+        response = client.post(
+            "/assistantapi/live/interaction/",
+            {
+                "question": "Quais são os próximos passos?",
+                "response": "Vamos revisar os indicadores.",
+                "duration": 4.2,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        history = user.history.get()
+        self.assertEqual(history.input_type, "audio")
+        self.assertEqual(history.question, "Quais são os próximos passos?")
+        self.assertEqual(history.response, "Vamos revisar os indicadores.")
+        self.assertEqual(history.duration, 4.2)

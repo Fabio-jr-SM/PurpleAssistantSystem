@@ -47,6 +47,41 @@ flowchart TB
 | `networkconfig` | Recebe status do ESP32 e informa estado do dispositivo à interface. |
 | `reportscontent` | Consulta `SystemLog` e exibe/exporta logs para administradores. |
 
+## Live Interaction dentro da Conversa
+
+O Live Interaction reutiliza a tela `talk`, o mesmo painel de mensagens e o mesmo modelo `InteractionHistory`. Ele nÃ£o cria uma rota de navegaÃ§Ã£o ou uma sessÃ£o de histÃ³rico paralela.
+
+```mermaid
+flowchart LR
+    UI[Campo de mensagem em talk.html] --> JS[talk.js]
+    JS -->|POST autenticado| TOKEN[/assistantapi/live/token/]
+    TOKEN --> SDK[google-genai no Django]
+    SDK -->|token efÃªmero| JS
+    JS -->|WSS direto| LIVE[Gemini Live - gemini-3.8-live]
+    LIVE -->|PCM 24 kHz + transcriÃ§Ã£o| JS
+    JS -->|turno final| SAVE[/assistantapi/live/interaction/]
+    SAVE --> HISTORY[(InteractionHistory)]
+```
+
+### Fluxo de estados
+
+```mermaid
+stateDiagram-v2
+    Inativo --> Conectando: botÃ£o de microfone
+    Conectando --> Ouvindo: setupComplete
+    Conectando --> Erro: permissÃ£o/conexÃ£o
+    Ouvindo --> Transcrevendo: interimInputTranscription
+    Transcrevendo --> Processando: inputTranscription
+    Processando --> Falando: outputTranscription/modelTurn
+    Falando --> Ouvindo: turnComplete
+    Ouvindo --> Encerrado: usuÃ¡rio encerra
+    Falando --> Encerrado: interrupÃ§Ã£o
+    Erro --> Inativo: tentar novamente
+    Encerrado --> Inativo: modo texto
+```
+
+O frontend converte o microfone para PCM mono de 16 kHz antes do envio. Os frames de resposta sÃ£o PCM mono de 24 kHz e sÃ£o colocados em uma fila de reproduÃ§Ã£o no `AudioContext`. A conexÃ£o direta do navegador ao Gemini evita o proxy de cada bloco pelo Django; o backend participa apenas da emissÃ£o do token e da persistÃªncia do turno.
+
 ## Fluxo de uma conversa por texto
 
 ```mermaid

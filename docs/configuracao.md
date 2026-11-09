@@ -22,6 +22,14 @@ O Docker Compose usa `purpleassistant/.env` através de `env_file`.
 - `DEBUG=True`.
 - `ALLOWED_HOSTS=['*']`.
 - `CORS_ALLOW_ALL_ORIGINS=True`.
+
+### Requisitos adicionais do Live Interaction
+
+- Configure `GEMINI_API_KEY` com acesso ao modelo `gemini-3.8-live`.
+- Use HTTPS ou `localhost` para que o navegador permita `getUserMedia`.
+- Mantenha a chave permanente somente no backend; o navegador recebe apenas o token efÃªmero de uso Ãºnico.
+- Permita conexÃµes WSS ao endpoint do Gemini Live.
+- Em produÃ§Ã£o, defina `CSRF_TRUSTED_ORIGINS` e restrinja CORS Ã  origem da aplicaÃ§Ã£o.
 - SQLite em `purpleassistant/db.sqlite3`.
 - `LANGUAGE_CODE='pt-br'`.
 - `TIME_ZONE='America/Cuiaba'`.

@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny
 from django.utils import timezone
 
 from apps.assistantapi.models import ESP32Audio
+from apps.history.models import InteractionHistory
 from apps.assistantapi.services.chat_service import ask_chatgpt, create_live_ephemeral_token
 from apps.assistantapi.services.tts_service import generate_audio
 from apps.assistantapi.services.transcription_service import transcribe_audio
@@ -13,25 +14,97 @@ from openai import OpenAI
 from django.conf import settings
 
 import threading
+import re
 
 
 @api_view(["POST"])
 def live_token_view(request):
     """Issue a constrained, single-use token for the browser Live session."""
     try:
-        return Response({"token": create_live_ephemeral_token()})
+        token = create_live_ephemeral_token()
+        create_log(
+            type="info",
+            source="Gemini Live",
+            message="Token efêmero Live emitido",
+            details="Token de uso único emitido; valor omitido por segurança.",
+            user=request.user,
+        )
+        return Response({"token": token})
     except Exception as error:
+        safe_error = re.sub(r"access_token=[^\s&]+", "access_token=[redacted]", str(error), flags=re.IGNORECASE)
         create_log(
             type="error",
-            source="AssistantAPI",
+            source="Gemini Live",
             message="Falha ao criar token Gemini Live",
-            details=str(error),
+            details=safe_error,
             user=request.user if request.user.is_authenticated else None,
         )
         return Response(
             {"error": "Não foi possível iniciar a conversa em tempo real."},
             status=503,
         )
+
+
+@api_view(["POST"])
+def live_interaction_view(request):
+    """Persist one completed Live turn in the same chat history as text turns."""
+    question = request.data.get("question", "").strip()
+    response_text = request.data.get("response", "").strip()
+    if not question or not response_text:
+        create_log(
+            type="warning",
+            source="Gemini Live",
+            message="Turno Live rejeitado",
+            details="Pergunta ou resposta vazia.",
+            user=request.user,
+        )
+        return Response({"error": "A interação Live precisa de pergunta e resposta."}, status=400)
+
+    try:
+        duration = max(0, min(float(request.data.get("duration", 0)), 86400))
+    except (TypeError, ValueError):
+        duration = 0
+
+    interaction = InteractionHistory.objects.create(
+        user=request.user,
+        question=question,
+        response=response_text,
+        input_type="audio",
+        status="success",
+        duration=duration,
+        device="Gemini Live",
+        category="Geral",
+    )
+    create_log(
+        type="info",
+        source="Gemini Live",
+        message="Interação Gemini Live registrada",
+        details=f"Interação: {interaction.id}",
+        user=request.user,
+    )
+    return Response({"status": "success", "interaction_id": interaction.id}, status=201)
+
+
+@api_view(["POST"])
+def live_event_view(request):
+    """Store a sanitized browser-side Live diagnostic event for reports."""
+    event = re.sub(r"access_token=[^\s&]+", "access_token=[redacted]", str(request.data.get("event", "")), flags=re.IGNORECASE).strip()[:80]
+    level = str(request.data.get("level", "info")).strip().lower()
+    phase = str(request.data.get("phase", "client")).strip()[:40]
+    details = re.sub(r"access_token=[^\s&]+", "access_token=[redacted]", str(request.data.get("details", "")), flags=re.IGNORECASE).strip()[:1000]
+    if not event:
+        return Response({"error": "Evento Live ausente."}, status=400)
+    if level not in {"info", "warning", "error"}:
+        level = "info"
+
+    create_log(
+        type=level,
+        source="Gemini Live",
+        message=f"Live: {event}",
+        details=f"Fase: {phase}. {details}".strip(),
+        user=request.user,
+    )
+    return Response({"status": "logged"}, status=201)
 
 # ======================================================
 #  CHAT DO DASHBOARD (SEM AUTENTICAÇÃO DE SESSÃO)
@@ -85,7 +158,6 @@ def ask_view(request):
         "answer": answer,
         "audio_url": full_url
     })
-
 
 
 # ======================================================

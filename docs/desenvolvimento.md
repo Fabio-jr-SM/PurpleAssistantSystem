@@ -31,6 +31,7 @@ python manage.py collectstatic
 | Histórico | `apps/history/` e `apps/talk/` |
 | Logs de negócio | `apps/reportscontent/utils.py` e `SystemLog` |
 | Frontend de conversa | `templates/talk/talk.html` e `static/js/talk.js` |
+| Live Interaction | `apps/assistantapi/services/chat_service.py`, `apps/assistantapi/views.py`, `templates/talk/talk.html` e `static/js/talk.js` |
 | Configuração Django | `purpleassistant/settings.py` |
 
 ## Convenções

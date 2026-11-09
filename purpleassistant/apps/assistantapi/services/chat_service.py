@@ -10,7 +10,10 @@ LIVE_MODEL = "gemini-3.8-live"
 
 def create_live_ephemeral_token() -> str:
     """Create a short-lived token for a browser Gemini Live session."""
-    client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    client = genai.Client(
+        api_key=settings.GEMINI_API_KEY,
+        http_options={"api_version": "v1beta"},
+    )
     token = client.auth_tokens.create(
         config=types.CreateAuthTokenConfig(
             uses=1,
@@ -20,6 +23,10 @@ def create_live_ephemeral_token() -> str:
                     response_modalities=["AUDIO"],
                     input_audio_transcription={},
                     output_audio_transcription={},
+                    session_resumption=types.SessionResumptionConfig(),
+                    context_window_compression=types.ContextWindowCompressionConfig(
+                        sliding_window=types.SlidingWindow(),
+                    ),
                 ),
             ),
         )
