@@ -1,5 +1,7 @@
 # PurpleAssistant
 
+> A sincronização labial do Gemini Live está documentada em [`docs/sincronizacao-labial.md`](docs/sincronizacao-labial.md). O áudio permanece no computador; o ESP32 recebe apenas intensidade para o servo.
+
 Assistente conversacional web integrado a IA generativa, áudio, ESP32 e robótica. O sistema oferece uma interface Django para autenticação, conversas por texto e voz, histórico, dashboard de uso, logs operacionais e entrega de áudio ao dispositivo.
 
 > Estado atual: projeto em desenvolvimento. A integração de atuadores do robô ainda não faz parte do fluxo implementado.

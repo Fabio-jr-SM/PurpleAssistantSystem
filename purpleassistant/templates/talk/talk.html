@@ -72,6 +72,20 @@
                         <i class="bi bi-mic"></i> Tempo real
                     </button>
                 </div>
+                <div class="live-view-tools" id="live-view-tools" hidden>
+                    <span class="live-session-status" id="live-session-status" data-live-status="ready" role="status" aria-live="polite">
+                        <span class="live-session-status-dot" aria-hidden="true"></span>
+                        <span class="live-session-status-text">Pronta para comunicar</span>
+                    </span>
+                    <div class="live-view-switch" role="group" aria-label="Visualização da conversa em tempo real">
+                        <button type="button" class="live-view-button is-active" data-live-view="orb" aria-pressed="true">
+                            <i class="bi bi-circle-half" aria-hidden="true"></i> Esfera
+                        </button>
+                        <button type="button" class="live-view-button" data-live-view="transcript" aria-pressed="false">
+                            <i class="bi bi-chat-left-text" aria-hidden="true"></i> Transcrição
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <section class="live-talk-panel" id="live-talk-panel" hidden aria-live="polite">
@@ -198,6 +212,8 @@
                                     data-token-url="{% url 'assistantapi:live_token' %}"
                                     data-interaction-url="{% url 'assistantapi:live_interaction' %}"
                                     data-event-url="{% url 'assistantapi:live_event' %}"
+                                    data-mouth-ws-path="/ws/live/mouth/"
+                                    data-mouth-device="purple-esp32"
                                     aria-pressed="false" title="Iniciar conversa em tempo real">
                                 <i class="bi bi-mic-fill"></i>
                                 <span class="live-talk-label">Iniciar conversa</span>

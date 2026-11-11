@@ -5,8 +5,13 @@ from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.test import SimpleTestCase
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
+from asgiref.sync import async_to_sync
+from channels.testing import WebsocketCommunicator
+
+from purpleassistant.asgi import application
 
 from .services.transcription_service import transcribe_audio
 
@@ -143,3 +148,27 @@ class LiveInteractionPersistenceTests(TestCase):
         self.assertEqual(history.question, "Quais são os próximos passos?")
         self.assertEqual(history.response, "Vamos revisar os indicadores.")
         self.assertEqual(history.duration, 4.2)
+
+
+class MouthBridgeWebSocketTests(SimpleTestCase):
+    def test_esp32_must_present_the_device_token(self):
+        async def exercise():
+            with override_settings(ESP32_WS_TOKEN="test-token"):
+                rejected = WebsocketCommunicator(
+                    application,
+                    "/ws/esp32/?device=purple-esp32&token=wrong-token",
+                )
+                connected, _ = await rejected.connect()
+                self.assertFalse(connected)
+
+                accepted = WebsocketCommunicator(
+                    application,
+                    "/ws/esp32/?device=purple-esp32&token=test-token",
+                )
+                connected, _ = await accepted.connect()
+                self.assertTrue(connected)
+                registration = await accepted.receive_json_from()
+                self.assertEqual(registration["type"], "registered")
+                await accepted.disconnect()
+
+        async_to_sync(exercise)()

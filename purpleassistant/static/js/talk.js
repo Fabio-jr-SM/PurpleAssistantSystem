@@ -432,6 +432,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveHint = document.getElementById('live-talk-hint');
     const liveStopButton = document.getElementById('live-talk-stop-btn');
     const liveInterruptButton = document.getElementById('live-interrupt-btn');
+    const liveViewTools = document.getElementById('live-view-tools');
+    const liveViewButtons = document.querySelectorAll('[data-live-view]');
+    const liveSessionStatus = document.getElementById('live-session-status');
+    const liveSessionStatusText = liveSessionStatus?.querySelector('.live-session-status-text');
     const liveInputDevice = document.getElementById('live-input-device');
     const liveDeviceToggle = document.getElementById('live-device-toggle');
     const liveDevicePicker = document.getElementById('live-device-picker');
@@ -470,6 +474,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let liveHandshakeTimer = null;
     let liveSetupConfirmed = false;
     let liveFirstServerMessage = false;
+    let mouthSocket = null;
+    let mouthReconnectTimer = null;
+    let mouthReconnectAttempts = 0;
+    let mouthLastSentAt = 0;
+    let mouthLastValue = -1;
     const liveMetrics = {};
     const LIVE_SAMPLE_RATE = 16000;
     const LIVE_OUTPUT_SAMPLE_RATE = 24000;
@@ -483,6 +492,64 @@ document.addEventListener('DOMContentLoaded', () => {
             liveEventLogActivity.hidden = true;
             liveEventLogActivity.textContent = '';
         }
+    }
+
+    function mouthWebSocketUrl() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const path = liveButton?.dataset.mouthWsPath || '/ws/live/mouth/';
+        const device = encodeURIComponent(liveButton?.dataset.mouthDevice || 'purple-esp32');
+        return `${protocol}//${window.location.host}${path}?device=${device}`;
+    }
+
+    function sendMouthIntensity(value) {
+        const normalized = Math.max(0, Math.min(1, Number(value) || 0));
+        const now = performance.now();
+        if (!mouthSocket || mouthSocket.readyState !== WebSocket.OPEN) return;
+        if (now - mouthLastSentAt < 40 && Math.abs(normalized - mouthLastValue) < 0.025) return;
+        mouthSocket.send(JSON.stringify({ type: 'mouth', value: Number(normalized.toFixed(3)) }));
+        mouthLastSentAt = now;
+        mouthLastValue = normalized;
+    }
+
+    function closeMouthBridge() {
+        window.clearTimeout(mouthReconnectTimer);
+        mouthReconnectTimer = null;
+        mouthReconnectAttempts = 0;
+        sendMouthIntensity(0);
+        if (mouthSocket) {
+            mouthSocket.onclose = null;
+            mouthSocket.close(1000, 'Live encerrado');
+        }
+        mouthSocket = null;
+        mouthLastValue = -1;
+    }
+
+    function connectMouthBridge() {
+        closeMouthBridge();
+        const socket = new WebSocket(mouthWebSocketUrl());
+        mouthSocket = socket;
+        socket.onopen = () => {
+            mouthReconnectAttempts = 0;
+            recordLiveEvent('ponte da boca conectada', 'Canal de intensidade do áudio conectado ao Django.', 'info', 'device');
+        };
+        socket.onmessage = event => {
+            try {
+                const payload = JSON.parse(event.data);
+                if (payload.type === 'bridge_status' && payload.status !== 'online') {
+                    recordLiveEvent('ESP32 indisponível', 'A conversa continua no computador; a sincronização da boca está indisponível.', 'warning', 'device');
+                }
+            } catch (_) {
+                recordLiveEvent('resposta inválida da ponte', 'O canal de controle do ESP32 enviou uma mensagem inválida.', 'warning', 'device');
+            }
+        };
+        socket.onerror = () => recordLiveEvent('falha na ponte da boca', 'Não foi possível enviar intensidade ao ESP32.', 'warning', 'device');
+        socket.onclose = () => {
+            if (mouthSocket !== socket || liveIntentionalClose || mouthReconnectAttempts >= 3) return;
+            mouthReconnectAttempts += 1;
+            window.clearTimeout(mouthReconnectTimer);
+            mouthReconnectTimer = window.setTimeout(connectMouthBridge, mouthReconnectAttempts * 1000);
+            recordLiveEvent('reconexão da ponte agendada', `Tentativa ${mouthReconnectAttempts} de 3.`, 'warning', 'device');
+        };
     }
 
     liveEventLogToggle?.addEventListener('click', () => {
@@ -551,6 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function selectConversationMode(mode) {
         const isLive = mode === 'live';
         chatWindow?.classList.toggle('is-live-mode', isLive);
+        if (liveViewTools) liveViewTools.hidden = !isLive;
         [textModeTab, liveModeTab].forEach(tab => {
             const selected = tab?.dataset.mode === mode;
             tab?.classList.toggle('is-active', selected);
@@ -563,6 +631,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isLive) liveModeTab?.focus();
         else textModeTab?.focus();
     }
+
+    function setLiveView(view) {
+        const nextView = view === 'transcript' ? 'transcript' : 'orb';
+        if (chatWindow) chatWindow.dataset.liveView = nextView;
+        liveViewButtons.forEach(button => {
+            const selected = button.dataset.liveView === nextView;
+            button.classList.toggle('is-active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+    }
+
+    liveViewButtons.forEach(button => {
+        button.addEventListener('click', () => setLiveView(button.dataset.liveView));
+    });
+    setLiveView('orb');
     let liveSessionStartedAt = 0;
 
     function mergeTranscript(previous, incoming) {
@@ -609,7 +692,24 @@ document.addEventListener('DOMContentLoaded', () => {
             ended: 'Iniciar conversa',
             error: 'Não foi possível iniciar',
         };
+        const visibleStatusLabels = {
+            connecting: 'Conectando',
+            listening: 'Pronta para ouvir',
+            transcribing: 'Transcrevendo',
+            processing: 'Processando',
+            speaking: 'Purple respondendo',
+            responding: 'Purple respondendo',
+            interrupted: 'Pronta para continuar',
+            reconnecting: 'Reconectando',
+            ended: 'Pronta para comunicar',
+            error: 'Falha na comunicação',
+        };
         if (liveStatus) liveStatus.textContent = labels[state] || state;
+        if (liveSessionStatusText) liveSessionStatusText.textContent = visibleStatusLabels[state] || state;
+        if (liveSessionStatus) {
+            liveSessionStatus.dataset.liveStatus = state;
+            liveSessionStatus.title = hint || visibleStatusLabels[state] || state;
+        }
         if (liveHint) liveHint.textContent = hint;
         if (liveVoiceOrb) liveVoiceOrb.dataset.liveState = state;
         livePanel?.classList.toggle('is-active', ['listening', 'transcribing', 'processing', 'responding', 'speaking', 'reconnecting'].includes(state));
@@ -664,6 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
         liveSources = [];
         livePlaybackTime = 0;
         liveOrbAmplitude = 0;
+        sendMouthIntensity(0);
         stopLiveOrbAnimation();
     }
 
@@ -705,6 +806,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 target = Math.min(1, Math.sqrt(energy / liveOutputAnalyserData.length) * 4.5);
             }
+            sendMouthIntensity(state === 'speaking' ? target : 0);
             liveOrbAmplitude += (target - liveOrbAmplitude) * 0.14;
             liveVoiceOrb.style.setProperty('--live-orb-scale', (1 + Math.min(0.32, liveOrbAmplitude * 0.32)).toFixed(3));
             liveVoiceOrb.style.setProperty('--live-orb-glow', (0.35 + Math.min(0.45, liveOrbAmplitude * 0.55)).toFixed(3));
@@ -1134,6 +1236,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             try {
                 await startLiveCapture();
+                connectMouthBridge();
                 recordLiveEvent('captura ativa', 'AudioContext e processamento PCM iniciados.', 'info', 'microphone');
                 setLiveState('listening', 'Fale naturalmente; o Purple detecta quando você termina.');
             } catch (error) {
@@ -1199,6 +1302,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.clearTimeout(liveHandshakeTimer);
         liveHandshakeTimer = null;
         liveIntentionalClose = true;
+        closeMouthBridge();
         stopLiveCapture();
         stopLiveAudio();
         liveOutputContext?.close().catch(() => {});
@@ -1360,6 +1464,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function endLiveConversation() {
         liveCancelled = true;
         liveIntentionalClose = true;
+        closeMouthBridge();
         recordLiveEvent('sessão encerrada', 'Sessão finalizada pelo usuário.', 'info', 'session');
         stopLiveCapture();
         stopLiveAudio();

@@ -20,7 +20,7 @@ services:
       - purple_static:/app/staticfiles
       - whisper_cache:/root/.cache/huggingface
 
-    command: python manage.py runserver 0.0.0.0:8000
+    command: daphne -b 0.0.0.0 -p 8000 purpleassistant.asgi:application
 
     depends_on:
       - deepface-api

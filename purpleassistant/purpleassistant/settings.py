@@ -15,12 +15,14 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'channels',
 
     #apps
     'core',
@@ -79,6 +81,16 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'purpleassistant.wsgi.application'
+ASGI_APPLICATION = 'purpleassistant.asgi.application'
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    },
+}
+
+ESP32_WS_TOKEN = config("ESP32_WS_TOKEN", default="")
+ESP32_MOUTH_DEVICE_ID = config("ESP32_MOUTH_DEVICE_ID", default="purple-esp32")
 
 
 # Database
@@ -141,7 +153,7 @@ USE_TZ = True   # importante para datas aparecerem corretamente no BR
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [
     BASE_DIR / 'static',

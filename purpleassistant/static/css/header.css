@@ -246,7 +246,7 @@
 /* Identidade e hierarquia do cabeçalho */
 .header {
     min-height: 4.5rem;
-    background: rgba(255, 255, 255, .94);
+    background: color-mix(in srgb, var(--pa-surface) 94%, transparent);
     backdrop-filter: blur(14px);
 }
 
@@ -301,7 +301,7 @@
 .header-greeting {
     max-width: 14rem;
     overflow: hidden;
-    color: #251044;
+    color: var(--pa-brand-strong);
     font-size: .84rem;
     font-weight: 700;
     text-overflow: ellipsis;
@@ -309,7 +309,7 @@
 }
 
 .user-role {
-    color: #64748b;
+    color: var(--pa-text-muted);
     font-size: .72rem;
     font-weight: 600;
 }
@@ -323,7 +323,7 @@
     box-sizing: border-box;
     object-fit: cover;
     overflow: hidden;
-    border: 2px solid #ede9fe;
+    border: 2px solid var(--pa-brand-soft);
     border-radius: 50%;
 }
 
@@ -344,18 +344,18 @@
 .theme-toggle {
     width: 2.35rem;
     height: 2.35rem;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
+    border: 1px solid var(--pa-border);
+    background: var(--pa-surface-muted);
 }
 
 .logout-button {
     min-height: 2.35rem;
-    border-color: #e2e8f0;
-    background: #fff;
+    border-color: var(--pa-border);
+    background: var(--pa-surface);
 }
 
 .logout-button a {
-    color: #475569 !important;
+    color: var(--pa-text-muted) !important;
     font-size: .82rem;
     font-weight: 700;
 }

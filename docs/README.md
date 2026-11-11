@@ -13,6 +13,10 @@
 
 Material complementar: [Power BI](powerbi.md).
 
+## SincronizaÃ§Ã£o labial
+
+Consulte [`sincronizacao-labial.md`](sincronizacao-labial.md) para a arquitetura WebSocket, configuraÃ§Ã£o do token do ESP32, firmware do servo e roteiro de testes fÃ­sicos.
+
 ## Escopo atual
 
 O recurso de voz em tempo real estÃ¡ documentado principalmente em `arquitetura.md`, `api.md` e `guia-do-usuario.md`. O Live Interaction permanece dentro da tela Conversar e compartilha o histÃ³rico com o modo texto.

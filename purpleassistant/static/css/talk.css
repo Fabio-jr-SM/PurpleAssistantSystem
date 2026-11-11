@@ -934,6 +934,31 @@
 .chat-window.is-live-mode .live-device-toggle { color: var(--muted); }
 .chat-window.is-live-mode .live-interrupt-btn { position: absolute; bottom: 86px; right: 20px; }
 
+/* Keep the conversation shell readable on every theme and viewport. */
+.talk-layout { min-width: 0; }
+.chat-window,
+.chat-header,
+.chat-input-area,
+.live-event-log-panel,
+.recording-panel,
+.input-wrapper {
+    color: var(--pa-text);
+    background-color: var(--pa-surface);
+    border-color: var(--pa-border);
+}
+.chat-messages { background-color: var(--pa-page); }
+.chat-header { background-color: var(--pa-surface-muted); }
+.input-wrapper { background-color: var(--pa-surface-raised); }
+.message-input,
+#message-input,
+.live-device-picker select {
+    color: var(--pa-text);
+    background: transparent;
+}
+.message-input::placeholder,
+#message-input::placeholder { color: var(--pa-text-muted); }
+.live-talk-stop-btn { background: var(--pa-surface-raised); }
+
 @media (max-width: 900px) {
     .app-container { min-height: calc(100dvh - 5.5rem); }
     .talk-layout { grid-template-columns: 220px minmax(0, 1fr); }
@@ -953,4 +978,57 @@
     .live-voice-orb { width: 164px; height: 164px; }
     .live-talk-panel { padding-inline: 10px; }
     .live-device-controls { position: absolute; left: 12px; }
+}
+
+/* Live view selector and explicit session state. */
+.live-view-tools[hidden], .live-talk-panel[hidden], .live-event-log-panel[hidden] { display: none !important; }
+.live-view-tools {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+}
+.live-session-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 28px;
+    padding: 0 9px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.live-session-status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--muted); }
+.live-session-status[data-live-status="ready"] .live-session-status-dot,
+.live-session-status[data-live-status="ended"] .live-session-status-dot,
+.live-session-status[data-live-status="listening"] .live-session-status-dot { background: var(--success); box-shadow: 0 0 0 4px rgba(34,197,94,.12); }
+.live-session-status[data-live-status="connecting"] .live-session-status-dot,
+.live-session-status[data-live-status="processing"] .live-session-status-dot,
+.live-session-status[data-live-status="transcribing"] .live-session-status-dot,
+.live-session-status[data-live-status="responding"] .live-session-status-dot,
+.live-session-status[data-live-status="speaking"] .live-session-status-dot,
+.live-session-status[data-live-status="reconnecting"] .live-session-status-dot { background: var(--warning); animation: pulse 1.4s infinite; }
+.live-session-status[data-live-status="error"] .live-session-status-dot { background: var(--danger); box-shadow: 0 0 0 4px rgba(239,68,68,.12); }
+.live-session-status[data-live-status="error"] { color: var(--danger); border-color: rgba(239,68,68,.28); }
+.live-view-switch { display: inline-flex; gap: 2px; padding: 3px; background: var(--background); border: 1px solid var(--border); border-radius: 10px; }
+.live-view-button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; color: var(--muted); background: transparent; border: 0; border-radius: 7px; font-size: 10px; font-weight: 700; cursor: pointer; }
+.live-view-button:hover, .live-view-button:focus-visible { color: var(--purple); }
+.live-view-button.is-active { color: var(--purple); background: rgba(139,92,246,.12); }
+
+.chat-window.is-live-mode[data-live-view="transcript"] .live-talk-panel { display: none; }
+.chat-window.is-live-mode[data-live-view="transcript"] .chat-messages { display: flex; }
+.chat-window.is-live-mode[data-live-view="transcript"] .live-view-tools { align-items: center; }
+
+@media (max-width: 900px) {
+    .live-view-tools { flex-wrap: wrap; gap: 6px; }
+    .live-session-status { order: 2; }
+}
+@media (max-width: 600px) {
+    .chat-header .live-view-tools { width: 100%; justify-content: space-between; margin-left: 0; }
+    .live-session-status { max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+    .live-view-button { padding-inline: 7px; }
 }

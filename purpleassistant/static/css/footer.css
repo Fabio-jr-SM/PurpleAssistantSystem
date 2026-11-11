@@ -1,15 +1,9 @@
 :root {
-    --primary: #0d6efd;
-    --success: #198754;
-    --info: #0dcaf0;
-    --warning: #ffc107;
-    --danger: #dc3545;
-    --secondary: #6c757d;
-    --foreground: #212529;
-    --muted-foreground: #6c757d;
-    --border: #dee2e6;
-    --card-bg: rgba(255, 255, 255, 0.9);
-    --footer-bg: rgba(248, 249, 250, 0.9);
+    --info: var(--pa-cyan);
+    --secondary: var(--pa-text-muted);
+    --foreground: var(--pa-text);
+    --muted-foreground: var(--pa-text-muted);
+    --footer-bg: color-mix(in srgb, var(--pa-surface) 94%, transparent);
 }
 
 
@@ -19,16 +13,17 @@
 }
 
 .custom-footer {
-    border-top: 1px solid rgba(var(--border-rgb), 0.5);
+    border-top: 1px solid var(--pa-border);
     background-color: var(--footer-bg);
     backdrop-filter: blur(10px);
     margin-top: auto;
+    margin-left: 16.25rem;
 }
 
 .footer-title {
     font-size: 0.875rem;
     font-weight: 600;
-    color: rgba(var(--foreground-rgb), 0.9);
+    color: var(--pa-text);
     margin-bottom: 0.75rem;
 }
 
@@ -158,6 +153,7 @@
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
+    .custom-footer { margin-left: 0; }
     .footer-section {
         margin-bottom: 1.5rem;
     }
