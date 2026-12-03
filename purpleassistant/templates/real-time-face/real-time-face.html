@@ -1,0 +1,46 @@
+{% extends 'utils/base.html' %}
+
+{% block title %}Iniciar Robô{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 text-center">
+                    <div class="mb-3 text-primary">
+                        <i class="bi bi-robot fs-1" aria-hidden="true"></i>
+                    </div>
+                    <h1 class="h3 mb-2">Iniciar Robô</h1>
+                    <p class="text-muted mb-4">Prepare o robô e abra a câmera quando estiver pronto.</p>
+
+                    <div class="camera-window mb-4" aria-label="Janela reservada para a câmera">
+                        <i class="bi bi-camera-video fs-2 text-secondary" aria-hidden="true"></i>
+                        <span>Janela da câmera</span>
+                    </div>
+
+                    <button type="button" class="btn btn-primary px-4">
+                        <i class="bi bi-power me-2" aria-hidden="true"></i>
+                        Iniciar Robô
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .camera-window {
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        color: var(--muted, #6c757d);
+        background: var(--sidebar-bg, #f8f9fa);
+        border: 1px dashed var(--sidebar-border, #dee2e6);
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}

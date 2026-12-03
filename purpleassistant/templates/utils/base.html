@@ -148,6 +148,13 @@
                         </button>
 
                         <button
+                            class="nav-button {% if request.resolver_match.url_name == 'iniciar_robo' %}active{% endif %}"
+                            onclick="window.location.href='{% url 'reconhecimento:iniciar_robo' %}'">
+                            <i class="bi bi-robot nav-icon"></i>
+                            <span class="nav-label text-purple-400">Iniciar Robô</span>
+                        </button>
+
+                        <button
                             class="nav-button {% if request.resolver_match.url_name == 'learning' %}active{% endif %}"
                             onclick="window.location.href='{% url 'dashboard:learning' %}'">
                             <i class="bi bi-lightbulb nav-icon"></i>

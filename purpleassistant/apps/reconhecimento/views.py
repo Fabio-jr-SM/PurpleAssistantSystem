@@ -9,6 +9,11 @@ from django.urls import reverse
 from .services import reconhecer_pessoa
 
 
+def iniciar_robo(request):
+    """Renderiza a tela de inicialização do robô."""
+    return render(request, 'real-time-face/real-time-face.html')
+
+
 def _salvar_imagem_temporaria(imagem):
     """Salva a imagem recebida dentro do volume compartilhado com o deepface-api."""
     pasta_temp = os.path.join(settings.MEDIA_ROOT, 'tmp_reconhecimento')
