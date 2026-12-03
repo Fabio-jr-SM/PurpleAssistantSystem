@@ -13,7 +13,7 @@
         <div>
             <span class="profile-eyebrow"><i class="bi bi-person-circle"></i> Conta e preferências</span>
             <h1>Meu perfil</h1>
-            <p>Personalize como o PurpleAssistant conversa e apoia sua aprendizagem.</p>
+            <p>{% if is_teacher %}Informe sua instituição para visualizar os temas e indicadores das turmas.{% else %}Personalize como o PurpleAssistant conversa e apoia sua aprendizagem.{% endif %}</p>
         </div>
         <div class="profile-role-badge"><i class="bi bi-shield-check"></i> {{ profile.get_role_display }}</div>
     </div>
@@ -29,10 +29,10 @@
             <div class="profile-avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</div>
             <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
             <p>{{ form.email.value }}</p>
-            {% if is_student %}
+            {% if is_student or is_teacher %}
                 <div class="completion-label"><span>Perfil preenchido</span><strong>{{ profile_completion }}%</strong></div>
                 <div class="completion-track"><span style="width: {{ profile_completion }}%"></span></div>
-                <small>Complete os campos aos poucos. Eles são opcionais e podem ser atualizados depois.</small>
+                <small>{% if is_teacher %}A instituição conecta você aos indicadores das turmas.{% else %}Complete os campos aos poucos. Eles são opcionais e podem ser atualizados depois.{% endif %}</small>
             {% else %}
                 <small>As preferências de interface também ficam salvas para administradores.</small>
             {% endif %}
@@ -52,6 +52,8 @@
                         <div class="profile-field">{{ form.class_level.label_tag }}{{ form.class_level }}{{ form.class_level.errors }}</div>
                         <div class="profile-field">{{ form.institution.label_tag }}{{ form.institution }}{{ form.institution.errors }}</div>
                         <div class="profile-field full-width">{{ form.subjects_interest.label_tag }}{{ form.subjects_interest }}{{ form.subjects_interest.errors }}</div>
+                    {% elif is_teacher %}
+                        <div class="profile-field">{{ form.institution.label_tag }}{{ form.institution }}{{ form.institution.errors }}<small>Use o nome da instituição associado aos perfis dos alunos.</small></div>
                     {% endif %}
                 </div>
             </section>

@@ -1,0 +1,94 @@
+{% load static %}
+{% if request.GET.secao == 'robo' or request.GET.secao == 'turmas' or request.GET.secao == 'conteudos' or request.GET.secao == 'assistente' or request.GET.secao == 'atividades' or request.GET.secao == 'relatorios' %}
+    {% include "dashboard/professor_section.html" with section=request.GET.secao %}
+{% else %}
+<section class="professor-home">
+    <div class="professor-hero" id="docencia">
+        <div class="professor-hero-copy">
+            <span class="professor-hero-kicker">DOCÊNCIA</span>
+            <h2>Olá, Prof. {{ profile.preferred_name|default:request.user.first_name|default:request.user.username }}</h2>
+            <p>Esta semana: {{ teacher_class_count }} turmas, {{ teacher_weekly_interactions }} interações e {{ teacher_success_rate }}% de respostas concluídas.</p>
+        </div>
+        <a href="{% url 'dashboard:dashboard' %}?secao=robo" class="professor-hero-button">Iniciar aula com o robô</a>
+    </div>
+
+    <div class="professor-privacy-note" role="note">
+        <i class="bi bi-lock" aria-hidden="true"></i>
+        <span>Você vê temas e métricas. O conteúdo das conversas dos alunos é privado.</span>
+    </div>
+
+    {% if not teacher_institution_configured %}
+        <div class="professor-empty-state" role="status">
+            <span class="professor-empty-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+            <div>
+                <strong>Informe sua instituição para ver suas turmas.</strong>
+                <p>Os dados exibidos são agregados entre alunos ativos da mesma instituição.</p>
+                <a class="professor-profile-link" href="{% url 'users:profile' %}">Atualizar meu perfil</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="professor-card-grid">
+            <section class="professor-card" id="turmas" aria-labelledby="teacher-classes-title">
+                <h3 id="teacher-classes-title">MINHAS TURMAS</h3>
+                {% for classroom in teacher_classes %}
+                    <article class="professor-list-item">
+                        <span class="professor-item-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                        <div class="professor-item-copy">
+                            <strong>{{ classroom.name }}</strong>
+                            <span>{{ classroom.student_count }} alunos · {{ classroom.active_students }} ativos nesta semana</span>
+                            <small>{{ classroom.weekly_interactions }} interações nos últimos sete dias</small>
+                            {% if classroom.themes %}
+                                <small>Temas: {% for theme in classroom.themes %}{{ theme.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>
+                            {% else %}
+                                <small>Sem temas informados pelos alunos</small>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="professor-empty-copy">Ainda não há alunos ativos com turma cadastrada nesta instituição.</p>
+                {% endfor %}
+            </section>
+
+            <section class="professor-card" id="temas" aria-labelledby="teacher-themes-title">
+                <h3 id="teacher-themes-title">TEMAS DE INTERESSE</h3>
+                {% for theme in teacher_themes %}
+                    <div class="professor-list-item">
+                        <span class="professor-item-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                        <div class="professor-item-copy">
+                            <strong>{{ theme.name }}</strong>
+                            <span>Informado por {{ theme.count }} {% if theme.count == 1 %}aluno{% else %}alunos{% endif %}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="professor-empty-copy">Os alunos ainda não informaram temas de interesse.</p>
+                {% endfor %}
+            </section>
+
+            <section class="professor-card" id="metricas" aria-labelledby="teacher-metrics-title">
+                <h3 id="teacher-metrics-title">VISÃO DA SEMANA</h3>
+                <div class="professor-list-item">
+                    <span class="professor-item-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    <div class="professor-item-copy">
+                        <strong>{{ teacher_student_count }} {% if teacher_student_count == 1 %}aluno ativo{% else %}alunos ativos{% endif %}</strong>
+                        <span>Distribuídos nas turmas da instituição</span>
+                    </div>
+                </div>
+                <div class="professor-list-item">
+                    <span class="professor-item-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+                    <div class="professor-item-copy">
+                        <strong>{{ teacher_weekly_interactions }} interações</strong>
+                        <span>Nos últimos sete dias</span>
+                    </div>
+                </div>
+                <div class="professor-list-item">
+                    <span class="professor-item-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                    <div class="professor-item-copy">
+                        <strong>{{ teacher_success_rate }}% concluídas</strong>
+                        <span>Interações registradas como sucesso</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    {% endif %}
+</section>
+{% endif %}

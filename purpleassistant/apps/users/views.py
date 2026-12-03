@@ -142,19 +142,26 @@ def profile_view(request):
         form = ProfileForm(request.user, instance=profile)
 
     is_student = profile.role == "user" and not request.user.is_superuser
-    completion_fields = [
-        profile.preferred_name,
-        profile.class_level,
-        profile.institution,
-        profile.subjects_interest,
-        profile.learning_format,
-    ] if is_student else [profile.preferred_name]
+    is_teacher = profile.role == "teacher" and not request.user.is_superuser
+    if is_student:
+        completion_fields = [
+            profile.preferred_name,
+            profile.class_level,
+            profile.institution,
+            profile.subjects_interest,
+            profile.learning_format,
+        ]
+    elif is_teacher:
+        completion_fields = [profile.preferred_name, profile.institution]
+    else:
+        completion_fields = [profile.preferred_name]
     completion = round(sum(bool(value) for value in completion_fields) / len(completion_fields) * 100)
 
     return render(request, "users/profile.html", {
         "form": form,
         "profile": profile,
         "is_student": is_student,
+        "is_teacher": is_teacher,
         "profile_completion": completion,
     })
 

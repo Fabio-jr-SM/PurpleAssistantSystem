@@ -33,6 +33,18 @@
 
     <!-- CSS interno (útil para ajustes rápidos) -->
     <style>
+        {% if request.user.profile.role == 'teacher' %}
+        .sidebar.professor-sidebar .nav-button[aria-current="page"] {
+            border-radius: .9rem;
+            background: #7409e8 !important;
+            color: #fff !important;
+            box-shadow: 0 2px 6px rgb(65 0 132 / 16%);
+        }
+
+        .sidebar.professor-sidebar .nav-button[aria-current="page"] :is(.nav-label, .nav-icon) {
+            color: inherit !important;
+        }
+        {% endif %}
         {% block style %}{% endblock %}
     </style>
 </head>
@@ -75,7 +87,7 @@
                             <span class="header-greeting">Olá, {{ request.user.profile.preferred_name|default:request.user.first_name|default:request.user.username }}!</span>
                         {% endif %}
                         <span class="user-role">
-                            {% if request.user.is_superuser or request.user.profile.role == "admin" %}Administrador{% elif request.user.profile.role == "user" %}Aluno{% else %}Usuário{% endif %}
+                            {% if request.user.is_superuser or request.user.profile.role == "admin" %}Administrador{% elif request.user.profile.role == "teacher" %}Professor{% elif request.user.profile.role == "user" %}Aluno{% else %}Usuário{% endif %}
                         </span>
                     </div>
                     {% if request.user.profile.face_image %}
@@ -107,7 +119,7 @@
     <!-- Conteúdo principal -->
     <div class="main-container">
         <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
+        <aside class="sidebar{% if request.user.profile.role == 'teacher' %} professor-sidebar{% endif %}" id="sidebar">
             <!-- Header da Sidebar -->
             <div class="sidebar-header">
                 <div class="logo-container">
@@ -134,38 +146,56 @@
                     <div class="nav-items">
 
                         <button
-                            class="nav-button {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                            class="nav-button{% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao != 'robo' and request.GET.secao != 'turmas' and request.GET.secao != 'conteudos' and request.GET.secao != 'assistente' and request.GET.secao != 'atividades' and request.GET.secao != 'relatorios' %} active{% endif %}"
+                            {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao != 'robo' and request.GET.secao != 'turmas' and request.GET.secao != 'conteudos' and request.GET.secao != 'assistente' and request.GET.secao != 'atividades' and request.GET.secao != 'relatorios' %}aria-current="page"{% endif %}
                             onclick="window.location.href='{% url 'dashboard:dashboard' %}'">
                             <i class="bi bi-house nav-icon"></i>
                             <span class="nav-label text-purple-400">Início</span>
                         </button>
 
+                        {% if request.user.profile.role == "teacher" %}
                         <button
-                            class="nav-button {% if request.resolver_match.url_name == 'talk' %}active{% endif %}"
+                            class="nav-button{% if request.resolver_match.view_name == 'talk:talk' %} active{% endif %}"
+                            {% if request.resolver_match.view_name == 'talk:talk' %}aria-current="page"{% endif %}
                             onclick="window.location.href='{% url 'talk:talk' %}'">
                             <i class="bi bi-chat-left-dots nav-icon"></i>
                             <span class="nav-label text-purple-400">Conversar</span>
                         </button>
-
                         <button
-                            class="nav-button {% if request.resolver_match.url_name == 'learning' %}active{% endif %}"
-                            onclick="window.location.href='{% url 'dashboard:learning' %}'">
-                            <i class="bi bi-lightbulb nav-icon"></i>
-                            <span class="nav-label text-purple-400">Aprendizagem</span>
-                        </button>
-
-                        <button
-                            class="nav-button {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
-                            onclick="window.location.href='{% url 'history:history' %}'">
-                            <i class="bi bi-clock-history nav-icon"></i>
-                            <span class="nav-label text-purple-400">Histórico</span>
-                        </button>
-                        <button
-                            class="nav-button {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                            class="nav-button{% if request.resolver_match.view_name == 'users:profile' %} active{% endif %}"
+                            {% if request.resolver_match.view_name == 'users:profile' %}aria-current="page"{% endif %}
                             onclick="window.location.href='{% url 'users:profile' %}'">
                             <i class="bi bi-person-circle nav-icon"></i>
                             <span class="nav-label text-purple-400">Meu perfil</span>
                         </button>
+                        {% else %}
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'talk' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'talk:talk' %}'">
+                                <i class="bi bi-chat-left-dots nav-icon"></i>
+                                <span class="nav-label text-purple-400">Conversar</span>
+                            </button>
+
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'learning' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'dashboard:learning' %}'">
+                                <i class="bi bi-lightbulb nav-icon"></i>
+                                <span class="nav-label text-purple-400">Aprendizagem</span>
+                            </button>
+
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'history' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'history:history' %}'">
+                                <i class="bi bi-clock-history nav-icon"></i>
+                                <span class="nav-label text-purple-400">Histórico</span>
+                            </button>
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'users:profile' %}'">
+                                <i class="bi bi-person-circle nav-icon"></i>
+                                <span class="nav-label text-purple-400">Meu perfil</span>
+                            </button>
+                        {% endif %}
 
                         {% if request.user.is_superuser or request.user.profile.role == "admin" %}
                         <button
@@ -178,25 +208,54 @@
                     </div>
                 </div>
 
-                <hr class="nav-separator">
-
-                <!-- Seção Configurações -->
-                <div class="nav-section">
-                    <h3 class="section-title">Configurações</h3>
-                    <div class="nav-items">
-
-                        {% if request.user.is_superuser or request.user.profile.role == "admin" %}
-                        <button
-                            class="nav-button {% if request.resolver_match.url_name == 'networkconfig' %}active{% endif %}"
-                            onclick="window.location.href='{% url 'networkconfig:networkconfig' %}'">
-                            <i class="bi bi-wifi nav-icon"></i>
-                            <span class="nav-label text-purple-400">Rede Wi-Fi</span>
-                        </button>
-                        {% endif %}
-
+                {% if request.user.profile.role == "teacher" %}
+                    <hr class="nav-separator">
+                    <div class="nav-section">
+                        <h3 class="section-title">Docência</h3>
+                        <div class="nav-items">
+                            <a class="nav-button" href="{% url 'dashboard:dashboard' %}?secao=robo" {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao == 'robo' %}aria-current="page"{% endif %}>
+                                <i class="bi bi-robot nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label text-purple-400">Robô da sala</span>
+                            </a>
+                            <a class="nav-button" href="{% url 'dashboard:dashboard' %}?secao=turmas" {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao == 'turmas' %}aria-current="page"{% endif %}>
+                                <i class="bi bi-people nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label text-purple-400">Minhas turmas</span>
+                            </a>
+                            <a class="nav-button" href="{% url 'dashboard:dashboard' %}?secao=conteudos" {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao == 'conteudos' %}aria-current="page"{% endif %}>
+                                <i class="bi bi-book nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label text-purple-400">Conteúdos</span>
+                            </a>
+                            <a class="nav-button" href="{% url 'dashboard:dashboard' %}?secao=assistente" {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao == 'assistente' %}aria-current="page"{% endif %}>
+                                <i class="bi bi-stars nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label text-purple-400">Assistente por turma</span>
+                            </a>
+                            <a class="nav-button" href="{% url 'dashboard:dashboard' %}?secao=atividades" {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao == 'atividades' %}aria-current="page"{% endif %}>
+                                <i class="bi bi-clipboard-check nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label text-purple-400">Atividades e reforços</span>
+                            </a>
+                            <a class="nav-button" href="{% url 'dashboard:dashboard' %}?secao=relatorios" {% if request.resolver_match.view_name == 'dashboard:dashboard' and request.GET.secao == 'relatorios' %}aria-current="page"{% endif %}>
+                                <i class="bi bi-file-earmark-bar-graph nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label text-purple-400">Relatórios</span>
+                            </a>
+                        </div>
                     </div>
-                </div>
-                
+                {% else %}
+                    <hr class="nav-separator">
+                    <div class="nav-section">
+                        <h3 class="section-title">Configurações</h3>
+                        <div class="nav-items">
+                            {% if request.user.is_superuser or request.user.profile.role == "admin" %}
+                            <button
+                                class="nav-button {% if request.resolver_match.url_name == 'networkconfig' %}active{% endif %}"
+                                onclick="window.location.href='{% url 'networkconfig:networkconfig' %}'">
+                                <i class="bi bi-wifi nav-icon"></i>
+                                <span class="nav-label text-purple-400">Rede Wi-Fi</span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
                 <hr class="nav-separator">
                     {% if request.user.profile.role == "admin" %}
                         <div class="nav-section">
@@ -226,7 +285,7 @@
         </aside>
 
         <!-- Conteúdo dinâmico -->
-        <main class="main-content">
+        <main class="main-content{% if request.user.profile.role == 'teacher' and request.resolver_match.view_name == 'dashboard:dashboard' %} professor-dashboard-main{% endif %}">
             {% block content %}
             {% endblock %}
         </main>

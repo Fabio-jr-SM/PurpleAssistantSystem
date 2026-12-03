@@ -1,7 +1,7 @@
 {% extends 'utils/base.html' %}
 {% load static %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}{% if is_teacher %}Início do professor{% else %}Dashboard{% endif %}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
@@ -15,14 +15,19 @@
             {% if is_admin %}
                 <h1 class="h3 mb-1">Visão geral do sistema</h1>
                 <p class="text-muted mb-0">Acompanhe o uso do PurpleAssistant, as conversas e os logs.</p>
+            {% elif is_teacher %}
+                <span class="professor-eyebrow">PROFESSOR</span>
+                <h1 class="h3 mb-1">Início</h1>
             {% else %}
                 <h1 class="h3 mb-1">Seu painel de aprendizagem</h1>
                 <p class="text-muted mb-0">Veja seu progresso e continue sua jornada com o PurpleAssistant.</p>
             {% endif %}
         </div>
+        {% if not is_teacher %}
         <a href="{% url 'talk:talk' %}" class="btn btn-primary">
             <i class="bi bi-chat-dots me-2"></i>Ir para Conversar
         </a>
+        {% endif %}
     </div>
 
     {% if welcome_audio_url %}
@@ -169,6 +174,8 @@
             {% endif %}
         </div>
     </div>
+    {% elif is_teacher %}
+        {% include 'dashboard/professor_home.html' %}
     {% else %}
         <section class="student-welcome-card card-custom p-4 mb-4">
             <div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center">
