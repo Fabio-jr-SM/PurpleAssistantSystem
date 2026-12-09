@@ -1,5 +1,6 @@
 from pathlib import Path
 import tempfile
+import wave
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -10,6 +11,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 from asgiref.sync import async_to_sync
 from channels.testing import WebsocketCommunicator
+from channels.layers import get_channel_layer
 
 from purpleassistant.asgi import application
 
@@ -170,5 +172,129 @@ class MouthBridgeWebSocketTests(SimpleTestCase):
                 registration = await accepted.receive_json_from()
                 self.assertEqual(registration["type"], "registered")
                 await accepted.disconnect()
+
+        async_to_sync(exercise)()
+
+    def test_audio_protocol_accepts_control_and_binary_frames(self):
+        async def exercise():
+            with override_settings(ESP32_WS_TOKEN="test-token", ESP32_AUDIO_CHUNK_BYTES=16):
+                communicator = WebsocketCommunicator(
+                    application,
+                    "/ws/esp32/?device=purple-esp32&token=test-token",
+                )
+                connected, _ = await communicator.connect()
+                self.assertTrue(connected)
+                await communicator.receive_json_from()
+
+                await communicator.send_json_to({
+                    "type": "audio_start",
+                    "session_id": "test-session",
+                    "format": "pcm_s16le",
+                    "sample_rate": 16000,
+                    "channels": 1,
+                })
+                started = await communicator.receive_json_from()
+                self.assertEqual(started["type"], "capture_started")
+                await communicator.send_to(bytes_data=b"\x00\x00\x01\x00")
+                await communicator.send_json_to({"type": "audio_end", "session_id": "test-session"})
+                processing = await communicator.receive_json_from()
+                self.assertEqual(processing["type"], "processing")
+                await communicator.disconnect()
+
+        async_to_sync(exercise)()
+
+    def test_audio_protocol_rejects_binary_frame_without_capture(self):
+        async def exercise():
+            with override_settings(ESP32_WS_TOKEN="test-token"):
+                communicator = WebsocketCommunicator(
+                    application,
+                    "/ws/esp32/?device=purple-esp32&token=test-token",
+                )
+                connected, _ = await communicator.connect()
+                self.assertTrue(connected)
+                await communicator.receive_json_from()
+                await communicator.send_to(bytes_data=b"\x00\x00")
+                error = await communicator.receive_json_from()
+                self.assertEqual(error, {"type": "error", "code": "audio_not_started"})
+                await communicator.disconnect()
+
+        async_to_sync(exercise)()
+
+    @patch("apps.assistantapi.consumers.process_audio_capture")
+    def test_audio_protocol_streams_generated_pcm(self, process_capture):
+        with tempfile.TemporaryDirectory() as directory:
+            audio_path = Path(directory) / "reply.wav"
+            with wave.open(str(audio_path), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(b"\x01\x00" * 16)
+            process_capture.return_value = {"answer": "resposta", "audio_path": audio_path}
+
+            async def exercise():
+                with override_settings(ESP32_WS_TOKEN="test-token", ESP32_AUDIO_CHUNK_BYTES=8):
+                    communicator = WebsocketCommunicator(
+                        application,
+                        "/ws/esp32/?device=purple-esp32&token=test-token",
+                    )
+                    connected, _ = await communicator.connect()
+                    self.assertTrue(connected)
+                    await communicator.receive_json_from()
+                    await communicator.send_json_to({
+                        "type": "audio_start", "session_id": "stream-session",
+                        "format": "pcm_s16le", "sample_rate": 16000, "channels": 1,
+                    })
+                    await communicator.receive_json_from()
+                    await communicator.send_to(bytes_data=b"\x00\x00")
+                    await communicator.send_json_to({"type": "audio_end"})
+                    self.assertEqual((await communicator.receive_json_from())["type"], "processing")
+                    self.assertEqual((await communicator.receive_json_from())["type"], "response_text")
+                    self.assertEqual((await communicator.receive_json_from())["type"], "playback_start")
+                    self.assertEqual(await communicator.receive_from(), b"\x01\x00" * 4)
+                    self.assertEqual(await communicator.receive_from(), b"\x01\x00" * 4)
+                    self.assertEqual(await communicator.receive_from(), b"\x01\x00" * 4)
+                    self.assertEqual(await communicator.receive_from(), b"\x01\x00" * 4)
+                    self.assertEqual((await communicator.receive_json_from())["type"], "playback_end")
+                    await communicator.disconnect()
+
+            async_to_sync(exercise)()
+
+    def test_group_forwards_audio_stop_and_volume_without_breaking_mouth(self):
+        async def exercise():
+            with override_settings(ESP32_WS_TOKEN="test-token"):
+                communicator = WebsocketCommunicator(
+                    application,
+                    "/ws/esp32/?device=purple-esp32&token=test-token",
+                )
+                connected, _ = await communicator.connect()
+                self.assertTrue(connected)
+                await communicator.receive_json_from()
+
+                channel_layer = get_channel_layer()
+                await channel_layer.group_send(
+                    "mouth_device_purple-esp32",
+                    {
+                        "type": "audio.command",
+                        "id": "42",
+                        "url": "http://192.168.21.139:8000/media/reply.wav",
+                        "format": "wav",
+                        "duration": None,
+                        "mouth_delay_ms": 0,
+                    },
+                )
+                self.assertEqual((await communicator.receive_json_from())["type"], "audio")
+
+                await channel_layer.group_send(
+                    "mouth_device_purple-esp32",
+                    {"type": "volume.command", "value": 0.5},
+                )
+                self.assertEqual(await communicator.receive_json_from(), {"type": "volume", "value": 0.5})
+
+                await channel_layer.group_send(
+                    "mouth_device_purple-esp32",
+                    {"type": "audio.stop.command", "id": "42"},
+                )
+                self.assertEqual(await communicator.receive_json_from(), {"type": "audio_stop"})
+                await communicator.disconnect()
 
         async_to_sync(exercise)()

@@ -8,12 +8,11 @@ from apps.history.models import InteractionHistory
 from apps.assistantapi.services.chat_service import ask_chatgpt, create_live_ephemeral_token
 from apps.assistantapi.services.tts_service import generate_audio
 from apps.assistantapi.services.transcription_service import transcribe_audio
-from apps.assistantapi.services.esp32_service import notify_esp32
+from apps.assistantapi.services.esp32_service import dispatch_audio_to_esp32
 from apps.reportscontent.utils import create_log
 from openai import OpenAI
 from django.conf import settings
 
-import threading
 import re
 
 
@@ -144,12 +143,8 @@ def ask_view(request):
 
     full_url = request.build_absolute_uri("/media/" + esp_file.audio_file.name)
 
-    # 4 — Envia para o ESP32 em thread separada
-    threading.Thread(
-        target=notify_esp32,
-        args=(full_url, answer),
-        daemon=True
-    ).start()
+    # 4 — Publica no mesmo grupo WebSocket; latest-audio continua como fallback.
+    dispatch_audio_to_esp32(esp_file.id, esp_file.audio_file.name)
 
     create_log("info", "AssistantAPI", "Pergunta processada com sucesso", f"Áudio: {esp_file.id}", request.user if request.user.is_authenticated else None)
 

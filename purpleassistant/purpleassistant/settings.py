@@ -91,6 +91,13 @@ CHANNEL_LAYERS = {
 
 ESP32_WS_TOKEN = config("ESP32_WS_TOKEN", default="")
 ESP32_MOUTH_DEVICE_ID = config("ESP32_MOUTH_DEVICE_ID", default="purple-esp32")
+ESP32_PUBLIC_BASE_URL = config(
+    "ESP32_PUBLIC_BASE_URL",
+    default="http://192.168.21.139:8000",
+).rstrip("/")
+ESP32_MOUTH_DELAY_MS = config("ESP32_MOUTH_DELAY_MS", cast=int, default=600)
+ESP32_AUDIO_CHUNK_BYTES = config("ESP32_AUDIO_CHUNK_BYTES", cast=int, default=4096)
+ESP32_MAX_CAPTURE_BYTES = config("ESP32_MAX_CAPTURE_BYTES", cast=int, default=1_000_000)
 
 
 # Database

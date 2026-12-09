@@ -13,6 +13,7 @@ from django.db import transaction
 from apps.reportscontent.utils import create_log
 from apps.assistantapi.services.tts_service import generate_audio
 from apps.assistantapi.models import ESP32Audio
+from apps.assistantapi.services.esp32_service import dispatch_audio_to_esp32
 from .forms import ProfileForm
 
 
@@ -60,11 +61,12 @@ def login_page(request):
                 welcome_audio = generate_audio(welcome_text)
                 if welcome_audio:
                     relative_audio = welcome_audio.removeprefix("media/")
-                    ESP32Audio.objects.create(
+                    audio_record = ESP32Audio.objects.create(
                         user=user,
                         text=welcome_text,
                         audio_file=relative_audio,
                     )
+                    dispatch_audio_to_esp32(audio_record.id, audio_record.audio_file.name)
                     create_log(
                         "info",
                         "ESP32",

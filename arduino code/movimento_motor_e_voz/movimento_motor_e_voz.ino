@@ -11,7 +11,7 @@
 // CONFIGURAÇÕES DJANGO / WEBSOCKET
 // ==========================================
 
-const char* DJANGO_HOST = "192.168.21.139";
+const char* DJANGO_HOST = "192.168.137.1";
 const uint16_t DJANGO_PORT = 8000;
 const char* DEVICE_ID = "purple-esp32";
 
@@ -19,7 +19,7 @@ const char* ESP32_WS_TOKEN =
   "0NvZd60zE29lPjd58yvJ-dKNfFJa4fWE0PmptSTHQhBtiOJ_Lp6U5W0NSX14kvmz";
 
 const char* DJANGO_STATUS_URL =
-  "http://192.168.21.139:8000/networkconfig/status/update/";
+  "http://192.168.137.1:8000/networkconfig/status/update/";
 
 // ==========================================
 // CONFIGURAÇÃO DO SERVO DA BOCA
