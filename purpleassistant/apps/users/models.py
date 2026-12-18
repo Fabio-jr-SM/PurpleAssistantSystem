@@ -14,7 +14,7 @@ def face_image_upload_path(instance, filename):
 class Profile(models.Model):
     ROLE_CHOICES = (
         ('admin', 'Administrador'),
-        # Mantemos o valor "user" para preservar os registros existentes.
+        ('teacher', 'Professor'),
         ('user', 'Aluno'),
     )
 

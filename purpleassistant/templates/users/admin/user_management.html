@@ -180,6 +180,7 @@
                                                             <label class="form-label">Função</label>
                                                             <select class="form-select" name="role">
                                                                 <option value="user" {% if u.profile.role == "user" %}selected{% endif %}>Aluno</option>
+                                                                <option value="teacher" {% if u.profile.role == "teacher" %}selected{% endif %}>Professor</option>
                                                                 <option value="admin" {% if u.profile.role == "admin" %}selected{% endif %}>Administrador</option>
                                                             </select>
                                                         </div>
@@ -310,6 +311,7 @@
                         <label class="form-label">Função</label>
                         <select class="form-select" name="role">
                             <option value="user">Aluno</option>
+                            <option value="teacher">Professor</option>
                             <option value="admin">Administrador</option>
                         </select>
                     </div>

@@ -1,0 +1,108 @@
+<section class="professor-home professor-section" aria-labelledby="professor-section-title">
+    {% if section == 'robo' %}
+        <header class="professor-section-header">
+            <span class="professor-eyebrow">DOCÊNCIA</span>
+            <h2 id="professor-section-title">Robô da sala</h2>
+            <p>Acompanhe a conexão do robô e acesse o assistente da aula.</p>
+        </header>
+        <div class="professor-card-grid">
+            <section class="professor-card" aria-labelledby="robot-status-title">
+                <h3 id="robot-status-title">Status da conexão</h3>
+                <p class="professor-section-copy">A conexão do robô ainda não está integrada a esta tela.</p>
+            </section>
+            <section class="professor-card" aria-labelledby="robot-session-title">
+                <h3 id="robot-session-title">Assistente da aula</h3>
+                <p class="professor-section-copy">Abra a conversa com o PurpleAssistant.</p>
+                <a class="professor-section-link" href="{% url 'talk:talk' %}">Conversar com o assistente</a>
+            </section>
+        </div>
+    {% elif section == 'turmas' %}
+        <header class="professor-section-header">
+            <span class="professor-eyebrow">DOCÊNCIA</span>
+            <h2 id="professor-section-title">Minhas turmas</h2>
+            <p>Acompanhe os dados agregados das turmas da sua instituição.</p>
+        </header>
+        <div class="professor-card-grid">
+            <section class="professor-card professor-section-wide" aria-labelledby="class-list-title">
+                <h3 id="class-list-title">Turmas da instituição</h3>
+                {% if teacher_institution_configured %}
+                    <ul class="professor-section-list">
+                        {% for classroom in teacher_classes %}
+                            <li><strong>{{ classroom.name }}</strong><span>{{ classroom.student_count }} alunos · {{ classroom.active_students }} ativos nesta semana</span></li>
+                        {% empty %}
+                            <li>Ainda não há alunos ativos com turma cadastrada.</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="professor-section-copy">Informe sua instituição para ver as turmas.</p>
+                    <a class="professor-section-link" href="{% url 'users:profile' %}">Atualizar meu perfil</a>
+                {% endif %}
+            </section>
+        </div>
+    {% elif section == 'conteudos' %}
+        <header class="professor-section-header">
+            <span class="professor-eyebrow">DOCÊNCIA</span>
+            <h2 id="professor-section-title">Conteúdos</h2>
+            <p>Consulte os materiais de apoio das turmas.</p>
+        </header>
+        <div class="professor-card-grid">
+            <section class="professor-card professor-section-wide" aria-labelledby="material-list-title">
+                <h3 id="material-list-title">Materiais de apoio</h3>
+                <p class="professor-section-copy">A biblioteca de materiais ainda não está disponível.</p>
+            </section>
+        </div>
+    {% elif section == 'assistente' %}
+        <header class="professor-section-header">
+            <span class="professor-eyebrow">DOCÊNCIA</span>
+            <h2 id="professor-section-title">Assistente por turma</h2>
+            <p>Acesse o assistente para preparar explicações e materiais de aula.</p>
+        </header>
+        <div class="professor-card-grid">
+            <section class="professor-card professor-section-wide" aria-labelledby="assistant-title">
+                <h3 id="assistant-title">PurpleAssistant</h3>
+                <p class="professor-section-copy">A conversa geral já está disponível. A seleção de uma turma será integrada nesta tela.</p>
+                <a class="professor-section-link" href="{% url 'talk:talk' %}">Abrir conversa geral</a>
+            </section>
+        </div>
+    {% elif section == 'atividades' %}
+        <header class="professor-section-header">
+            <span class="professor-eyebrow">DOCÊNCIA</span>
+            <h2 id="professor-section-title">Atividades e reforços</h2>
+            <p>Acompanhe as atividades de apoio das turmas.</p>
+        </header>
+        <div class="professor-card-grid">
+            <section class="professor-card professor-section-wide" aria-labelledby="activities-title">
+                <h3 id="activities-title">Atividades da turma</h3>
+                <p class="professor-section-copy">O cadastro e o acompanhamento de atividades ainda não estão disponíveis.</p>
+            </section>
+        </div>
+    {% elif section == 'relatorios' %}
+        <header class="professor-section-header">
+            <span class="professor-eyebrow">DOCÊNCIA</span>
+            <h2 id="professor-section-title">Relatórios</h2>
+            <p>Veja indicadores de uso consolidados da sua instituição.</p>
+        </header>
+        <div class="professor-card-grid">
+            {% if teacher_institution_configured %}
+                <section class="professor-card" aria-labelledby="report-students-title">
+                    <h3 id="report-students-title">Alunos ativos</h3>
+                    <p class="professor-section-metric">{{ teacher_student_count }}</p>
+                </section>
+                <section class="professor-card" aria-labelledby="report-interactions-title">
+                    <h3 id="report-interactions-title">Interações nos últimos sete dias</h3>
+                    <p class="professor-section-metric">{{ teacher_weekly_interactions }}</p>
+                </section>
+                <section class="professor-card" aria-labelledby="report-completed-title">
+                    <h3 id="report-completed-title">Interações concluídas</h3>
+                    <p class="professor-section-metric">{{ teacher_success_rate }}%</p>
+                </section>
+            {% else %}
+                <section class="professor-card professor-section-wide" aria-labelledby="report-empty-title">
+                    <h3 id="report-empty-title">Indicadores da instituição</h3>
+                    <p class="professor-section-copy">Informe sua instituição para ver os indicadores.</p>
+                    <a class="professor-section-link" href="{% url 'users:profile' %}">Atualizar meu perfil</a>
+                </section>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>

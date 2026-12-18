@@ -111,7 +111,11 @@ class ProfileForm(forms.ModelForm):
             if isinstance(self.fields[name].widget, forms.CheckboxInput):
                 self.fields[name].widget.attrs['class'] = 'form-check-input'
 
-        if not (profile.role == 'user' and not user.is_superuser):
+        if profile.role == 'teacher' and not user.is_superuser:
+            for name in self.EDUCATIONAL_FIELDS:
+                if name != 'institution':
+                    self.fields.pop(name, None)
+        elif not (profile.role == 'user' and not user.is_superuser):
             for name in self.EDUCATIONAL_FIELDS:
                 self.fields.pop(name, None)
 

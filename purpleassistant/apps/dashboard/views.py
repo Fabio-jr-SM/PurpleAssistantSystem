@@ -2,13 +2,115 @@ from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 import requests
-from django.db.models import Avg, Q
+from django.db.models import Avg, Count, Q
 from apps.history.models import InteractionHistory
+from apps.users.models import Profile
 from datetime import timedelta
+import re
 from apps.reportscontent.utils import create_log
 from apps.reportscontent.models import SystemLog
 from apps.networkconfig.models import DeviceStatus
 from django.utils import timezone
+
+
+def _teacher_dashboard_data(profile):
+    institution = (profile.institution or "").strip()
+    empty_data = {
+        "teacher_classes": [],
+        "teacher_themes": [],
+        "teacher_class_count": 0,
+        "teacher_student_count": 0,
+        "teacher_weekly_interactions": 0,
+        "teacher_success_rate": 0,
+        "teacher_institution_configured": bool(institution),
+    }
+    if not institution:
+        return empty_data
+
+    student_profiles = list(
+        Profile.objects.filter(
+            role="user",
+            status="active",
+            user__is_active=True,
+            institution__iexact=institution,
+        ).exclude(class_level="").select_related("user")
+    )
+    class_data = {}
+    theme_counts = {}
+    for student_profile in student_profiles:
+        class_name = student_profile.class_level.strip()
+        class_data.setdefault(class_name, {
+            "name": class_name,
+            "student_count": 0,
+            "weekly_interactions": 0,
+            "active_students": 0,
+            "themes": {},
+        })
+        class_data[class_name]["student_count"] += 1
+        declared_themes = "\n".join((
+            student_profile.learning_topics or "",
+            student_profile.subjects_interest or "",
+        ))
+        for theme in re.split(r"[,;\n]+", declared_themes):
+            theme = theme.strip()
+            if theme:
+                class_data[class_name]["themes"][theme] = class_data[class_name]["themes"].get(theme, 0) + 1
+                theme_counts[theme] = theme_counts.get(theme, 0) + 1
+
+    today = timezone.localdate()
+    week_start = today - timedelta(days=6)
+    class_metrics = InteractionHistory.objects.filter(
+        user__profile__role="user",
+        user__profile__status="active",
+        user__is_active=True,
+        user__profile__institution__iexact=institution,
+        user__profile__class_level__in=class_data.keys(),
+        timestamp__date__gte=week_start,
+        timestamp__date__lte=today,
+    ).values("user__profile__class_level").annotate(
+        interactions=Count("id"),
+        completed=Count("id", filter=Q(status="success")),
+        active_students=Count("user_id", distinct=True),
+    )
+
+    weekly_interactions = 0
+    completed_interactions = 0
+    for metric in class_metrics:
+        class_name = metric["user__profile__class_level"].strip()
+        if class_name not in class_data:
+            continue
+        class_data[class_name]["weekly_interactions"] = metric["interactions"]
+        class_data[class_name]["active_students"] = metric["active_students"]
+        weekly_interactions += metric["interactions"]
+        completed_interactions += metric["completed"]
+
+    classes = sorted(class_data.values(), key=lambda item: item["name"].casefold())
+    for classroom in classes:
+        classroom["themes"] = [
+            {"name": name, "count": count}
+            for name, count in sorted(
+                classroom["themes"].items(),
+                key=lambda item: (-item[1], item[0].casefold()),
+            )[:3]
+        ]
+
+    return {
+        **empty_data,
+        "teacher_classes": classes,
+        "teacher_themes": [
+            {"name": name, "count": count}
+            for name, count in sorted(
+                theme_counts.items(),
+                key=lambda item: (-item[1], item[0].casefold()),
+            )[:5]
+        ],
+        "teacher_class_count": len(classes),
+        "teacher_student_count": len(student_profiles),
+        "teacher_weekly_interactions": weekly_interactions,
+        "teacher_success_rate": round(
+            completed_interactions / weekly_interactions * 100,
+        ) if weekly_interactions else 0,
+    }
 
 
 # ============================
@@ -18,6 +120,7 @@ from django.utils import timezone
 def dashboard(request):
     profile = getattr(request.user, "profile", None)
     is_admin = request.user.is_superuser or getattr(profile, "role", "") == "admin"
+    is_teacher = not is_admin and getattr(profile, "role", "") == "teacher"
     welcome_audio_url = request.session.pop("welcome_audio_url", None)
     welcome_message = request.session.pop("welcome_message", None)
     today = timezone.localdate()
@@ -110,9 +213,12 @@ def dashboard(request):
         "welcome_audio_url": welcome_audio_url,
         "welcome_message": welcome_message,
         "is_admin": is_admin,
+        "is_teacher": is_teacher,
         "profile": profile,
         "recent_interactions": history_queryset.order_by("-timestamp")[:5],
     }
+    if is_teacher:
+        context.update(_teacher_dashboard_data(profile))
 
     return render(request, "dashboard/dashboard.html", context)
 

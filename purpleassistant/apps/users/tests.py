@@ -51,6 +51,31 @@ class ProfileFeatureTests(TestCase):
         self.assertEqual(self.profile.preferred_name, "Jota")
         self.assertFalse(self.profile.greeting_enabled)
 
+    def test_teacher_can_view_and_save_institution(self):
+        self.profile.role = "teacher"
+        self.profile.save(update_fields=["role"])
+        self.client.login(username=self.user.username, password="senha-segura")
+
+        page = self.client.get(reverse("users:profile"))
+        self.assertContains(page, "Instituição de ensino")
+        self.assertContains(page, "Use o nome da instituição associado aos perfis dos alunos.")
+        self.assertNotContains(page, "Turma ou série")
+
+        response = self.client.post(
+            reverse("users:profile"),
+            {
+                "full_name": "João Aluno",
+                "preferred_name": "Prof. João",
+                "institution": "Escola Central",
+                "response_tone": "casual",
+                "preferred_language": "pt-BR",
+            },
+        )
+
+        self.assertRedirects(response, reverse("users:profile"))
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.institution, "Escola Central")
+
     @patch("apps.users.views.generate_audio")
     @patch("apps.users.views.create_log")
     def test_login_persists_disabled_greeting(self, create_log, generate_audio):

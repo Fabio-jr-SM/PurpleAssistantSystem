@@ -505,5 +505,317 @@ body {
     animation: spin 1s linear infinite;
 }
 
+.main-content.professor-dashboard-main {
+    --background: #f6f4fb;
+    background-color: var(--background) !important;
+}
 
+.professor-dashboard-main .dashboard-container {
+    --background: #f6f4fb;
+}
+
+[data-theme="dark"] .main-content.professor-dashboard-main,
+[data-theme="dark"] .professor-dashboard-main .dashboard-container {
+    --background: #14111e;
+}
+
+.professor-eyebrow {
+    display: block;
+    margin-bottom: .25rem;
+    color: #7800ef;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+}
+
+.professor-home {
+    --professor-purple: #7000ed;
+    --professor-ink: #21113d;
+    --professor-muted: #625c71;
+    --professor-surface: #fff;
+    --professor-border: #ebe7f1;
+    --professor-tint: #f4edff;
+    display: grid;
+    gap: 1.15rem;
+    padding-bottom: 1.5rem;
+}
+
+.professor-hero {
+    display: flex;
+    min-height: 164px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(112deg, #1f0d3b 0%, #26104a 58%, #3b1e73 100%);
+    color: #fff;
+}
+
+.professor-hero-copy {
+    min-width: 0;
+    background: transparent !important;
+    color: #fff !important;
+}
+
+.professor-hero-kicker {
+    color: #d5b8ff;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+}
+
+.professor-hero h2 {
+    margin: .45rem 0 .65rem;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    font-weight: 700;
+    color: #fff !important;
+}
+
+.professor-hero p {
+    margin: 0;
+    color: #e5d9f8 !important;
+}
+
+.professor-hero-button {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: .85rem 1.2rem;
+    border-radius: .9rem;
+    background: #fff;
+    color: #4b168e !important;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.professor-hero-button:hover {
+    background: #f2eaff;
+    color: #32105f !important;
+}
+
+.professor-privacy-note {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0;
+    padding: .8rem 1rem;
+    border: 1px solid #e9ddff;
+    border-radius: 1rem;
+    background: #f5efff;
+    color: #5c28a3;
+    font-size: .9rem;
+}
+
+.professor-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+}
+
+.professor-card,
+.professor-empty-state {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--professor-border);
+    border-radius: 1.1rem;
+    background: var(--professor-surface);
+    box-shadow: 0 2px 5px rgb(24 20 38 / 4%);
+}
+
+.professor-card h3 {
+    margin: 0 0 1rem;
+    color: var(--professor-purple);
+    font-size: .68rem;
+    font-weight: 750;
+    letter-spacing: .18em;
+}
+
+.professor-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .45rem 0;
+}
+
+.professor-item-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--professor-tint);
+    color: var(--professor-purple);
+}
+
+.professor-item-copy {
+    display: grid;
+    min-width: 0;
+    gap: .18rem;
+    padding-top: .08rem;
+    color: var(--professor-ink);
+    font-size: .9rem;
+}
+
+.professor-item-copy strong {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.professor-item-copy span,
+.professor-item-copy small,
+.professor-empty-copy {
+    color: var(--professor-muted);
+    font-size: .78rem;
+}
+
+.professor-empty-state {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    color: var(--professor-ink);
+}
+
+.professor-empty-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 3rem;
+    place-items: center;
+    border-radius: 1rem;
+    background: var(--professor-tint);
+    color: var(--professor-purple);
+    font-size: 1.35rem;
+}
+
+.professor-empty-icon i {
+    line-height: 1;
+}
+
+.professor-empty-state strong {
+    display: block;
+}
+
+.professor-empty-state p {
+    margin: .35rem 0;
+    color: var(--professor-muted);
+}
+
+.professor-empty-state .professor-profile-link {
+    display: inline-flex;
+    margin-top: .35rem;
+    padding: .55rem .85rem;
+    border: 1px solid #d9c6ff;
+    border-radius: .7rem;
+    background: #f3edff;
+    font-weight: 600;
+    color: #5d20ad !important;
+    text-decoration: none;
+}
+
+.professor-empty-state .professor-profile-link:hover {
+    border-color: #c5a5ff;
+    background: #e9dcff;
+    color: #471185 !important;
+}
+
+[data-theme="dark"] .professor-home {
+    --professor-purple: #d2b4ff;
+    --professor-ink: #f5f1fc;
+    --professor-muted: #c3b9d1;
+    --professor-surface: #1a1724;
+    --professor-border: #343044;
+    --professor-tint: #302044;
+}
+
+[data-theme="dark"] .professor-privacy-note {
+    border-color: #493366;
+    background: #281d38;
+    color: #dbc4ff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .professor-home a {
+        transition: background-color .15s ease, border-color .15s ease;
+    }
+}
+
+.professor-home a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.professor-hero a:focus-visible {
+    outline-color: #fff;
+}
+
+@media (max-width: 700px) {
+    .professor-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.4rem;
+    }
+
+    .professor-hero-button {
+        margin-left: 0;
+    }
+
+    .professor-empty-state {
+        align-items: flex-start;
+        padding: 1rem;
+    }
+}
+
+
+/* Seções do menu de docência */
+.professor-section-header h2 {
+    margin: 0 0 .35rem;
+    color: var(--professor-ink);
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    font-weight: 700;
+}
+
+.professor-section-header p,
+.professor-section-copy {
+    margin: 0;
+    color: var(--professor-muted);
+}
+
+.professor-section-wide {
+    grid-column: 1 / -1;
+}
+
+.professor-section-link {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--professor-purple);
+    font-weight: 650;
+}
+
+.professor-section-metric {
+    margin: 0;
+    color: var(--professor-ink);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.professor-section-list {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    color: var(--professor-ink);
+    list-style: none;
+}
+
+.professor-section-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+}
+
+.professor-section-list span {
+    color: var(--professor-muted);
+}
 
